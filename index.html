@@ -36,6 +36,13 @@
     display:grid;place-items:center;font-size:16px;color:#fff;}
   .me-chip b{color:var(--ink);font-size:14px;}
   .me-chip .rating{color:var(--gold);font-weight:700;}
+  .lang-seg{display:flex;background:rgba(0,0,0,.32);border-radius:999px;padding:3px;gap:2px;flex:none;}
+  .lang-seg button{border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:700;color:var(--ink2);min-height:30px;}
+  .lang-seg button.on{background:var(--panel2);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.4);}
+  .lobby-head .lang-seg{align-self:center;}
+  .panel-head{display:flex;align-items:flex-start;gap:10px;}
+  .panel-head .lang-seg{margin-left:auto;}
+  html[lang="en"] body{font-family:-apple-system,"Segoe UI",system-ui,"Helvetica Neue",Arial,sans-serif;}
 
   .lobby-grid{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:30px;align-items:start;}
   .section-label{font-size:12.5px;color:var(--ink3);letter-spacing:2px;margin:0 0 12px;font-weight:700;}
@@ -264,7 +271,7 @@
     .map-row{padding:8px;gap:9px;}
     .map-row .thumb{width:46px;height:46px;border-radius:8px;}
     .map-row .nm{font-size:13.5px;}
-    .map-row .trait,.map-row .pace{display:none;}
+    .map-row .trait,.map-row .pace,.map-row .pick{display:none;}
     .howto{grid-template-columns:1fr;}
     .seats-top{gap:6px;}
     .seat{padding:6px 8px;gap:6px;}
@@ -283,14 +290,17 @@
   <section id="lobby">
     <div class="lobby-head">
       <div>
-        <h1>选地图，<span class="accent">开一桌</span></h1>
+        <h1 id="lobbyTitle">选地图，<span class="accent">开一桌</span></h1>
         <p id="lobbySub">四国国际象棋 · 红蓝金绿四军对峙，2v2 组队或四人混战</p>
       </div>
       <div class="me-chip">
         <span class="ava">♟</span>
-        <span><b>你</b> · 执红方</span>
-        <span>段位分 <span class="rating" id="ratingVal">1200</span></span>
+        <span id="meYou"><b>你</b> · 执红方</span>
+        <span><span id="meRatingLab">段位分</span> <span class="rating" id="ratingVal">1200</span></span>
         <span id="recordVal">0 胜 0 负</span>
+      </div>
+      <div class="lang-seg" role="group" aria-label="语言 / Language">
+        <button data-lang="zh" class="on">中文</button><button data-lang="en">EN</button>
       </div>
     </div>
 
@@ -321,7 +331,7 @@
         <div class="map-list" id="mapList"></div>
         <div class="side-box">
           <div class="opt-row">
-            <div class="lab">模式</div>
+            <div class="lab" id="modeLab">模式</div>
             <div class="seg" id="modeSeg">
               <button data-v="duel">1v1 单挑</button>
               <button data-v="teams" class="on team">2v2 组队</button>
@@ -374,7 +384,12 @@
       </div>
 
       <div class="panel">
-        <h2><span id="panelMode">2v2 组队</span><span class="mapname" id="panelMap"></span></h2>
+        <div class="panel-head">
+          <h2><span id="panelMode">2v2 组队</span><span class="mapname" id="panelMap"></span></h2>
+          <div class="lang-seg" role="group" aria-label="语言 / Language">
+            <button data-lang="zh" class="on">中文</button><button data-lang="en">EN</button>
+          </div>
+        </div>
         <div class="status" id="status"></div>
         <div class="score-line" id="scoreLine"></div>
         <div class="btn-row">
@@ -563,10 +578,88 @@ function playableCount(map){
 /* ================= state ================= */
 var S = null; /* game state */
 var ui = { mapId:"classic", mode:"teams", diff:"normal", time:0,
+           lang:(function(){ try{ return new URLSearchParams(location.search).get("lang")==="en" ? "en" : "zh"; }catch(e){ return "zh"; } })(),
+           overlayKind:null,
            selected:null, legalCache:[], busy:false, resignArm:false,
            rating:1200, wins:0, losses:0, sound:true,
            selMap:{ quad:"classic", duel:"duel-classic" } };
 var audioCtx = null;
+
+/* ================= i18n ================= */
+function L(zh,en){ return ui.lang==="en" ? en : zh; }
+var PLAYER_EN = [
+  { name:"You",     short:"Red",   title:"Red · moves first" },
+  { name:"Hailan",  short:"Blue",  title:"AI · 1180" },
+  { name:"Xiaojin", short:"Gold",  title:"AI · 1210" },
+  { name:"Qingshan",short:"Green", title:"AI · 1195" }
+];
+function pName(p){ return ui.lang==="en" ? PLAYER_EN[p].name : PLAYERS[p].name; }
+function pShort(p){ return ui.lang==="en" ? PLAYER_EN[p].short : PLAYERS[p].short; }
+function pTitle(p){ return ui.lang==="en" ? PLAYER_EN[p].title : PLAYERS[p].title; }
+var CNAME_EN = { k:"K", q:"Q", r:"R", b:"B", n:"N", p:"P" };
+function cname(t){ return ui.lang==="en" ? CNAME_EN[t] : CNAME[t]; }
+var MAP_EN = {
+  "classic":{ name:"Classic Cross", tags:["Standard","Medium pace","2v2 favourite"],
+    trait:"Wide-open centre — teamwork and flanks win", pace:"Medium", contact:"~Round 3",
+    terrainLabel:"No obstacles", legend:[],
+    desc:"The standard four-player cross: four armies face off across a wide-open centre. No terrain to hide behind — games are won by teamwork and well-timed flanking." },
+  "arena":{ name:"Ring Arena", tags:["Blitz","Flanking","Close combat"],
+    trait:"A stone block seals the centre — fight around the ring", pace:"Blitz", contact:"Round 1",
+    terrainLabel:"Central stone block", legend:["Stone block · impassable"],
+    desc:"A stone block seals the centre and every army starts a rank closer. No straight charge is possible — you fight your way around the ring, and blood can be drawn on move one." },
+  "canyon":{ name:"Twin Rivers", tags:["Hold the bridges","Counterattack","Knights shine"],
+    trait:"Two rivers cross the board — only four bridges", pace:"Medium", contact:"~Round 2",
+    terrainLabel:"Rivers + four bridges", legend:["River · impassable","Bridge · the only way across"],
+    desc:"Two rivers cross the board, cutting it into four landmasses joined by just four narrow bridges. One defender can hold a bridge; knights can leap the river while rooks and bishops stare across it." },
+  "throne":{ name:"Central Throne", tags:["Race for the centre","FFA chaos","Fast promotion"],
+    trait:"A pawn reaching the throne promotes instantly", pace:"Blitz", contact:"~Round 2",
+    terrainLabel:"Throne + pillars",
+    legend:["Throne · pawns promote here","Plaza","Pillar · impassable"],
+    desc:"Four pillars ring a golden throne plaza. Any pawn that steps onto the throne promotes instantly — the centre is the hottest square on the board, and whoever grabs it gains a queen." },
+  "fortress":{ name:"Four Fortresses", tags:["Slow game","Siege","Two gates"],
+    trait:"Every army has a wall and two gates", pace:"Slow", contact:"~Round 3",
+    terrainLabel:"Walls + gates", legend:["Wall · impassable","Gate · the way out"],
+    desc:"Every army starts behind a wall with two gates. Sally out early to grab ground, or hold the gates and wait for your teammate? Attackers must pick a gate first." },
+  "random":{ name:"Random Map", tags:["Surprise","Full pool"],
+    trait:"Drawn at random from the five maps", pace:"Luck", contact:"Depends",
+    terrainLabel:"Random", legend:[],
+    desc:"One of the five maps above, drawn at random — for players who only know one map. Adapt your plan to whatever comes up." },
+  "duel-classic":{ name:"Classic Duel", tags:["Standard","10×10","Duel favourite"],
+    trait:"10×10 board, an extra file on each flank", pace:"Medium", contact:"~Round 3",
+    terrainLabel:"No obstacles", legend:[],
+    desc:"The standard duel board: 10×10, deeper than a normal board with an extra file on each flank. No terrain to hide behind — opening setup and middlegame calculation decide it." },
+  "duel-river":{ name:"Twin Bridges", tags:["Hold the bridges","Knights shine","Counterattack"],
+    trait:"A river splits the board — only two bridges", pace:"Medium", contact:"~Round 2",
+    terrainLabel:"River + two bridges", legend:["River · impassable","Bridge · the only way across"],
+    desc:"A river cuts the board in half, joined by just two narrow bridges. One defender can hold a bridge; knights leap straight over while rooks and bishops queue at the crossing." },
+  "duel-throne":{ name:"Throne Duel", tags:["Race for the centre","Promotion sprint","High risk"],
+    trait:"A pawn reaching the central throne promotes instantly", pace:"Blitz", contact:"~Round 3",
+    terrainLabel:"Throne + pillars",
+    legend:["Throne · pawns promote here","Plaza","Pillar · impassable"],
+    desc:"At the centre of this deep board sits a golden throne: any pawn stepping onto it promotes instantly. Both sides race for this promotion express lane — first there gains a queen, if they can keep her." },
+  "duel-fortress":{ name:"Twin Fortresses", tags:["Siege","Two gates","Slow game"],
+    trait:"A wall and two gates in front of each army", pace:"Slow", contact:"~Round 3",
+    terrainLabel:"Walls + gates", legend:["Wall · impassable","Gate · the way out"],
+    desc:"You and your opponent each start behind a wall with two gates. Sally out to grab ground, or hold the gates and let them come? Knights can jump the wall — the siege-breakers." },
+  "duel-arena":{ name:"Stone Arena", tags:["Flanking","Wing attacks","Close combat"],
+    trait:"12×12 board, stone block seals the centre", pace:"Blitz", contact:"~Round 2",
+    terrainLabel:"Central stone block", legend:["Stone block · impassable"],
+    desc:"A 12×12 arena with a stone block sealing the centre and a four-file corridor on each side. Can't break through the middle? Come around the wings." },
+  "duel-random":{ name:"Random Duel", tags:["Surprise","Full pool"],
+    trait:"Drawn at random from the five duel maps", pace:"Luck", contact:"Depends",
+    terrainLabel:"Random", legend:[],
+    desc:"One of the five duel maps above, drawn at random — for players who only know one map. Adapt your plan to whatever comes up." }
+};
+function mf(map,field){
+  if (ui.lang==="en" && MAP_EN[map.id] && MAP_EN[map.id][field]!==undefined) return MAP_EN[map.id][field];
+  return map[field];
+}
+function mapLegend(map){
+  return map.legend.map(function(x,i){
+    var en = MAP_EN[map.id] && MAP_EN[map.id].legend[i];
+    return [x[0], ui.lang==="en" && en ? en : x[1]];
+  });
+}
 
 function mapById(id){ var all=MAPS.concat(DUEL_MAPS); for (var i=0;i<all.length;i++) if (all[i].id===id) return all[i]; return MAPS[0]; }
 function playable(map,r,c){ return inB(r,c) && !!map.mask[key(r,c)] && !map.walls[key(r,c)]; }
@@ -908,10 +1001,9 @@ function doMove(m,promoType){
   S.lastMove = m;
   S.lastFrom[p] = [m.fr,m.fc];
   S.quietPlies = (m.capture || pc.t==="p") ? 0 : S.quietPlies+1;
-  var notation = m.castle ? "王车易位"
-    : CNAME[pc.t] + sqName(m.fr,m.fc) + (m.capture? "×"+CNAME[m.capture.t] : "→") + sqName(m.tr,m.tc)
-      + (m.promote ? " 升"+CNAME[promoType||"q"] : "");
-  S.log.push({ p:p, text:notation, no:S.moveNo });
+  S.log.push({ p:p, no:S.moveNo, kind:"move", piece:pc.t, fr:m.fr, fc:m.fc, tr:m.tr, tc:m.tc,
+               cap:m.capture? m.capture.t : null, castle:!!m.castle,
+               promo:m.promote? (promoType||"q") : null });
   if (p===3) S.moveNo++;
   playSound(m.capture? "capture" : "move");
   ui.selected = null;
@@ -941,13 +1033,8 @@ function eliminate(p,reason,byWhom){
   S.alive[p] = false;
   for (var i=0;i<N*N;i++) if (S.board[i] && S.board[i].p===p) S.board[i]=null;
   if (reason==="checkmate" && byWhom!==undefined && byWhom!==null) S.scores[byWhom]+=20;
-  var who = PLAYERS[p].short + "（"+PLAYERS[p].name+"）";
-  var msg = reason==="checkmate" ? who+"被将死，全军出局！"
-          : reason==="stalemate" ? who+"无路可走，困毙出局！"
-          : reason==="resign" ? who+"认输，出局。"
-          : who+"超时，出局。";
-  S.log.push({ p:p, text:msg, sys:true });
-  addChat(null, msg);
+  S.log.push({ p:p, sys:true, kind:"elim", reason:reason });
+  addChat({ sys:"elim", p:p, reason:reason });
   playSound("mate");
   if (p===0) S.userDead = true;
   /* win check */
@@ -964,7 +1051,7 @@ function endGame(){ S.over = true; S.result = null; finishGame(); }
 function endByScore(){
   /* 40 rounds without a capture or pawn move: higher score takes the table */
   S.over = true;
-  addChat(null, "连续 40 轮无吃子无进兵，按得分判胜负。");
+  addChat({ sys:"quiet40" });
   if (ui.mode==="teams"){
     var a = S.scores[0]+S.scores[2], b = S.scores[1]+S.scores[3];
     S.result = a===b ? null : (a>b? 0:1);
@@ -979,7 +1066,7 @@ function endByScore(){
   }
   finishGame();
 }
-function finishGame(){
+function finishGame(silent){
   var userWon = S.result!==null && teamOf(0)===S.result && !S.userDead;
   var userTeamWon = S.result!==null && teamOf(0)===S.result;
   if (!S.counted){
@@ -988,38 +1075,42 @@ function finishGame(){
     else if (S.result!==null){ ui.losses++; ui.rating = Math.max(800, ui.rating-10); }
     updateMeChip();
   }
-  var title, text;
-  if (S.result===null){ title="和棋"; text="四家同归于尽，这桌算平局。"; }
+  var title, text, gain = ui.diff==="hard" ? 18 : 12;
+  if (S.result===null){ title=L("和棋","Draw"); text=L("四家同归于尽，这桌算平局。","No winner this time — honours even."); }
   else if (ui.mode==="teams"){
-    title = userTeamWon ? "🏆 你们队赢了！" : "对方队获胜";
-    text = userTeamWon ? "红金联军拿下这一桌，段位分 +"+(ui.diff==="hard"?18:12)+"。"
-                       : "蓝绿联军笑到最后。再开一局，把场子找回来。";
-    if (S.userDead && userTeamWon) text = "你先出局，但队友小金替你把这桌赢了下来！";
+    title = userTeamWon ? L("🏆 你们队赢了！","🏆 Your team wins!") : L("对方队获胜","The other team wins");
+    text = userTeamWon ? L("红金联军拿下这一桌，段位分 +"+gain+"。","Red+Gold take the table. Rating +"+gain+".")
+                       : L("蓝绿联军笑到最后。再开一局，把场子找回来。","Blue+Green have the last laugh. Run it back and settle the score.");
+    if (S.userDead && userTeamWon) text = L("你先出局，但队友小金替你把这桌赢了下来！","You went out first, but your teammate Xiaojin won the table for you!");
   } else if (ui.mode==="duel") {
-    title = S.result===0 ? "🏆 你赢了！" : "金方 AI 获胜";
-    text = S.result===0 ? "单挑拿下，段位分 +"+(ui.diff==="hard"?18:12)+"。换张图再打一局？"
-                        : "这一局输了。换张图，或者同图复仇。";
+    title = S.result===0 ? L("🏆 你赢了！","🏆 You win!") : L("金方 AI 获胜","Gold AI wins");
+    text = S.result===0 ? L("单挑拿下，段位分 +"+gain+"。换张图再打一局？","Duel won. Rating +"+gain+". Another map, another duel?")
+                        : L("这一局输了。换张图，或者同图复仇。","That one got away. Change the map, or take your revenge on this one.");
   } else {
     var winner = S.result;
-    title = winner===0 ? "🏆 你活到了最后！" : PLAYERS[winner].short+"（"+PLAYERS[winner].name+"）获胜";
-    text = winner===0 ? "四人混战最后的赢家，段位分 +"+(ui.diff==="hard"?18:12)+"。"
-                      : "混战就是这么残酷，再来一局。";
+    title = winner===0 ? L("🏆 你活到了最后！","🏆 Last one standing!")
+          : ui.lang==="en" ? pShort(winner)+" ("+pName(winner)+") wins"
+          : PLAYERS[winner].short+"（"+PLAYERS[winner].name+"）获胜";
+    text = winner===0 ? L("四人混战最后的赢家，段位分 +"+gain+"。","Last army standing in the free-for-all. Rating +"+gain+".")
+                      : L("混战就是这么残酷，再来一局。","Free-for-all is brutal like that. Go again.");
   }
   setStatus("<b>"+title+"</b>");
-  showOverlay(title, text + "<br>本局得分 " + activePlayers().map(function(i){ return PLAYERS[i].short+" "+S.scores[i]; }).join(" · "));
-  playSound(userTeamWon? "win":"lose");
+  showOverlay(title, text + "<br>" + L("本局得分 ","Final score ")
+    + activePlayers().map(function(i){ return pShort(i)+" "+S.scores[i]; }).join(" · "));
+  if (!silent) playSound(userTeamWon? "win":"lose");
 }
 function turnStatus(lastM){
   var p = S.turn, pl = PLAYERS[p];
   var check = inCheck(S.board,S.map,p);
-  var head = p===0 ? "<b>轮到你走</b>（红方）"
-           : "<b>"+pl.short+" "+pl.name+"</b> 思考中…";
-  if (ui.mode==="teams" && p===2) head = "<b>队友小金</b> 思考中…";
-  if (ui.mode==="duel" && p===2) head = "<b>金方 AI</b> 思考中…";
-  if (check) head += "　<span style='color:#ff8a7a;font-weight:800'>将军！必须解将</span>";
-  var sub = ui.mode==="teams" ? "红金 vs 蓝绿 · 将死一家，其全军出局"
-    : ui.mode==="duel" ? "1v1 单挑 · 将死对方获胜"
-    : "四人混战 · 活到最后者胜";
+  var head = p===0 ? L("<b>轮到你走</b>（红方）","<b>Your move</b> (Red)")
+           : "<b>"+pShort(p)+" "+pName(p)+"</b> " + L("思考中…","is thinking…");
+  if (ui.mode==="teams" && p===2) head = L("<b>队友小金</b> 思考中…","<b>Teammate Xiaojin</b> is thinking…");
+  if (ui.mode==="duel" && p===2) head = L("<b>金方 AI</b> 思考中…","<b>Gold AI</b> is thinking…");
+  if (check) head += "　<span style='color:#ff8a7a;font-weight:800'>"
+    + (p===0 ? L("将军！必须解将","Check! Get your king out") : L("将军！","Check!")) + "</span>";
+  var sub = ui.mode==="teams" ? L("红金 vs 蓝绿 · 将死一家，其全军出局","Red+Gold vs Blue+Green · checkmate an army to eliminate it")
+    : ui.mode==="duel" ? L("1v1 单挑 · 将死对方获胜","1v1 duel · checkmate to win")
+    : L("四人混战 · 活到最后者胜","Free-for-all · last army standing wins");
   return head + "<br><span style='color:var(--ink3);font-size:12.5px'>"+sub+"</span>";
 }
 function maybeAI(){
@@ -1039,12 +1130,15 @@ function maybeAI(){
 }
 function aiReact(mover,m){
   var lines = null;
-  if (m.capture && VALUE[m.capture.t]>=500) lines = ["吃你大子！","这子我收下了","嘿嘿"];
-  else if (m.promote) lines = ["升变！","兵变后了"];
-  else if (m.castle) lines = ["王先躲好","易位保平安"];
+  if (m.capture && VALUE[m.capture.t]>=500)
+    lines = L(["吃你大子！","这子我收下了","嘿嘿"],["Got your big piece!","I'll take that","Hehe"]);
+  else if (m.promote) lines = L(["升变！","兵变后了"],["Promotion!","Pawn becomes queen"]);
+  else if (m.castle) lines = L(["王先躲好","易位保平安"],["King's safe now","Castling for safety"]);
   if (lines && Math.random()<0.75) bubble(mover, lines[Math.floor(Math.random()*lines.length)]);
-  if (ui.mode==="teams" && mover===2 && Math.random()<0.14)
-    bubble(2, ["队友看我这边","我顶住蓝方","配合一下"][Math.floor(Math.random()*3)]);
+  if (ui.mode==="teams" && mover===2 && Math.random()<0.14){
+    var tl = L(["队友看我这边","我顶住蓝方","配合一下"],["Cover my side","I'm holding Blue","Let's combo"]);
+    bubble(2, tl[Math.floor(Math.random()*tl.length)]);
+  }
 }
 
 /* ================= sound ================= */
@@ -1110,28 +1204,32 @@ function renderStage(map){
   }
   sb.innerHTML = html;
   $("stageRandom").classList.toggle("hidden", !map.random);
-  $("stageName").textContent = map.name;
-  $("stageDesc").textContent = map.desc;
-  $("stageTags").innerHTML = map.tags.map(function(t,i){
+  $("stageName").textContent = mf(map,"name");
+  $("stageDesc").textContent = mf(map,"desc");
+  $("stageTags").innerHTML = mf(map,"tags").map(function(t,i){
     return "<span class='tag"+(map.hot&&i===2?" hot":"")+"'>"+t+"</span>"; }).join("");
   var seats = ui.mode==="duel"
-    ? [[0,"你 · 下"],[2,"对手 · 上"]]
-    : [[0,"你 · 下"],[1,"左"],[2,(ui.mode==="teams"?"队友 · 上":"上")],[3,"右"]];
+    ? [[0,L("你 · 下","bottom")],[2,L("对手 · 上","top")]]
+    : [[0,L("你 · 下","bottom")],[1,L("左","left")],
+       [2,ui.mode==="teams"?L("队友 · 上","teammate · top"):L("上","top")],[3,L("右","right")]];
   $("seatsLegend").innerHTML = seats.map(function(x){
     var pl = PLAYERS[x[0]];
-    return "<span><span class='dot' style='background:"+pl.color+"'></span>"
-      + pl.short+" "+pl.name+"（"+x[1]+"）</span>"; }).join("");
-  $("terrainLegend").innerHTML = map.legend.map(function(x){
+    var label = ui.lang==="en" ? pShort(x[0])+" · "+pName(x[0])+" ("+x[1]+")"
+                               : pl.short+" "+pl.name+"（"+x[1]+"）";
+    return "<span><span class='dot' style='background:"+pl.color+"'></span>" + label + "</span>";
+  }).join("");
+  $("terrainLegend").innerHTML = mapLegend(map).map(function(x){
     return "<span><span class='sw "+x[0]+"'></span>"+x[1]+"</span>"; }).join("");
   var st = map.stats;
-  $("stageStats").innerHTML = [["节奏",st.pace],["开放度",st.open],["地形影响",st.terrain]]
+  $("stageStats").innerHTML = [[L("节奏","Pace"),st.pace],[L("开放度","Openness"),st.open],[L("地形影响","Terrain"),st.terrain]]
     .map(function(x){
       return "<div class='stat'><span>"+x[0]+"</span><span class='bar'><i style='width:"
         +(x[1]*20)+"%'></i></span><span class='v'>"+x[1]+"/5</span></div>"; }).join("");
   $("stageFacts").innerHTML =
-      "<div class='fact'><span>可走格</span><b>"+(map.random? "—" : playableCount(map)+" 格")+"</b></div>"
-    + "<div class='fact'><span>首次接触</span><b>"+map.contact+"</b></div>"
-    + "<div class='fact'><span>特殊地形</span><b>"+map.terrainLabel+"</b></div>";
+      "<div class='fact'><span>"+L("可走格","Playable squares")+"</span><b>"
+        +(map.random? "—" : playableCount(map)+L(" 格",""))+"</b></div>"
+    + "<div class='fact'><span>"+L("首次接触","First contact")+"</span><b>"+mf(map,"contact")+"</b></div>"
+    + "<div class='fact'><span>"+L("特殊地形","Special terrain")+"</span><b>"+mf(map,"terrainLabel")+"</b></div>";
 }
 var HOWTO_QUAD =
     '<div class="blk"><h3>四家轮流走</h3><p>你执<span class="dot" style="background:var(--red)"></span><b>红方</b>在下，队友<span class="dot" style="background:var(--gold)"></span><b>金方</b>在上，蓝、绿在左右。顺序 红→蓝→金→绿。</p></div>'
@@ -1141,19 +1239,31 @@ var HOWTO_DUEL =
     '<div class="blk"><h3>你先手，轮流走</h3><p>你执<span class="dot" style="background:var(--red)"></span><b>红方</b>在下，<span class="dot" style="background:var(--gold)"></span><b>金方 AI</b> 在上，红方先行。没有队友，输赢全靠自己。</p></div>'
   + '<div class="blk"><h3>将死即获胜</h3><p><b>将死对方直接获胜</b>，困毙对方也算赢。认输或超时同样结束这一局。</p></div>'
   + '<div class="blk"><h3>升变与计分</h3><p>兵推进到对方底线升变，王座图踏上王座即可；吃子计分。连续 40 轮无吃子无进兵，按得分判胜负。</p></div>';
+var HOWTO_QUAD_EN =
+    '<div class="blk"><h3>Four armies, taking turns</h3><p>You play <span class="dot" style="background:var(--red)"></span><b>Red</b> at the bottom, your teammate <span class="dot" style="background:var(--gold)"></span><b>Gold</b> at the top, Blue and Green on the sides. Order: Red → Blue → Gold → Green.</p></div>'
+  + '<div class="blk"><h3>Checkmate eliminates</h3><p><b>Checkmate an army and it is out entirely</b>; its teammate fights on. Both out, the other team wins. In free-for-all, be the last standing.</p></div>'
+  + '<div class="blk"><h3>Promotion &amp; scoring</h3><p>Pawns promote on the far two ranks; captures score points, checkmate +20. Forty rounds with no capture or pawn move is decided on points.</p></div>';
+var HOWTO_DUEL_EN =
+    '<div class="blk"><h3>You move first</h3><p>You play <span class="dot" style="background:var(--red)"></span><b>Red</b> at the bottom against <span class="dot" style="background:var(--gold)"></span><b>Gold AI</b> at the top, Red to move. No teammate — it is all on you.</p></div>'
+  + '<div class="blk"><h3>Checkmate wins</h3><p><b>Checkmate your opponent to win</b>; stalemating them also wins. Resignation or timeout ends the game too.</p></div>'
+  + '<div class="blk"><h3>Promotion &amp; scoring</h3><p>Pawns promote on the far back rank, or on the throne on throne maps; captures score points. Forty quiet rounds is decided on points.</p></div>';
 function updateLobbyMode(){
   var duel = ui.mode==="duel";
   $("lobbySub").textContent = duel
-    ? "1v1 单挑 · 你执红方对阵金方 AI，选一张图决胜负"
-    : "四国国际象棋 · 红蓝金绿四军对峙，2v2 组队或四人混战";
-  $("poolLabel").textContent = duel ? "单挑地图池 · DUEL MAPS" : "地图池 · MAP POOL";
-  $("aiLab").textContent = duel ? "AI 强度（金方对手）" : "AI 强度（其余三家）";
-  $("timeLab").textContent = duel ? "每方用时" : "每家用时";
-  $("startBtn").textContent = duel ? "开始单挑" : "开始对局";
+    ? L("1v1 单挑 · 你执红方对阵金方 AI，选一张图决胜负","1v1 duel · you play Red against Gold AI — pick a map and settle it")
+    : L("四国国际象棋 · 红蓝金绿四军对峙，2v2 组队或四人混战","Four-player chess · Red, Blue, Gold and Green face off — 2v2 teams or free-for-all");
+  $("poolLabel").textContent = duel ? L("单挑地图池 · DUEL MAPS","DUEL MAPS") : L("地图池 · MAP POOL","MAP POOL");
+  $("aiLab").textContent = duel ? L("AI 强度（金方对手）","AI strength (Gold opponent)")
+                                : L("AI 强度（其余三家）","AI strength (other three seats)");
+  $("timeLab").textContent = duel ? L("每方用时","Clock per side") : L("每家用时","Clock per army");
+  $("startBtn").textContent = duel ? L("开始单挑","Start duel") : L("开始对局","Start game");
   $("lobbyNote").textContent = duel
-    ? "金方由 AI 执掌，走法、将军、将死、升变、王车易位都是真规则。换张图，整盘棋的打法就换了。"
-    : "其余三家由 AI 补位，走法、将军、将死出局、升变、王车易位都是真规则。联机匹配、房间码开黑下一步接上。";
-  $("howto").innerHTML = duel ? HOWTO_DUEL : HOWTO_QUAD;
+    ? L("金方由 AI 执掌，走法、将军、将死、升变、王车易位都是真规则。换张图，整盘棋的打法就换了。",
+        "Gold is played by the AI, with full rules: legal moves, check, checkmate, promotion and castling. Change the map and the whole game changes.")
+    : L("其余三家由 AI 补位，走法、将军、将死出局、升变、王车易位都是真规则。联机匹配、房间码开黑下一步接上。",
+        "The other three seats are filled by AI, with full rules: legal moves, check, checkmate elimination, promotion and castling. Online matchmaking and room codes come next.");
+  $("howto").innerHTML = duel ? (ui.lang==="en" ? HOWTO_DUEL_EN : HOWTO_DUEL)
+                              : (ui.lang==="en" ? HOWTO_QUAD_EN : HOWTO_QUAD);
 }
 function renderLobby(){
   updateLobbyMode();
@@ -1161,10 +1271,10 @@ function renderLobby(){
     return "<button class='map-row"+(ui.mapId===m.id?" sel":"")+"' data-map='"+m.id+"'>"
       + "<span class='thumb theme-"+(m.random?mapPool()[0].id:m.id)+"' style='display:grid'>"+miniPreview(m)
       + (m.random? "<span class='q'>?</span>" : "") + "</span>"
-      + "<span class='meta'><span class='nm'>"+m.name+"</span>"
-      + "<span class='trait'>"+m.trait+"</span></span>"
-      + "<span class='pace'>"+m.pace+"</span>"
-      + "<span class='pick'>已选</span>"
+      + "<span class='meta'><span class='nm'>"+mf(m,"name")+"</span>"
+      + "<span class='trait'>"+mf(m,"trait")+"</span></span>"
+      + "<span class='pace'>"+mf(m,"pace")+"</span>"
+      + "<span class='pick'>"+L("已选","Selected")+"</span>"
       + "</button>";
   }).join("");
   Array.prototype.forEach.call(document.querySelectorAll(".map-row"),function(el){
@@ -1185,19 +1295,22 @@ function segWire(id,fn){
 }
 function updateMeChip(){
   $("ratingVal").textContent = ui.rating;
-  $("recordVal").textContent = ui.wins+" 胜 "+ui.losses+" 负";
+  $("recordVal").textContent = ui.lang==="en" ? ui.wins+"W "+ui.losses+"L"
+                                              : ui.wins+" 胜 "+ui.losses+" 负";
 }
 
 function seatHTML(p){
   var pl = PLAYERS[p];
-  var role = ui.mode==="teams" ? (p===0? "你" : p===2? "队友" : "对手") : (p===0? "你":"对手");
+  var role = ui.mode==="teams"
+    ? (p===0? L("你","You") : p===2? L("队友","Teammate") : L("对手","Opponent"))
+    : (p===0? L("你","You") : L("对手","Opponent"));
   var caps = S.capturedBy[p].map(function(cp){
     return "<span style='color:"+PLAYERS[cp.p].color+"'>"+GLYPH[cp.t]+"</span>";
   }).join("");
   var clock = ui.time>0 ? "<span class='clock"+(S.clocks[p]<30?" low":"")+"'>"+fmtClock(S.clocks[p])+"</span>" : "";
   return "<span class='ava' style='background:"+pl.color+"'>"+GLYPH.k+"</span>"
-    + "<span class='who'><span class='nm'>"+pl.short+" · "+pl.name
-    + (S.alive[p]? "" : "（出局）")+"</span><br><span class='sub'>"+role+" · "+pl.title+" · "+S.scores[p]+" 分</span></span>"
+    + "<span class='who'><span class='nm'>"+pShort(p)+" · "+pName(p)
+    + (S.alive[p]? "" : L("（出局）"," (out)"))+"</span><br><span class='sub'>"+role+" · "+pTitle(p)+" · "+S.scores[p]+L(" 分"," pts")+"</span></span>"
     + clock
     + "<span class='bubble' id='bubble"+p+"'></span>"
     + (caps? "<span class='caps'>"+caps+"</span>" : "");
@@ -1266,8 +1379,8 @@ function renderBoard(){
     if (pc) inner += "<span class='piece' style='color:"+PLAYERS[pc.p].color+"'>"+GLYPH[pc.t]+"</span>";
     if (r===b[1] && map.mask[key(r,c)]) inner += "<span class='coord f'>"+"abcdefghijklmn"[c-b[2]]+"</span>";
     if (c===b[2] && map.mask[key(r,c)]) inner += "<span class='coord r'>"+(b[1]-r+1)+"</span>";
-    var label = sqName(r,c) + (pc? " "+PLAYERS[pc.p].short+CNAME[pc.t]
-                : map.walls[key(r,c)]? " 障碍" : " 空");
+    var label = sqName(r,c) + (pc? " "+pShort(pc.p)+(ui.lang==="en"?" ":"")+cname(pc.t)
+                : map.walls[key(r,c)]? L(" 障碍"," blocked") : L(" 空"," empty"));
     var interactive = (pc && pc.p===0) || legalTargets[key(r,c)];
     html += "<div class='"+cls+"' data-r='"+r+"' data-c='"+c+"'"
       + (interactive? " role='button' tabindex='-1' aria-label='"+label+"'" : "")
@@ -1281,16 +1394,17 @@ function renderBoard(){
   });
 }
 function renderPanel(){
-  $("panelMode").textContent = ui.mode==="duel"? "1v1 单挑" : ui.mode==="teams"? "2v2 组队" : "四人混战";
-  $("panelMap").textContent = "· " + S.map.name;
+  $("panelMode").textContent = ui.mode==="duel"? L("1v1 单挑","1v1 Duel")
+    : ui.mode==="teams"? L("2v2 组队","2v2 Teams") : L("四人混战","Free-for-all");
+  $("panelMap").textContent = "· " + mf(S.map,"name");
   var boxes;
   if (ui.mode==="duel"){
-    boxes = [ {k:"你（红方）", v:S.scores[0]}, {k:"金方 AI", v:S.scores[2]} ];
+    boxes = [ {k:L("你（红方）","You (Red)"), v:S.scores[0]}, {k:L("金方 AI","Gold AI"), v:S.scores[2]} ];
   } else if (ui.mode==="teams"){
-    boxes = [ {k:"红金联军（你队）", v:S.scores[0]+S.scores[2]},
-              {k:"蓝绿联军", v:S.scores[1]+S.scores[3]} ];
+    boxes = [ {k:L("红金联军（你队）","Red+Gold (your team)"), v:S.scores[0]+S.scores[2]},
+              {k:L("蓝绿联军","Blue+Green"), v:S.scores[1]+S.scores[3]} ];
   } else {
-    boxes = [0,1,2,3].map(function(p){ return {k:PLAYERS[p].short, v:S.scores[p]}; });
+    boxes = [0,1,2,3].map(function(p){ return {k:pShort(p), v:S.scores[p]}; });
   }
   $("scoreLine").innerHTML = boxes.map(function(b){
     return "<div class='score-box'><div class='v'>"+b.v+"</div><div class='k'>"+b.k+"</div></div>";
@@ -1298,19 +1412,62 @@ function renderPanel(){
   $("moves").innerHTML = S.log.map(function(e,i){
     return "<div class='mv'><span class='no'>"+(e.sys? "—" : e.no+".")+"</span><span>"
       + "<span class='who-dot' style='background:"+PLAYERS[e.p].color+"'></span>"
-      + PLAYERS[e.p].short+" "+e.text+"</span></div>";
+      + pShort(e.p)+" "+logText(e)+"</span></div>";
   }).join("");
   $("moves").scrollTop = $("moves").scrollHeight;
-  $("chat").innerHTML = S.chat.map(function(m){ return "<div>"+m+"</div>"; }).join("");
+  $("chat").innerHTML = S.chat.map(function(m){ return "<div>"+chatHTML(m)+"</div>"; }).join("");
   $("chat").scrollTop = $("chat").scrollHeight;
   $("undoBtn").disabled = S.history.length===0 || ui.busy;
-  $("resignBtn").textContent = ui.resignArm? "确认认输？" : "认输";
+  $("resignBtn").textContent = ui.resignArm? L("确认认输？","Confirm resign?") : L("认输","Resign");
 }
 function renderAll(){ renderSeats(); renderBoard(); renderPanel(); }
 function setStatus(html){ $("status").innerHTML = html; }
-function addChat(who,text){
-  S.chat.push(who===null? text : "<b>"+who+"：</b>"+text);
+function addChat(entry){
+  S.chat.push(entry);
   if (S.chat.length>40) S.chat.shift();
+}
+function elimText(p,reason){
+  if (ui.lang==="en"){
+    var whoEn = pShort(p)+" ("+pName(p)+")";
+    return whoEn + (reason==="checkmate" ? " is checkmated — whole army eliminated!"
+      : reason==="stalemate" ? " has no legal move — stalemated and out!"
+      : reason==="resign" ? " resigns and is out."
+      : " ran out of time and is out.");
+  }
+  var who = PLAYERS[p].short+"（"+PLAYERS[p].name+"）";
+  return who + (reason==="checkmate" ? "被将死，全军出局！"
+    : reason==="stalemate" ? "无路可走，困毙出局！"
+    : reason==="resign" ? "认输，出局。" : "超时，出局。");
+}
+function logText(e){
+  if (e.kind==="elim") return elimText(e.p,e.reason);
+  if (e.castle) return L("王车易位","Castling");
+  return cname(e.piece) + (ui.lang==="en" ? " " : "") + sqName(e.fr,e.fc)
+    + (e.cap ? "×"+cname(e.cap) : "→") + sqName(e.tr,e.tc)
+    + (e.promo ? (ui.lang==="en" ? " ="+cname(e.promo) : " 升"+cname(e.promo)) : "");
+}
+function aiReplies(){ return L(["收到","看我的","别慌","这步可以","哈哈","专注！"],
+                               ["Got it","Watch this","Don't panic","Nice one","Haha","Focus!"]); }
+function chatHTML(m){
+  if (m.sys==="elim") return elimText(m.p,m.reason);
+  if (m.sys==="quiet40")
+    return L("连续 40 轮无吃子无进兵，按得分判胜负。",
+             "40 rounds with no capture or pawn move — decided on points.");
+  if (m.sys==="open"){
+    var map = mapById(m.mapId);
+    var modeTxt = m.mode==="duel" ? L("1v1 单挑，你 vs 金方 AI","1v1 duel, you vs Gold AI")
+      : m.mode==="teams" ? L("红金 vs 蓝绿","Red+Gold vs Blue+Green")
+      : L("四人混战","free-for-all");
+    return ui.lang==="en" ? "Game on! Map: "+mf(map,"name")+" — "+modeTxt+"."
+                          : "开桌！地图「"+mf(map,"name")+"」，"+modeTxt+"。";
+  }
+  var who = m.who===0 ? L("你","You") : pName(m.who);
+  var text = m.replyIdx!==undefined ? aiReplies()[m.replyIdx] : m.text;
+  return "<b>"+who+L("：",":")+"</b>"+L(""," ")+text;
+}
+function spectateStatus(){
+  return L("<b>你已出局</b>，观战中…<br><span style='color:var(--ink3);font-size:12.5px'>队友还在场上打</span>",
+           "<b>You're out</b> — spectating…<br><span style='color:var(--ink3);font-size:12.5px'>The others are still fighting</span>");
 }
 
 /* ================= interaction ================= */
@@ -1337,8 +1494,9 @@ function onSquare(r,c){
   renderBoard();
 }
 function askPromotion(m){
-  $("ovTitle").textContent = "兵升变";
-  $("ovText").textContent = "选一个棋子升变：";
+  ui.overlayKind = "promo";
+  $("ovTitle").textContent = L("兵升变","Pawn promotion");
+  $("ovText").textContent = L("选一个棋子升变：","Choose a piece to promote to:");
   $("ovBtns").classList.add("hidden");
   var row = $("promoRow");
   row.classList.remove("hidden");
@@ -1354,13 +1512,14 @@ function askPromotion(m){
   $("overlay").classList.add("show");
 }
 function showOverlay(title,text){
+  ui.overlayKind = "result";
   $("ovTitle").textContent = title;
   $("ovText").innerHTML = text;
   $("promoRow").classList.add("hidden");
   $("ovBtns").classList.remove("hidden");
   $("overlay").classList.add("show");
 }
-function hideOverlay(){ $("overlay").classList.remove("show"); }
+function hideOverlay(){ ui.overlayKind = null; $("overlay").classList.remove("show"); }
 
 function enterGame(){
   var map = mapById(ui.mapId);
@@ -1373,7 +1532,7 @@ function enterGame(){
   renderPhrases();
   hideOverlay();
   newGame(map);
-  addChat(null, "开桌！地图「"+map.name+"」，"+(ui.mode==="duel"? "1v1 单挑，你 vs 金方 AI" : ui.mode==="teams"? "红金 vs 蓝绿":"四人混战")+"。");
+  addChat({ sys:"open", mapId:map.id, mode:ui.mode });
   renderPanel();
   window.scrollTo(0,0);
 }
@@ -1385,10 +1544,59 @@ function toLobby(){
   window.scrollTo(0,0);
 }
 
+/* ================= language ================= */
+function segLabels(id,labels){
+  Array.prototype.forEach.call($(id).querySelectorAll("button"),function(b){
+    var v = b.getAttribute("data-v");
+    if (labels[v]) b.textContent = labels[v];
+  });
+}
+function applyLang(){
+  var en = ui.lang==="en";
+  document.documentElement.lang = en ? "en" : "zh-CN";
+  document.title = en ? "Four-Player Chess" : "四国国际象棋";
+  $("lobbyTitle").innerHTML = en ? 'Pick a map, <span class="accent">take your seat</span>'
+                                 : '选地图，<span class="accent">开一桌</span>';
+  $("meYou").innerHTML = en ? "<b>You</b> · playing Red" : "<b>你</b> · 执红方";
+  $("meRatingLab").textContent = en ? "Rating" : "段位分";
+  $("modeLab").textContent = en ? "Mode" : "模式";
+  segLabels("modeSeg", en ? {duel:"1v1 Duel",teams:"2v2 Teams",ffa:"Free-for-all"}
+                          : {duel:"1v1 单挑",teams:"2v2 组队",ffa:"四人混战"});
+  segLabels("diffSeg", en ? {easy:"Easy",normal:"Normal",hard:"Hard"}
+                          : {easy:"简单",normal:"普通",hard:"困难"});
+  segLabels("timeSeg", en ? {"0":"No clock","300":"5 min","600":"10 min"}
+                          : {"0":"不限时","300":"5 分钟","600":"10 分钟"});
+  $("undoBtn").textContent = en ? "Undo" : "悔棋";
+  $("restartBtn").textContent = en ? "Restart" : "重开";
+  $("lobbyBtn").textContent = en ? "Lobby" : "大厅";
+  $("ovAgain").textContent = en ? "Play again" : "再来一局";
+  $("ovLobby").textContent = en ? "Change map" : "换地图";
+  Array.prototype.forEach.call(document.querySelectorAll(".lang-seg button"),function(b){
+    b.classList.toggle("on", b.getAttribute("data-lang")===ui.lang);
+  });
+  updateMeChip();
+  renderLobby();
+  renderPhrases();
+  if (S && !$("game").classList.contains("hidden")){
+    renderAll();
+    if (S.over && ui.overlayKind==="result") finishGame(true);
+    else if (ui.overlayKind==="promo"){
+      $("ovTitle").textContent = L("兵升变","Pawn promotion");
+      $("ovText").textContent = L("选一个棋子升变：","Choose a piece to promote to:");
+      setStatus(turnStatus());
+    }
+    else if (S.userDead && !S.over) setStatus(spectateStatus());
+    else if (!S.over) setStatus(turnStatus());
+  }
+}
+function setLang(v){ if (ui.lang!==v){ ui.lang = v; applyLang(); } }
+
 /* ================= wiring ================= */
 $("seatsTop").innerHTML = "<div class='seat'></div><div class='seat'></div><div class='seat'></div>";
-renderLobby();
-updateMeChip();
+applyLang();
+Array.prototype.forEach.call(document.querySelectorAll(".lang-seg button"),function(b){
+  b.addEventListener("click",function(){ setLang(b.getAttribute("data-lang")); });
+});
 segWire("modeSeg", function(v){
   ui.selMap[ui.mode==="duel" ? "duel" : "quad"] = ui.mapId;
   ui.mode = v;
@@ -1429,28 +1637,30 @@ $("resignBtn").addEventListener("click", function(){
   if (!S.over){
     /* teammate / others play on; user spectates */
     if (S.turn===0) advanceTurn(0,null);
-    setStatus("<b>你已出局</b>，观战中…<br><span style='color:var(--ink3);font-size:12.5px'>队友还在场上打</span>");
+    setStatus(spectateStatus());
     renderAll();
     maybeAI();
   } else renderAll();
 });
 function renderPhrases(){
   var list = ui.mode==="duel"
-    ? ["好棋！","这步我没看懂","冲冲冲","稳住，能赢","再来一局？","认输吧你"]
-    : ["好棋！","队友救我","别打我，打他","这步我没看懂","冲冲冲","稳住，我们能赢"];
+    ? L(["好棋！","这步我没看懂","冲冲冲","稳住，能赢","再来一局？","认输吧你"],
+        ["Nice move!","Didn't see that coming","Let's go!","Stay calm, we got this","Rematch?","You should resign"])
+    : L(["好棋！","队友救我","别打我，打他","这步我没看懂","冲冲冲","稳住，我们能赢"],
+        ["Nice move!","Teammate, help!","Don't hit me, hit him","Didn't see that coming","Let's go!","Stay calm, we can win"]);
   $("phrases").innerHTML = list.map(function(t){ return "<button>"+t+"</button>"; }).join("");
   Array.prototype.forEach.call($("phrases").querySelectorAll("button"),function(b){
   b.addEventListener("click",function(){
     if (!S) return;
     bubble(0,b.textContent);
-    addChat("你", b.textContent);
+    addChat({ who:0, text:b.textContent });
     renderPanel();
     if (Math.random()<0.55){
       var who = ui.mode==="duel" ? 2 : ui.mode==="teams" && Math.random()<0.6 ? 2 : (Math.random()<0.5?1:3);
-      var replies = ["收到","看我的","别慌","这步可以","哈哈","专注！"];
+      var replyIdx = Math.floor(Math.random()*aiReplies().length);
       setTimeout(function(){
-        bubble(who, replies[Math.floor(Math.random()*replies.length)]);
-        addChat(PLAYERS[who].name, replies[Math.floor(Math.random()*replies.length)]);
+        bubble(who, aiReplies()[replyIdx]);
+        addChat({ who:who, replyIdx:replyIdx });
         renderPanel();
       }, 700+Math.random()*700);
     }
