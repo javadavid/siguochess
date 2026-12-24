@@ -956,8 +956,8 @@
 
   /* ================= QQ-style game hall: a floor full of tables =================
      Every table is a room: 2 seats (duel) or 4 seats (teams / free-for-all)
-     around a mini board. Empty seats are dashed chairs — tap one to sit,
-     the other chairs fill up and the game starts. */
+     around a mini board. Tables start empty — no AI is assigned on entry
+     or on sitting down; bots only join when the player invites them. */
   /* one lobby page: the hall floor first, maps / play a friend below it,
      grouped by whitespace rather than tabs */
   .lobby-section{margin-top:58px;scroll-margin-top:18px;}
@@ -1070,8 +1070,14 @@
     font-size:12.5px;color:var(--ink3);}
   .ht-foot .need{margin-left:auto;color:#bfe39a;font-weight:800;white-space:nowrap;}
   .ht-foot .need.dim{color:var(--ink3);font-weight:600;}
+  .ht-actions{margin-left:auto;display:flex;gap:6px;flex:none;}
+  .ht-invite{flex:none;background:linear-gradient(180deg,#a3d16a,#6a9c3e);color:#fff;
+    border-radius:9px;padding:7px 14px;font-size:13px;font-weight:800;min-height:36px;
+    box-shadow:0 3px 0 #527a2c,inset 0 1px 0 rgba(255,255,255,.35);}
+  .ht-invite:hover{filter:brightness(1.07);}
   .ht-stand{margin-left:auto;flex:none;background:rgba(255,255,255,.08);border-radius:9px;
-    padding:7px 16px;font-size:13px;font-weight:800;color:#ff9a8f;min-height:32px;}
+    padding:7px 16px;font-size:13px;font-weight:800;color:#ff9a8f;min-height:36px;}
+  .ht-actions .ht-stand{margin-left:0;}
   .ht-stand:hover{background:rgba(255,255,255,.14);}
   @media (max-width:680px){
     .lobby-section{margin-top:42px;}
@@ -1095,6 +1101,8 @@
     .ht-seat{padding:4px 0;}
     .ht-seat .ready-check{right:calc(50% - 27px);}
     .ht-foot{font-size:11px;flex-wrap:wrap;}
+    .ht-actions{margin-left:0;width:100%;}
+    .ht-actions .ht-invite,.ht-actions .ht-stand{flex:1;padding:7px 4px;}
     .hall-filter button{padding:8px 12px;}
     .hall-actions{margin-left:0;}
     .hall-quick{padding:10px 18px;}
@@ -3286,12 +3294,13 @@ function setLang(v){ if (ui.lang!==v){ ui.lang = v; applyLang(); } }
 /* ================= QQ-style game hall =================
    A floor full of tables. Each table is a room: 2 seats (1v1 duel) or
    4 seats (2v2 teams / free-for-all) around a mini board, with its own
-   map, clock and AI strength. Tap an empty chair to sit down — the
-   remaining chairs fill with AI players one by one, then the game starts
-   with you playing the faction of the chair you took (board rotated so
-   your army is at the bottom). Maps and the human-vs-human room-code box
-   (PeerJS) sit below the hall on the same page, since a static page has
-   no lobby server to list strangers' rooms. */
+   map, clock and AI strength. No robot is assigned when you enter the
+   hall or sit down: every table starts empty, and AI players only take
+   the remaining chairs after you explicitly tap "Invite AI". You play
+   the faction of the chair you took (board rotated so your army is at
+   the bottom). Maps and the human-vs-human room-code box (PeerJS) sit
+   below the hall on the same page, since a static page has no lobby
+   server to list strangers' rooms. */
 var HALL_ROSTER = [
   { zh:"棋圣小王",   en:"Little King",      rating:1420, piece:"k", c1:"#f2b04e", c2:"#c96a1d" },
   { zh:"夜跑的马",   en:"Night Knight",     rating:1285, piece:"n", c1:"#5b7fd4", c2:"#33477f" },
@@ -3327,16 +3336,10 @@ function hallPersona(taken){
   return pool[Math.floor(Math.random()*pool.length)];
 }
 function genHall(){
-  /* the floor leans 2-player: that is the default view */
+  /* the floor leans 2-player: that is the default view.
+     Every table starts empty — entering or refreshing the hall never
+     pre-seats a robot opponent for you. */
   var sizes = hallShuffle([2,4,2,4,2,2,4,2,4,2,4,2]);
-  var states = hallShuffle(["waiting","waiting","waiting","waiting","waiting","waiting","waiting",
-                            "empty","empty","empty","playing","playing"]);
-  /* keep the first screen inviting: at least two waiting tables up top */
-  var topWaiting = states.slice(0,4).filter(function(x){ return x==="waiting"; }).length;
-  if (topWaiting<2){
-    for (var k=4;k<states.length && topWaiting<2;k++)
-      if (states[k]==="waiting"){ var tmp=states[k]; states[k]=states[topWaiting]; states[topWaiting]=tmp; topWaiting++; }
-  }
   var duelMaps = hallShuffle(DUEL_MAPS.filter(function(m){ return !m.random; }));
   var quadMaps = hallShuffle(MAPS.filter(function(m){ return !m.random; }));
   var diffs = hallShuffle(["easy","normal","normal","hard","normal","easy",
@@ -3346,23 +3349,15 @@ function genHall(){
   hallTables = sizes.map(function(size,i){
     var mode = size===2 ? "duel" : (quadCount++%2===0 ? "teams" : "ffa");
     var map = size===2 ? duelMaps[di++%duelMaps.length] : quadMaps[qi++%quadMaps.length];
-    var status = states[i];
     var factions = size===2
       ? [{ pos:"top", faction:2 }, { pos:"bottom", faction:0 }]
       : [{ pos:"top", faction:2 }, { pos:"left", faction:1 },
          { pos:"right", faction:3 }, { pos:"bottom", faction:0 }];
-    var occupied = status==="playing" ? size
-                 : status==="empty" ? 0
-                 : size===2 ? 1 : 1+Math.floor(Math.random()*3);
-    var order = hallShuffle(factions.map(function(_,ix){ return ix; })).slice(0,occupied);
-    var taken = [];
-    var seats = factions.map(function(f,ix){
-      var occ = null;
-      if (order.indexOf(ix)>=0){ occ = hallPersona(taken); taken.push(occ.zh); }
-      return { pos:f.pos, faction:f.faction, occ:occ };
+    var seats = factions.map(function(f){
+      return { pos:f.pos, faction:f.faction, occ:null };
     });
     return { id:i+1, size:size, mode:mode, mapId:map.id, diff:diffs[i],
-             time:times[i], status:status, seats:seats };
+             time:times[i], status:"empty", seats:seats };
   });
   hallSeatedId = null; hallJustSat = null;
 }
@@ -3438,8 +3433,8 @@ function renderHall(){
   $("hallQuick").disabled = hallSeatedId!==null;
   $("hallRefresh").disabled = hallSeatedId!==null;
   $("hallNote").innerHTML = L(
-    "点任意<b>空位</b>坐下：2 人桌单挑、4 人桌组队或混战，坐哪个座位就执哪一方，其他座位会陆续入座，人齐自动开局。桌上陪打的是 AI 牌手；想自己选地图、或和朋友真人对战，<a href='#mapView'>往下选地图 / 建房间 ↓</a>。",
-    "Tap any <b>empty seat</b> to sit down — 2-player tables are duels, 4-player tables are teams or free-for-all, and you play the faction of the chair you take. The other chairs fill up and the game starts. Your tablemates are AI players; to pick your own map or play a friend, <a href='#mapView'>scroll down to Maps / Play a Friend ↓</a>.");
+    "点任意<b>空位</b>坐下，<b>不会自动给你配机器人</b>：坐下后由你决定，点「叫 AI 陪打」才让 AI 入座开局。2 人桌单挑、4 人桌组队或混战，坐哪个座位就执哪一方；想自己选地图、或和朋友真人对战，<a href='#mapView'>往下选地图 / 建房间 ↓</a>。",
+    "Tap any <b>empty seat</b> to sit down — <b>no robot is assigned automatically</b>. Once seated, you decide: tap \u201cInvite AI\u201d and only then do AI players take the other chairs. 2-player tables are duels, 4-player tables are teams or free-for-all, and you play the faction of the chair you take; to pick your own map or play a friend, <a href='#mapView'>scroll down to Maps / Play a Friend ↓</a>.");
   var shown = hallTables.filter(hallFilterMatch);
   var openTables = shown.filter(function(t){ return hallEmptyCount(t)>0 && t.status!=="playing"; });
   var openSeats = openTables.reduce(function(a,t){ return a+hallEmptyCount(t); },0);
@@ -3453,7 +3448,8 @@ function renderHall(){
                   : empty===t.size && !seatedHere ? "empty" : "";
     var statusTxt = t.status==="playing" ? L("对局中","In game")
                   : t.status==="ready" ? L("人齐，开局！","Full — starting!")
-                  : seatedHere ? L("已坐下，等人入座","Seated, waiting")
+                  : seatedHere && t.status==="seated" ? L("已坐下，等你决定","Seated — your call")
+                  : seatedHere ? L("AI 入座中","AI joining")
                   : empty===t.size ? L("空桌","Empty table") : L("等待中","Waiting");
     var seats = {};
     t.seats.forEach(function(seat,ix){ seats[seat.pos] = hallSeatHTML(t,seat,ix); });
@@ -3462,8 +3458,13 @@ function renderHall(){
       + "<span class='ht-vs'>"+(t.size===2?"VS":"4P")+"</span></div>"
       + (seats.right||"<span></span>") + (seats.bottom||"");
     var foot;
-    if (seatedHere && t.status!=="ready")
-      foot = "<span>"+L("其他牌手入座中…","Players are taking their seats…")+"</span>"
+    if (seatedHere && t.status==="seated")
+      foot = "<span>"+L("还没给你配机器人","No robot assigned yet")+"</span>"
+           + "<span class='ht-actions'>"
+           + "<button class='ht-invite' id='hallInviteAI'>"+L("叫 AI 陪打","Invite AI")+"</button>"
+           + "<button class='ht-stand' id='hallStand'>"+L("起来","Stand up")+"</button></span>";
+    else if (seatedHere && t.status!=="ready")
+      foot = "<span>"+L("AI 入座中…","AI players are taking their seats…")+"</span>"
            + "<button class='ht-stand' id='hallStand'>"+L("起来","Stand up")+"</button>";
     else if (t.status==="ready")
       foot = "<span>"+hallModeLabel(t)+"</span><span class='need'>"+L("准备开局","Get ready")+"</span>";
@@ -3473,7 +3474,7 @@ function renderHall(){
     else
       foot = "<span>"+hallModeLabel(t)+" · "+hallClockLabel(t)+" · "+hallDiffLabel(t)+"</span>"
            + "<span class='need'>"+(empty===t.size
-               ? L("坐下就开","Sit & play")
+               ? L("坐下等人","Sit & wait")
                : L("还差 "+empty+" 人",empty+(empty===1?" seat":" seats")+" open"))+"</span>";
     return "<article class='hall-table"+(t.size===4?" quad":"")
       + (t.status==="playing"?" playing":" open")+(seatedHere?" seated":"")
@@ -3490,6 +3491,8 @@ function renderHall(){
       sitAt(+el.getAttribute("data-table"), +el.getAttribute("data-seat"));
     });
   });
+  var invite = $("hallInviteAI");
+  if (invite) invite.addEventListener("click", inviteAI);
   var stand = $("hallStand");
   if (stand) stand.addEventListener("click", standUp);
   hallJustSat = null;
@@ -3507,9 +3510,19 @@ function sitAt(tableId, seatIx){
   t._before = { status:t.status,
     seats:t.seats.map(function(x){ return x.occ; }) };
   t.seats[seatIx].occ = { me:true };
-  t.status = "seating";
+  /* seated and waiting: do not fill the other chairs or start a game
+     until the player explicitly invites AI (inviteAI below) */
+  t.status = "seated";
   hallSeatedId = t.id;
   hallJustSat = t.id+":"+seatIx;
+  playSound("select");
+  renderHall();
+}
+function inviteAI(){
+  var t = hallTableById(hallSeatedId);
+  if (!t || t.status!=="seated") return;
+  unlockAudio();
+  t.status = "seating";
   playSound("select");
   renderHall();
   var step = reducedMotion() ? 70 : 460;
@@ -3580,7 +3593,7 @@ function quickSeat(){
   }
   if (!cands.length){ renderHall(); return; }
   renderHall();
-  /* prefer a table that is nearly full, so the game starts fastest */
+  /* quick seat only sits you down; it does not assign a robot either */
   cands.sort(function(a,b){ return hallEmptyCount(a)-hallEmptyCount(b); });
   var t = cands[0];
   var seatIx = -1;
