@@ -760,7 +760,7 @@ var DUEL_MAPS = [
     walls:(function(){ var w={}; rect(w,6,7,2,11,function(r,c){ return c===4||c===9; }); return w; })(),
     bridges:cellSet([[6,4],[7,4],[6,9],[7,9]]),
     legend:[["water","河水 · 不可进入"],["bridge","桥 · 唯一通道"]] },
-  { id:"duel-throne", name:"王座决斗", tags:["抢中心","升变竞速","★ 推荐首选"], hot:true,
+  { id:"duel-throne", name:"王座决斗", tags:["抢中心","升变竞速","长盘纵深"],
     trait:"兵踏上中央王座立刻升变", pace:"快攻", contact:"约第 3 轮",
     stats:{pace:5, open:3, terrain:4}, terrainLabel:"王座 + 石柱",
     desc:"纵深拉满的长盘正中是金色王座：任何兵踏上去立刻升变。两边都在抢这条升变快车道，抢到的人先多一个后——守不守得住另说。",
@@ -769,7 +769,7 @@ var DUEL_MAPS = [
     throne:(function(){ var t={}; rect(t,6,7,6,7); return t; })(),
     plaza:(function(){ var t={}; rect(t,5,8,5,8); return t; })(),
     legend:[["throne","王座 · 兵到此升变"],["plaza","广场"],["pillar","石柱 · 不可穿越"]] },
-  { id:"duel-fortress", name:"双堡攻防", tags:["攻城","双门","慢节奏"],
+  { id:"duel-fortress", name:"双堡攻防", tags:["攻城","双门","★ 推荐首选"], hot:true,
     trait:"两边各一道城墙、两座城门", pace:"慢节奏", contact:"约第 3 轮",
     stats:{pace:2, open:2, terrain:4}, terrainLabel:"城墙 + 城门",
     desc:"你和对手门前各有一道城墙、两座城门。先出城抢地盘，还是守门等他来攻？马能翻墙，是攻城的奇兵。",
@@ -821,13 +821,13 @@ function playableCount(map){
 
 /* ================= state ================= */
 var S = null; /* game state */
-var ui = { mapId:"duel-throne", mode:"duel", diff:"normal", time:0,
+var ui = { mapId:"duel-fortress", mode:"duel", diff:"normal", time:0,
            lang:(function(){ try{ return new URLSearchParams(location.search).get("lang")==="en" ? "en" : "zh"; }catch(e){ return "zh"; } })(),
            overlayKind:null,
            selected:null, legalCache:[], busy:false, resignArm:false,
            rating:1200, wins:0, losses:0, sound:true, fastAI:false,
            hintMove:null, bubbles:{}, suppressClick:false,
-           selMap:{ quad:"throne", duel:"duel-throne" } };
+           selMap:{ quad:"throne", duel:"duel-fortress" } };
 var audioCtx = null;
 
 /* ================= i18n ================= */
@@ -877,12 +877,12 @@ var MAP_EN = {
     trait:"A river splits the board — only two bridges", pace:"Medium", contact:"~Round 2",
     terrainLabel:"River + two bridges", legend:["River · impassable","Bridge · the only way across"],
     desc:"A river cuts the board in half, joined by just two narrow bridges. One defender can hold a bridge; knights leap straight over while rooks and bishops queue at the crossing." },
-  "duel-throne":{ name:"Throne Duel", tags:["Race for the centre","Promotion sprint","★ Top pick"],
+  "duel-throne":{ name:"Throne Duel", tags:["Race for the centre","Promotion sprint","Deep board"],
     trait:"A pawn reaching the central throne promotes instantly", pace:"Blitz", contact:"~Round 3",
     terrainLabel:"Throne + pillars",
     legend:["Throne · pawns promote here","Plaza","Pillar · impassable"],
     desc:"At the centre of this deep board sits a golden throne: any pawn stepping onto it promotes instantly. Both sides race for this promotion express lane — first there gains a queen, if they can keep her." },
-  "duel-fortress":{ name:"Twin Fortresses", tags:["Siege","Two gates","Slow game"],
+  "duel-fortress":{ name:"Twin Fortresses", tags:["Siege","Two gates","★ Top pick"],
     trait:"A wall and two gates in front of each army", pace:"Slow", contact:"~Round 3",
     terrainLabel:"Walls + gates", legend:["Wall · impassable","Gate · the way out"],
     desc:"You and your opponent each start behind a wall with two gates. Sally out to grab ground, or hold the gates and let them come? Knights can jump the wall — the siege-breakers." },
