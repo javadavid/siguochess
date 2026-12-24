@@ -652,6 +652,11 @@
   .nm-line{display:flex;align-items:baseline;gap:6px;min-width:0;white-space:nowrap;}
   .nm-line b{font-size:15.5px;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;}
   .nm-line .rating{color:#a7a29a;font-size:14px;font-variant-numeric:tabular-nums;}
+  /* small AI tag beside a robot's name — practice accounts are marked,
+     in the hall and in the game; real humans never wear it */
+  .ai-tag{display:inline-block;flex:none;vertical-align:1px;background:#5c4a26;color:#e8cf9a;
+    font-size:10px;font-weight:900;line-height:1;letter-spacing:.4px;border-radius:4px;
+    padding:2.5px 5px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18);}
   .matdiff{font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;}
   .matdiff.plus{color:#81b64c;} .matdiff.minus{color:#e0483e;}
   .caps-line{display:flex;align-items:center;min-height:21px;}
@@ -735,6 +740,8 @@
     #boardWrap{border-radius:0;box-shadow:none;}
     #board{border-radius:0;}
     .overlay{border-radius:0;}
+    .overlay .card{padding:22px 20px;max-width:92%;}
+    .overlay h2{font-size:24px;}
     .seat-bottom{margin-top:7px;}
     .status-bar{margin-top:6px;min-height:40px;padding:2px 14px 0;}
     .status{font-size:14px;}
@@ -1016,8 +1023,6 @@
     overflow:hidden;text-overflow:ellipsis;line-height:1.25;}
   .ht-sub{font-size:11px;color:var(--ink3);white-space:nowrap;line-height:1.25;
     font-variant-numeric:tabular-nums;}
-  .ai-tag{display:inline-block;padding:0 4px;border-radius:4px;background:rgba(255,217,138,.16);
-    color:#ffd98a;font-size:9px;font-weight:800;letter-spacing:.4px;line-height:1.5;vertical-align:1px;}
   .ht-seat.empty{cursor:pointer;}
   .ht-seat.empty .hall-ava{background:rgba(255,255,255,.03);color:var(--ink3);
     box-shadow:inset 0 0 0 2px rgba(255,255,255,.22);
@@ -2913,7 +2918,10 @@ function finishGame(silent){
   var title, text, gain = ui.diff==="hard" ? 18 : 12;
   if (ui.botWatch) {
     var bwBot = botLeague[ui.botWatch];
-    if (bwBot) recordBotResult(bwBot);
+    /* a remote-led league table is owned by the leader's browser:
+       show the winner popup here, but never record the result or
+       roll the next round locally — the server snapshot does that */
+    if (bwBot && !botRemoteLed(bwBot)) recordBotResult(bwBot);
     if (S.result===null) title = L("和棋","Draw");
     else if (ui.mode==="teams")
       title = S.result===0 ? L("红金联军获胜","Red + Gold team wins")
@@ -2956,8 +2964,10 @@ function finishGame(silent){
     + activePlayers().map(function(i){ return pShort(i)+" "+S.scores[i]; }).join(" · ")
     + "<br><span style='color:var(--ink3);font-size:12.5px'>"
     + ((isSpectator() || ui.botWatch)
-        ? L("用时 "+dur+" · 共 "+plies+" 手",
-            "Time "+dur+" · "+plies+" moves")
+        ? (ui.botWatch && botLeague[ui.botWatch] && botRemoteLed(botLeague[ui.botWatch])
+            ? L("共 "+plies+" 手", plies+" moves")
+            : L("用时 "+dur+" · 共 "+plies+" 手",
+                "Time "+dur+" · "+plies+" moves"))
         : L("用时 "+dur+" · 共 "+plies+" 手 · 你吃掉 "+S.capturedBy[mySeat()].length+" 子"
             + (S.jungleKills[mySeat()].length? " · 水果 "+S.jungleKills[mySeat()].length+" 颗" : "")
             + (S.hintsUsed? " · 用了 "+S.hintsUsed+" 次提示" : ""),
@@ -3331,10 +3341,12 @@ function seatHTML(p){
   var clock = "<span class='clockbox"+(active?" active":"")
     + (ui.time>0 && S.clocks[p]<30 ? " low" : "")+"' id='clock"+p+"'>"
     + "<span class='clock-ic'>\u25f7</span><span class='clock-t'>"+fmtClock(clockVal)+"</span></span>";
+  var aiTag = !net.active && (ui.botWatch || p!==mySeat())
+    ? "<span class='ai-tag'>AI</span>" : "";
   return "<span class='ava' style='background:"+pl.color+";--pc:#fff'>"+pieceSVG("k")+"</span>"
     + "<span class='who'><span class='nm-line'><b>"+pName(p)
     + (S.alive[p]? "" : L("（出局）"," (out)"))+"</b>"
-    + "<span class='rating'>"+(net.active ? L("真人","Human") : ui.botWatch ? "★"+rating+" <span class='ai-tag'>AI</span>" : "("+rating+")")+"</span>" + diffHtml + "</span>"
+    + "<span class='rating'>"+(net.active ? L("真人","Human") : ui.botWatch ? "★"+rating : "("+rating+")")+"</span>" + aiTag + diffHtml + "</span>"
     + "<span class='caps-line'>" + caps
     + "<span class='seat-score'>"+pShort(p)+" · "+S.scores[p]+L(" 分"," pts")+"</span></span></span>"
     + clock
@@ -4649,8 +4661,8 @@ function hallSeatHTML(t,seat,ix){
     return "<button class='ht-seat pos-"+seat.pos+" spectate"+just
       + "' data-botwatch='"+bot.key+"' data-view='"+seat.faction+"'"
       + (hallCanLeaveCurrent() ? "" : " disabled")
-      + " aria-label='"+L(bo.zh+"，"+fac.short+"，AI 陪练，点头像观战",
-                          bo.en+", "+pShort(seat.faction)+", AI practice player, tap avatar to watch")+"'>"
+      + " aria-label='"+L(bo.zh+"，"+fac.short+"，点头像观战",
+                          bo.en+", "+pShort(seat.faction)+", tap avatar to watch")+"'>"
       + "<span class='hall-ava' style='background:linear-gradient(150deg,"+bo.c1+","+bo.c2+");--pc:#fff'>"
       + pieceSVG(bo.piece) + "<span class='fac' style='background:"+fac.color+"'></span>"
       + "<span class='watch-tag'>"+L("观战","Watch")+"</span></span>"
@@ -4673,7 +4685,7 @@ function hallSeatHTML(t,seat,ix){
     + watchTag + "</span>"
     + "<span class='ht-name'>"+(ui.lang==="en"?o.en:o.zh)+"</span>"
     + "<span class='ht-sub'>★"+o.rating+" · "+pShort(seat.faction)
-    + " <span class='ai-tag'>AI</span>"
+    + (o.me || o.human ? "" : " <span class='ai-tag'>AI</span>")
     + (resume ? " · "+L("点头像回对局","Tap avatar to resume") : "")+"</span>" + closeTag;
 }
 /* No Stand up button: before your game starts, tapping another table
@@ -6093,10 +6105,16 @@ function onBotState(no, d){
     ui.mode = bot.mode;
     renderAll();
     if (S.over){
-      hideOverlay();
-      setStatus(L("<b>本轮结束</b> · 下一轮马上开始，换人继续打",
-                  "<b>Round over</b> · next round starts in a few seconds"));
+      /* winner popup for watchers too (phone included): finishGame
+         titles it with who won; guard so repeated polls of the same
+         finished snapshot don't replay the sound or re-pop it */
+      var resKey = bot.key+":"+bot.round+":"+S.result+":"+S.ply;
+      if (ui._watchResultKey!==resKey){
+        ui._watchResultKey = resKey;
+        finishGame();
+      }
     } else {
+      ui._watchResultKey = null;
       hideOverlay();
       setStatus(turnStatus());
       if (S.ply>prevPly) playSound("move");
