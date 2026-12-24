@@ -523,36 +523,36 @@
   .camp-piece{flex:none;font-size:17px;font-weight:900;line-height:1;
     font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
     text-shadow:0 1px 2px rgba(0,0,0,.55);}
-  .camp-piece.wolf{color:#a98bff;} .camp-piece.dragon{color:#f09a4a;}
+  .camp-piece.wolf{color:#f26d8d;} .camp-piece.dragon{color:#d81b3a;}
   /* a monster is a piece: same size (--piece), gradient, outline and ground
      shadow as every other piece; only its faction colour and face differ.
      The glow pulses, the size never does. */
   .piece.monster-piece{font-weight:900;
     font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
     animation:monsterGlow 2.4s ease-in-out infinite alternate;}
-  .piece.monster-piece.wolf{--pc:#7a5bd0;}
-  .piece.monster-piece.dragon{--pc:#d96a24;}
+  .piece.monster-piece.wolf{--pc:#f26d8d;}
+  .piece.monster-piece.dragon{--pc:#d81b3a;}
   @keyframes monsterGlow{
     from{filter:drop-shadow(0 .028em 0 rgba(30,18,8,.55)) drop-shadow(0 .075em .045em rgba(20,12,5,.45))
       drop-shadow(0 0 .06em rgba(255,220,150,.35));}
     to{filter:drop-shadow(0 .028em 0 rgba(30,18,8,.55)) drop-shadow(0 .075em .045em rgba(20,12,5,.45))
       drop-shadow(0 0 .16em rgba(255,220,150,.75));}}
-  .sq.camp{box-shadow:inset 0 0 0 2px rgba(139,92,246,.42),inset 0 0 18px rgba(109,79,194,.3);}
-  .sq.camp-dragon{box-shadow:inset 0 0 0 2px rgba(224,140,40,.52),inset 0 0 18px rgba(210,110,30,.34);}
+  .sq.camp{box-shadow:inset 0 0 0 2px rgba(242,109,141,.5),inset 0 0 18px rgba(242,109,141,.32);}
+  .sq.camp-dragon{box-shadow:inset 0 0 0 2px rgba(216,27,58,.6),inset 0 0 18px rgba(216,27,58,.38);}
   /* camp ring on the ground under the monster piece */
   .sq.camp::after{content:"";position:absolute;left:13%;right:13%;bottom:5%;height:17%;
     border-radius:50%;z-index:1;pointer-events:none;
-    border:2px solid rgba(122,91,208,.55);
-    background:radial-gradient(ellipse at center,rgba(122,91,208,.20),transparent 72%);}
-  .sq.camp-dragon::after{border-color:rgba(217,106,36,.6);
-    background:radial-gradient(ellipse at center,rgba(217,106,36,.22),transparent 72%);}
+    border:2px solid rgba(242,109,141,.65);
+    background:radial-gradient(ellipse at center,rgba(242,109,141,.22),transparent 72%);}
+  .sq.camp-dragon::after{border-color:rgba(216,27,58,.7);
+    background:radial-gradient(ellipse at center,rgba(216,27,58,.24),transparent 72%);}
   .camp-empty{position:absolute;z-index:2;width:58%;aspect-ratio:1;border-radius:50%;display:grid;
-    place-items:center;pointer-events:none;border:2px dashed rgba(140,110,220,.6);
-    color:rgba(62,44,110,.92);text-shadow:0 1px 0 rgba(255,255,255,.55);
+    place-items:center;pointer-events:none;border:2px dashed rgba(242,109,141,.7);
+    color:rgba(150,30,60,.95);text-shadow:0 1px 0 rgba(255,255,255,.55);
     font-size:calc(var(--piece,6.5cqw)*.30);font-weight:800;
-    background:radial-gradient(circle,rgba(139,92,246,.15),transparent 70%);}
-  .sq.camp-dragon .camp-empty{border-color:rgba(210,130,45,.65);color:rgba(115,58,10,.95);
-    background:radial-gradient(circle,rgba(224,140,40,.17),transparent 70%);}
+    background:radial-gradient(circle,rgba(242,109,141,.16),transparent 70%);}
+  .sq.camp-dragon .camp-empty{border-color:rgba(216,27,58,.7);color:rgba(140,10,35,.95);
+    background:radial-gradient(circle,rgba(216,27,58,.18),transparent 70%);}
   .buff-badge{position:absolute;top:2%;right:2%;z-index:5;pointer-events:none;border-radius:999px;
     padding:.1em .45em;font-size:calc(var(--piece,6.5cqw)*.20);font-weight:900;line-height:1.3;color:#3a2a05;
     background:linear-gradient(180deg,#ffe9a8,#e0aa22);
@@ -573,8 +573,8 @@
   .seat .caps .cap-monster{font-size:12.5px;font-weight:900;letter-spacing:0;margin-left:2px;
     font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
     text-shadow:0 1px 2px rgba(0,0,0,.6);}
-  .sw.wolf{background:radial-gradient(circle at 40% 35%,#b79cff,#5b3fa8);}
-  .sw.dragon{background:radial-gradient(circle at 40% 35%,#ffd98a,#b44d18);}
+  .sw.wolf{background:radial-gradient(circle at 40% 35%,#ffb3c6,#e5486c);}
+  .sw.dragon{background:radial-gradient(circle at 40% 35%,#ff8fa3,#b30f2e);}
 
   /* ================= chess.com-style play: board, seats, clocks, pieces ================= */
   body.in-game{background:#2e2b28;}
@@ -594,14 +594,17 @@
     stroke:rgba(20,14,8,.8);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;}
   .pd{fill:none;stroke:rgba(20,14,8,.52);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
   .pf{fill:rgba(20,14,8,.78);}
-  .mt{fill:#fff;font-weight:900;text-anchor:middle;paint-order:stroke;
-    stroke:rgba(20,14,8,.5);stroke-width:.7;
-    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;}
+  .mf{fill:#fff;stroke:rgba(20,14,8,.7);stroke-width:.9;stroke-linejoin:round;}
+  .leaf{fill:#3f9e4d;stroke:rgba(18,42,16,.65);stroke-width:1.2;stroke-linejoin:round;}
+  .stem{fill:none;stroke:#2f7d3a;stroke-width:2.2;stroke-linecap:round;}
+  .seed{fill:rgba(255,238,225,.95);}
+  .shine{fill:rgba(255,255,255,.38);}
+  .aura{fill:rgba(216,27,58,.34);}
   .sq.movable:hover .piece{transform:translateY(-2%) scale(1.04);}
   .sq.sel .piece{transform:translateY(-4%) scale(1.08);
     filter:drop-shadow(0 .3cqw .3cqw rgba(0,0,0,.45));}
-  .piece.lv1{filter:drop-shadow(0 .16cqw .16cqw rgba(0,0,0,.38)) drop-shadow(0 0 .45cqw rgba(240,185,58,.85));}
-  .piece.lv2{filter:drop-shadow(0 .16cqw .16cqw rgba(0,0,0,.38)) drop-shadow(0 0 .7cqw rgba(255,205,70,.95));}
+  .piece.lv1{filter:drop-shadow(0 .16cqw .16cqw rgba(0,0,0,.38)) drop-shadow(0 0 .45cqw rgba(242,109,141,.9));}
+  .piece.lv2{filter:drop-shadow(0 .16cqw .16cqw rgba(0,0,0,.38)) drop-shadow(0 0 .75cqw rgba(216,27,58,.95));}
   .piece.monster-piece{font-family:inherit;animation:monsterGlow2 2.4s ease-in-out infinite alternate;}
   @keyframes monsterGlow2{
     from{filter:drop-shadow(0 .16cqw .16cqw rgba(0,0,0,.38)) drop-shadow(0 0 .3cqw rgba(255,220,150,.4));}
@@ -771,6 +774,74 @@
     .bar-btn.armed{background:#5a2a26;color:#ffb3ab;}
     .bar-btn:disabled{opacity:.38;}
   }
+
+  /* ================= fullscreen play: board is the screen =================
+     In game there is only: opponent row, board, your row, one slim
+     status + controls line. Everything else (moves, score, phrases,
+     chat, settings, language) lives in the options drawer. */
+  body.in-game{height:100dvh;overflow:hidden;padding-bottom:0;}
+  body.in-game .wrap{max-width:none;height:100dvh;padding:0 0
+    max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  body.in-game #game{height:100%;}
+  body.in-game .game-grid{display:flex;height:100%;align-items:center;justify-content:center;}
+  body.in-game .board-col{max-width:none;width:100%;margin:0 auto;}
+  /* slim player rows */
+  body.in-game .seats-top{margin:0 0 4px;}
+  body.in-game .seat{padding:2px 8px;gap:9px;}
+  body.in-game .seat .ava{width:37px;height:37px;border-radius:5px;}
+  body.in-game .seat .ava svg{width:32px;height:32px;}
+  body.in-game .nm-line b{font-size:14.5px;}
+  body.in-game .nm-line .rating{font-size:13px;}
+  body.in-game .caps-line{min-height:18px;}
+  body.in-game .cap-ic svg{width:18px;height:18px;}
+  body.in-game .clockbox{min-width:82px;font-size:20px;padding:5px 11px;}
+  body.in-game .seat-bottom{margin-top:4px;}
+  body.in-game #boardWrap{border-radius:4px;}
+  body.in-game #board{border-radius:4px;}
+  /* one slim foot line: status text + compact controls */
+  .play-foot{display:flex;align-items:center;gap:10px;margin-top:5px;padding:0 4px 0 8px;
+    min-height:38px;}
+  .play-foot .status{flex:1;min-width:0;margin:0;font-size:13.5px;line-height:1.35;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  body.in-game .game-bar{display:flex;flex:none;gap:6px;position:static;background:none;
+    box-shadow:none;padding:0;}
+  body.in-game .bar-btn{flex:none;flex-direction:row;gap:5px;min-height:34px;
+    padding:6px 11px;border-radius:9px;background:rgba(255,255,255,.07);
+    font-size:12.5px;color:#d8d2c6;}
+  body.in-game .bar-btn .ic{font-size:15px;line-height:1;}
+  body.in-game .bar-btn:hover{background:rgba(255,255,255,.13);color:#fff;}
+  body.in-game .bar-btn.primary{flex:none;background:linear-gradient(180deg,#8fbf57,#6a9c3e);
+    color:#fff;font-size:12.5px;box-shadow:0 3px 0 #527a2c,inset 0 1px 0 rgba(255,255,255,.3);}
+  body.in-game .bar-btn.primary .ic{font-size:15px;}
+  body.in-game .bar-btn.danger{color:#ff9a8f;}
+  body.in-game .bar-btn.armed{background:#5a2a26;color:#ffb3ab;}
+  body.in-game .bar-btn:disabled{opacity:.38;}
+  /* options drawer on every screen size (was the permanent side panel) */
+  body.in-game .panel{position:fixed;top:0;right:0;bottom:0;left:auto;z-index:90;
+    width:min(400px,94vw);max-height:none;height:100dvh;border-radius:18px 0 0 18px;
+    transform:translateX(106%);transition:transform .28s ease;overflow-y:auto;
+    padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  body.in-game.sheet-open .panel{transform:none;}
+  .sheet-backdrop{display:block;position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.55);
+    opacity:0;pointer-events:none;transition:opacity .25s;}
+  body.sheet-open .sheet-backdrop{opacity:1;pointer-events:auto;}
+  body.in-game .sheet-close{display:grid;place-items:center;width:38px;height:38px;flex:none;
+    font-size:18px;color:#c9c3b8;border-radius:10px;background:rgba(255,255,255,.06);}
+  @media (max-width:900px){
+    body.in-game .wrap{padding:0 0
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+    body.in-game .seat{padding:2px 10px;}
+    body.in-game .seat .ava{width:36px;height:36px;}
+    body.in-game .seat .ava svg{width:31px;height:31px;}
+    body.in-game .clockbox{min-width:78px;font-size:19px;padding:5px 10px;}
+    body.in-game #boardWrap,body.in-game #board{border-radius:0;}
+    .play-foot{gap:7px;padding:0 6px 0 10px;}
+    body.in-game .bar-btn{padding:6px 8px;}
+    /* drawer becomes a bottom sheet on phones */
+    body.in-game .panel{top:auto;left:0;right:0;bottom:0;width:auto;height:auto;
+      max-height:82dvh;border-radius:18px 18px 0 0;transform:translateY(106%);}
+    body.in-game.sheet-open .panel{transform:none;}
+  }
 </style>
 </head>
 <body>
@@ -857,14 +928,6 @@
   <section id="game" class="hidden">
     <div class="game-grid">
       <div class="board-col" id="boardCol">
-        <div class="game-top">
-          <button class="back" id="topBack" aria-label="返回大厅">←</button>
-          <div class="gt" id="gameTopTitle"></div>
-          <div class="lang-seg" role="group" aria-label="语言 / Language">
-            <button data-lang="zh" class="on">中文</button><button data-lang="en">EN</button>
-          </div>
-        </div>
-        <div class="move-strip" id="moveStrip" aria-label="棋谱"></div>
         <div class="seats-top" id="seatsTop"></div>
         <div class="board-wrap board-frame" id="boardWrap">
           <div class="board" id="board"></div>
@@ -881,7 +944,15 @@
           </div>
         </div>
         <div class="seat seat-bottom" id="seatBottom"></div>
-        <div class="status-bar"><div class="status" id="status" role="status" aria-live="polite"></div></div>
+        <div class="play-foot" id="playFoot">
+          <div class="status" id="status" role="status" aria-live="polite"></div>
+          <nav class="game-bar" id="gameBar" aria-label="对局操作">
+            <button class="bar-btn" id="barOptions"><span class="ic">☰</span><span id="barOptLab">选项</span></button>
+            <button class="bar-btn primary" id="barHint"><span class="ic">★</span><span id="barHintLab">提示</span></button>
+            <button class="bar-btn" id="barUndo"><span class="ic">↩</span><span id="barUndoLab">悔棋</span></button>
+            <button class="bar-btn danger" id="barResign"><span class="ic">⚑</span><span id="barResignLab">认输</span></button>
+          </nav>
+        </div>
       </div>
 
       <div class="panel" id="sidePanel">
@@ -917,12 +988,6 @@
   <button id="stickyBtn">开始</button>
 </div>
 <div class="sheet-backdrop" id="sheetBackdrop"></div>
-<nav class="game-bar" id="gameBar" aria-label="对局操作">
-  <button class="bar-btn" id="barOptions"><span class="ic">☰</span><span id="barOptLab">选项</span></button>
-  <button class="bar-btn primary" id="barHint"><span class="ic">★</span><span id="barHintLab">提示</span></button>
-  <button class="bar-btn" id="barUndo"><span class="ic">↩</span><span id="barUndoLab">悔棋</span></button>
-  <button class="bar-btn danger" id="barResign"><span class="ic">⚑</span><span id="barResignLab">认输</span></button>
-</nav>
 
 <script>
 "use strict";
@@ -941,12 +1006,11 @@ var VALUE = { p:100, n:320, b:330, r:500, q:900, k:0, m:0 };
    Lv1 = extra knight leap (knights gain a king step), Lv2 = shield that
    blocks one capture (the attacker stays put and the shield breaks). */
 var MONSTERS = {
-  wolf:  { lv:1, score:2, respawn:6,  zh:"野狼", en:"Wolf",   ch:"狼", color:"#7a5bd0" },
-  dragon:{ lv:2, score:5, respawn:10, zh:"巨龙", en:"Dragon", ch:"龙", color:"#d96a24" }
+  wolf:  { lv:1, score:2, respawn:6,  zh:"小草莓", en:"Small Strawberry", color:"#f26d8d" },
+  dragon:{ lv:2, score:5, respawn:10, zh:"大草莓", en:"Big Strawberry",   color:"#d81b3a" }
 };
 function isMonster(pc){ return !!pc && pc.p===4; }
 function monsterName(kind){ return ui.lang==="en" ? MONSTERS[kind].en : MONSTERS[kind].zh; }
-function monsterCh(kind){ return MONSTERS[kind].ch; } /* piece face, same in both languages */
 function lvBonus(pc){ return pc && pc.lv ? (pc.lv>=2 ? 240 : 150) : 0; }
 /* Staunton silhouettes (chess.com style): solid fill in the army colour via
    --pc, dark outline, collar and base drawn into the shape. viewBox crops the
@@ -967,8 +1031,18 @@ var PIECE_PATHS = {
   k:{ body:"M21 4.5h3v3h3v3h-3v3.5h-3V10.5h-3v-3h3zM11 37.2c5.8 3.4 17.2 3.4 23 0l-1.1-7.2s9.2-4.6 6.1-10.8c-4.1-6.7-13.9-3.6-16.5 4.1-2.6-7.7-12.4-10.8-16.5-4.1-3.1 6.2 6.1 10.8 6.1 10.8z",
       detail:"M22.5 26.8s4.6-7.7 3.1-10.8c0 0-1-2.6-3.1-2.6s-3.1 2.6-3.1 2.6c-1.5 3.1 3.1 10.8 3.1 10.8M13.2 34.6h18.6" }
 };
-function pieceSVG(t){
+/* strawberry leaf crown worn by a transformed piece (Lv1 small, Lv2 big) */
+function leafCrown(big){
+  if (big) return "<path class='stem' d='M22.5 5.4Q23.2 2.6 25.6 1.4'/>"
+    + "<path class='leaf' d='M11.5 8.6L17.2 4.2L19.4 7L22.5 2.4L25.6 7L27.8 4.2L33.5 8.6"
+    + "L28.8 10.2Q22.5 8.2 16.2 10.2Z'/>";
+  return "<path class='stem' d='M22.5 6.2Q23.1 3.8 25 2.8'/>"
+    + "<path class='leaf' d='M14.6 9.2L18.7 5.6L20.5 7.8L22.5 4.2L24.5 7.8L26.3 5.6L30.4 9.2"
+    + "L26.8 10.4Q22.5 8.8 18.2 10.4Z'/>";
+}
+function pieceSVG(t, lv){
   var d = PIECE_PATHS[t], h = "<svg viewBox='3 2 39 40' aria-hidden='true'>";
+  if (lv>=2) h += "<ellipse class='aura' cx='22.5' cy='39.6' rx='15.5' ry='3.1'/>";
   h += "<path class='pb' d='"+d.body+"'/>";
   if (d.body2) h += "<path class='pb' d='"+d.body2+"'/>";
   if (d.balls) d.balls.forEach(function(b){
@@ -976,19 +1050,52 @@ function pieceSVG(t){
   });
   if (d.detail) h += "<path class='pd' d='"+d.detail+"'/>";
   if (d.eye) h += "<circle class='pf' cx='"+d.eye[0]+"' cy='"+d.eye[1]+"' r='.95'/>";
+  if (lv>=2){
+    /* strawberry seeds speckled over the body */
+    [[17.5,24],[22.5,26.5],[27.5,24],[20,30],[25,30]].forEach(function(sd){
+      h += "<ellipse class='seed' cx='"+sd[0]+"' cy='"+sd[1]+"' rx='1' ry='1.5'/>";
+    });
+  }
+  if (lv>=1) h += leafCrown(lv>=2);
   return h + "</svg>";
 }
-/* monsters stand as Staunton pieces too: wolf = pawn body, dragon = queen
-   crown, same size and outline, character on the body */
+/* camp strawberries are pieces too: berry + leaves on the same collar and
+   base as every other piece. Small berry = Lv1, big berry = Lv2. Eating
+   one transforms the eater (leaf crown above + knight leap / shield). */
+var MONSTER_BASE = "<path class='pb' d='M15.2 33.4h14.6l1.7 2.9H13.5z"
+  + "M12.4 36.3h20.2l1.5 3.2H10.9z'/><path class='pd' d='M13.5 36.3h18'/>";
 function monsterSVG(kind){
-  var t = kind==="dragon" ? "q" : "p", d = PIECE_PATHS[t];
-  var h = "<svg viewBox='3 2 39 40' aria-hidden='true'><path class='pb' d='"+d.body+"'/>";
-  if (d.balls) d.balls.forEach(function(b){
-    h += "<circle class='pb' cx='"+b[0]+"' cy='"+b[1]+"' r='2.1'/>";
-  });
-  h += "<text class='mt' x='22.5' y='"+(kind==="dragon" ? 33.5 : 35)+"' font-size='11.5'>"
-     + monsterCh(kind) + "</text></svg>";
-  return h;
+  var big = kind==="dragon";
+  var h = "<svg viewBox='3 2 39 40' aria-hidden='true'>";
+  if (big){
+    h += "<path class='pb' d='M22.5 32.8C14.5 27.5 10.8 21.5 11.8 16"
+       + "C12.7 11 17 8.8 22.5 8.8C28 8.8 32.3 11 33.2 16"
+       + "C34.2 21.5 30.5 27.5 22.5 32.8Z'/>";
+    h += "<ellipse class='shine' cx='16.8' cy='16.5' rx='2.6' ry='4.2' transform='rotate(-18 16.8 16.5)'/>";
+    [[16.4,20.5],[22.5,18.6],[28.6,20.5],[15.8,25.2],[29.2,25.2],[22.5,30]].forEach(function(sd){
+      h += "<ellipse class='seed' cx='"+sd[0]+"' cy='"+sd[1]+"' rx='1.05' ry='1.6'/>";
+    });
+    h += "<path class='stem' d='M22.5 8.6Q23.4 5 26.4 3.4'/>";
+    h += "<path class='leaf' d='M11.2 12.8L17.4 8.4L19.6 11.2L22.5 6.4L25.4 11.2L27.6 8.4L33.8 12.8"
+       + "L29 14.4Q22.5 12.2 16 14.4Z'/>";
+  } else {
+    h += "<path class='pb' d='M22.5 32C16 27 13.8 22.5 14.6 17.8"
+       + "C15.3 13.8 18.6 12.2 22.5 12.2C26.4 12.2 29.7 13.8 30.4 17.8"
+       + "C31.2 22.5 29 27 22.5 32Z'/>";
+    h += "<ellipse class='shine' cx='18.2' cy='18.6' rx='2' ry='3.4' transform='rotate(-18 18.2 18.6)'/>";
+    [[17.8,20.6],[22.5,19.4],[27.2,20.6],[17.4,25.2],[27.6,25.2],[22.5,29.4]].forEach(function(sd){
+      h += "<ellipse class='seed' cx='"+sd[0]+"' cy='"+sd[1]+"' rx='.95' ry='1.45'/>";
+    });
+    h += "<path class='stem' d='M22.5 11.8Q23.2 8.8 25.6 7.4'/>";
+    h += "<path class='leaf' d='M14.4 15.2L18.9 11.4L20.4 13.6L22.5 10L24.6 13.6L26.1 11.4L30.6 15.2"
+       + "L26.9 16.4Q22.5 14.8 18.1 16.4Z'/>";
+  }
+  /* cute face on the berry */
+  var ey = big ? 22.8 : 23.4;
+  h += "<circle class='pf' cx='19.6' cy='"+ey+"' r='1.15'/>"
+     + "<circle class='pf' cx='25.4' cy='"+ey+"' r='1.15'/>"
+     + "<path class='pd' d='M20.9 "+(ey+2.6)+"Q22.5 "+(ey+4)+" 24.1 "+(ey+2.6)+"'/>";
+  return h + MONSTER_BASE + "</svg>";
 }
 var BACK = {
   0:["r","n","b","q","k","b","n","r"],
@@ -1098,8 +1205,8 @@ var DUEL_MAPS = [
     throne:(function(){ var t={}; rect(t,6,7,6,7); return t; })(),
     plaza:(function(){ var t={}; rect(t,5,8,5,8); return t; })(),
     legend:[["throne","王座 · 兵到此升变"],["plaza","广场"],["pillar","石柱 · 不可穿越"]] },
-  { id:"duel-fortress", camps:[[6,2,"wolf"],[7,11,"wolf"],[6,6,"dragon"],[7,7,"dragon"]], name:"双堡攻防", tags:["攻城","双门","★ 推荐首选","野怪营地"], hot:true,
-    trait:"双墙双门，中场野怪营地", pace:"慢节奏", contact:"约第 3 轮",
+  { id:"duel-fortress", camps:[[6,2,"wolf"],[7,11,"wolf"],[6,6,"dragon"],[7,7,"dragon"]], name:"双堡攻防", tags:["攻城","双门","★ 推荐首选","草莓营地"], hot:true,
+    trait:"双墙双门，中场草莓营地", pace:"慢节奏", contact:"约第 3 轮",
     stats:{pace:2, open:2, terrain:4}, terrainLabel:"城墙 + 城门",
     desc:"你和对手门前各有一道城墙、两座城门。先出城抢地盘，还是守门等他来攻？马能翻墙，是攻城的奇兵。",
     bounds:[2,11,2,11], mask:rect({},2,11,2,11), inset:2, promo:2, throne:null, wallKind:"fort",
@@ -1211,8 +1318,8 @@ var MAP_EN = {
     terrainLabel:"Throne + pillars",
     legend:["Throne · pawns promote here","Plaza","Pillar · impassable"],
     desc:"At the centre of this deep board sits a golden throne: any pawn stepping onto it promotes instantly. Both sides race for this promotion express lane — first there gains a queen, if they can keep her." },
-  "duel-fortress":{ name:"Twin Fortresses", tags:["Siege","Two gates","★ Top pick","Jungle camps"],
-    trait:"Twin walls, jungle midfield", pace:"Slow", contact:"~Round 3",
+  "duel-fortress":{ name:"Twin Fortresses", tags:["Siege","Two gates","★ Top pick","Strawberry camps"],
+    trait:"Twin walls, strawberries midfield", pace:"Slow", contact:"~Round 3",
     terrainLabel:"Walls + gates", legend:["Wall · impassable","Gate · the way out"],
     desc:"You and your opponent each start behind a wall with two gates. Sally out to grab ground, or hold the gates and let them come? Knights can jump the wall — the siege-breakers." },
   "duel-arena":{ name:"Stone Arena", tags:["Flanking","Wing attacks","Close combat"],
@@ -1650,12 +1757,12 @@ function doMove(m,promoType){
   if (monsterKill){
     addChat({ sys:"monster", p:p, kind:monsterKill, lv:lvAfter });
     S.flash = {
-      zh: PLAYERS[p].short+CNAME[pc.t]+"击杀"+MONSTERS[monsterKill].zh+"，升到 Lv"+lvAfter
+      zh: PLAYERS[p].short+CNAME[pc.t]+"吃掉"+MONSTERS[monsterKill].zh+"，变身 Lv"+lvAfter
         + (lvAfter>=2 ? "（霸体护盾）" : "（马步跳跃）") + "！",
-      en: PLAYER_EN[p].short+" "+CNAME_EN[pc.t]+" slays the "+MONSTERS[monsterKill].en
+      en: PLAYER_EN[p].short+" "+CNAME_EN[pc.t]+" eats the "+MONSTERS[monsterKill].en
         + " — Lv"+lvAfter + (lvAfter>=2 ? " (shield)" : " (knight leap)") + "!"
     };
-    if (p===0) bubble(0, lvAfter>=2 ? L("Lv2 霸体！","Lv2 shield!") : L("升级 Lv1！","Level up!"));
+    if (p===0) bubble(0, lvAfter>=2 ? L("变身 Lv2 霸体！","Transformed Lv2!") : L("变身 Lv1！","Transformed Lv1!"));
   } else if (shieldBreak){
     addChat({ sys:"shield", p:p, tp:m.capture.p, tt:m.capture.t });
     S.flash = {
@@ -1671,7 +1778,7 @@ function doMove(m,promoType){
   if (!S.over) respawnCamps();
   if (!S.over && S.quietPlies>=activePlayers().length*40) endByScore();
   renderAll();
-  animateMove(m, m.promote? (promoType||"q") : pc.t, p, !!m.capture, shieldBreak);
+  animateMove(m, m.promote? (promoType||"q") : pc.t, p, !!m.capture, shieldBreak, monsterKill? lvAfter : (pc.lv||0));
   maybeAI();
 }
 function respawnCamps(){
@@ -1786,10 +1893,10 @@ function finishGame(silent){
     + activePlayers().map(function(i){ return pShort(i)+" "+S.scores[i]; }).join(" · ")
     + "<br><span style='color:var(--ink3);font-size:12.5px'>"
     + L("用时 "+dur+" · 共 "+plies+" 手 · 你吃掉 "+S.capturedBy[0].length+" 子"
-        + (S.jungleKills[0].length? " · 打野 "+S.jungleKills[0].length+" 只" : "")
+        + (S.jungleKills[0].length? " · 草莓 "+S.jungleKills[0].length+" 只" : "")
         + (S.hintsUsed? " · 用了 "+S.hintsUsed+" 次提示" : ""),
         "Time "+dur+" · "+plies+" moves · you captured "+S.capturedBy[0].length+" pieces"
-        + (S.jungleKills[0].length? " · "+S.jungleKills[0].length+" jungle kill(s)" : "")
+        + (S.jungleKills[0].length? " · "+S.jungleKills[0].length+" strawberry(ies) eaten" : "")
         + (S.hintsUsed? " · "+S.hintsUsed+" hint(s) used" : ""))
     + "</span>";
   setStatus("<b>"+title+"</b>");
@@ -1806,12 +1913,9 @@ function turnStatus(lastM){
   if (ui.mode==="duel" && p===2) head = L("<b>金方 AI</b> 思考中","<b>Gold AI</b> is thinking") + dots;
   if (check) head += "　<span style='color:#ff8a7a;font-weight:800'>"
     + (p===0 ? L("将军！必须解将","Check! Get your king out") : L("将军！","Check!")) + "</span>";
-  var sub = ui.mode==="teams" ? L("红金 vs 蓝绿 · 将死一家，其全军出局 · 打野升级","Red+Gold vs Blue+Green · checkmate eliminates · jungle to level up")
-    : ui.mode==="duel" ? L("1v1 单挑 · 将死对方获胜 · 打野怪让棋子升级","1v1 duel · checkmate to win · slay monsters to level up")
-    : L("四人混战 · 活到最后者胜 · 打野升级","Free-for-all · last army standing · jungle to level up");
   var flash = S.flash
-    ? "<b style='color:#ffd98a'>" + (ui.lang==="en" ? S.flash.en : S.flash.zh) + "</b><br>" : "";
-  return flash + head + "<br><span style='color:var(--ink3);font-size:12.5px'>"+sub+"</span>";
+    ? "<b style='color:#ffd98a'>" + (ui.lang==="en" ? S.flash.en : S.flash.zh) + "</b> · " : "";
+  return flash + head;
 }
 function maybeAI(){
   if (S.over || ui.busy) return;
@@ -1834,8 +1938,8 @@ function aiReact(mover,m){
   var lines = null;
   if (isMonster(m.capture))
     lines = m.capture.kind==="dragon"
-      ? L(["屠龙成功！","巨龙是我的了"],["Dragon slain!","The dragon is mine"])
-      : L(["打野升级！","野狼拿下"],["Jungle level-up!","Wolf secured"]);
+      ? L(["大草莓到手！","变身！"],["Big strawberry!","Transformed!"])
+      : L(["吃草莓变身！","小草莓拿下"],["Strawberry power!","Small strawberry secured"]);
   else if (m.capture && m.capture.lv>=2)
     lines = L(["护盾破了！","看你还怎么挡"],["Shield broken!","No more hiding"]);
   else if (m.capture && VALUE[m.capture.t]>=500)
@@ -1876,7 +1980,7 @@ var $ = function(id){ return document.getElementById(id); };
 function jungleChip(kind,n){
   return "<span class='camp-chip'><span class='camp-piece' style='--pc:"+MONSTERS[kind].color+"'>"+monsterSVG(kind)+"</span>"
     + monsterName(kind) + (n!==undefined ? " ×"+n : "")
-    + " · " + L("升"+MONSTERS[kind].lv+"级","+"+MONSTERS[kind].lv+" Lv") + "</span>";
+    + " · " + L("变身+"+MONSTERS[kind].lv+"级","+"+MONSTERS[kind].lv+" Lv") + "</span>";
 }
 function miniPreview(map){
   var src = map.random ? mapPool()[0] : map;
@@ -1945,13 +2049,13 @@ function renderStage(map){
   var camps = map.camps||[];
   var nWolf = camps.filter(function(cp){ return cp[2]==="wolf"; }).length;
   var nDragon = camps.filter(function(cp){ return cp[2]==="dragon"; }).length;
-  $("jungleLine").innerHTML = "<b>"+L("野怪营地","Jungle camps")+"</b>"
+  $("jungleLine").innerHTML = "<b>"+L("草莓营地","Strawberry camps")+"</b>"
     + (map.random ? jungleChip("wolf") + jungleChip("dragon")
        : (nWolf? jungleChip("wolf",nWolf):"") + (nDragon? jungleChip("dragon",nDragon):""))
     + "<span class='rule'>"
     + (map.random ? L("随抽中地图出现 · ","Camps come with the drawn map · ") : "")
-    + L("野怪以棋子形态守营 · 击杀让棋子升级：Lv1 马步跳跃 · Lv2 护盾抵挡一次吃子 · 营地定时刷新 · 王不可打野",
-        "Monsters stand as neutral pieces · slay to level up a piece: Lv1 knight leap · Lv2 shield blocks one capture · camps respawn · kings cannot jungle")
+    + L("吃掉草莓，棋子戴叶冠变身：小草莓 Lv1 马步跳跃 · 大草莓 Lv2 护盾抵挡一次吃子 · 草莓定时刷新 · 王不可吃",
+        "Eat a strawberry to transform a piece with a leaf crown: small = Lv1 knight leap · big = Lv2 shield blocks one capture · strawberries respawn · kings cannot eat")
     + "</span>";
   var st = map.stats;
   $("stageStats").innerHTML = [[L("节奏","Pace"),st.pace],[L("开放度","Openness"),st.open],[L("地形影响","Terrain"),st.terrain]]
@@ -1967,19 +2071,19 @@ function renderStage(map){
 var HOWTO_QUAD =
     '<div class="blk"><h3>四家轮流走</h3><p>你执<span class="dot" style="background:var(--red)"></span><b>红方</b>在下，队友<span class="dot" style="background:var(--gold)"></span><b>金方</b>在上，蓝、绿在左右。顺序 红→蓝→金→绿。</p></div>'
   + '<div class="blk"><h3>将死即出局</h3><p><b>将死一家，其全军出局</b>，队友继续打；两家都出局，另一队获胜。混战则活到最后。</p></div>'
-  + '<div class="blk"><h3>打野升级</h3><p>紫色<b>狼棋</b>、橙色<b>龙棋</b>是守营的野怪棋子：击杀野狼升1级得马步，击杀巨龙升2级得护盾（抵挡一次吃子），营地会刷新。兵到对面两行升变，吃子计分、将死 +20。</p></div>';
+  + '<div class="blk"><h3>吃草莓变身</h3><p>营地里长着<b>小草莓</b>和<b>大草莓</b>棋子：吃掉小草莓，棋子戴上草莓叶冠变身 Lv1，得马步跳跃；吃掉大草莓变身 Lv2，叶冠更大、带护盾抵挡一次吃子。草莓会刷新，王不能吃。兵到对面两行升变，吃子计分、将死 +20。</p></div>';
 var HOWTO_DUEL =
     '<div class="blk"><h3>你先手，轮流走</h3><p>你执<span class="dot" style="background:var(--red)"></span><b>红方</b>在下，<span class="dot" style="background:var(--gold)"></span><b>金方 AI</b> 在上，红方先行。没有队友，输赢全靠自己。</p></div>'
   + '<div class="blk"><h3>将死即获胜</h3><p><b>将死对方直接获胜</b>，困毙对方也算赢。认输或超时同样结束这一局。</p></div>'
-  + '<div class="blk"><h3>打野升级</h3><p>紫色<b>狼棋</b>、橙色<b>龙棋</b>是守营的野怪棋子：击杀野狼升1级得马步，击杀巨龙升2级得护盾（抵挡一次吃子），营地会刷新。兵到对方底线或王座升变，吃子计分。</p></div>';
+  + '<div class="blk"><h3>吃草莓变身</h3><p>营地里长着<b>小草莓</b>和<b>大草莓</b>棋子：吃掉小草莓，棋子戴上草莓叶冠变身 Lv1，得马步跳跃；吃掉大草莓变身 Lv2，叶冠更大、带护盾抵挡一次吃子。草莓会刷新，王不能吃。兵到对方底线或王座升变，吃子计分。</p></div>';
 var HOWTO_QUAD_EN =
     '<div class="blk"><h3>Four armies, taking turns</h3><p>You play <span class="dot" style="background:var(--red)"></span><b>Red</b> at the bottom, your teammate <span class="dot" style="background:var(--gold)"></span><b>Gold</b> at the top, Blue and Green on the sides. Order: Red → Blue → Gold → Green.</p></div>'
   + '<div class="blk"><h3>Checkmate eliminates</h3><p><b>Checkmate an army and it is out entirely</b>; its teammate fights on. Both out, the other team wins. In free-for-all, be the last standing.</p></div>'
-  + '<div class="blk"><h3>Jungle &amp; level up</h3><p>The purple <b>Wolf piece</b> and orange <b>Dragon piece</b> guard the camps: slay a Wolf for Lv1 (knight leap), a Dragon for Lv2 (shield blocks one capture); camps respawn. Pawns promote on the far two ranks; captures score, checkmate +20.</p></div>';
+  + '<div class="blk"><h3>Strawberries &amp; transforming</h3><p><b>Small</b> and <b>big strawberry</b> pieces grow at the camps: eat a small one and your piece transforms to Lv1 with a leaf crown and a knight leap; eat a big one for Lv2, a bigger crown and a shield that blocks one capture. Strawberries respawn; kings cannot eat them. Pawns promote on the far two ranks; captures score, checkmate +20.</p></div>';
 var HOWTO_DUEL_EN =
     '<div class="blk"><h3>You move first</h3><p>You play <span class="dot" style="background:var(--red)"></span><b>Red</b> at the bottom against <span class="dot" style="background:var(--gold)"></span><b>Gold AI</b> at the top, Red to move. No teammate — it is all on you.</p></div>'
   + '<div class="blk"><h3>Checkmate wins</h3><p><b>Checkmate your opponent to win</b>; stalemating them also wins. Resignation or timeout ends the game too.</p></div>'
-  + '<div class="blk"><h3>Jungle &amp; level up</h3><p>The purple <b>Wolf piece</b> and orange <b>Dragon piece</b> guard the camps: slay a Wolf for Lv1 (knight leap), a Dragon for Lv2 (shield blocks one capture); camps respawn. Pawns promote on the far back rank or the throne; captures score points.</p></div>';
+  + '<div class="blk"><h3>Strawberries &amp; transforming</h3><p><b>Small</b> and <b>big strawberry</b> pieces grow at the camps: eat a small one and your piece transforms to Lv1 with a leaf crown and a knight leap; eat a big one for Lv2, a bigger crown and a shield that blocks one capture. Strawberries respawn; kings cannot eat them. Pawns promote on the far back rank or the throne; captures score points.</p></div>';
 function updateLobbyMode(){
   var duel = ui.mode==="duel";
   $("lobbySub").textContent = duel
@@ -1991,10 +2095,10 @@ function updateLobbyMode(){
   $("timeLab").textContent = duel ? L("每方用时","Clock per side") : L("每家用时","Clock per army");
   $("startBtn").textContent = duel ? L("开始单挑","Start duel") : L("开始对局","Start game");
   $("lobbyNote").textContent = duel
-    ? L("金方由 AI 执掌，走法、将军、将死、升变、王车易位都是真规则。棋盘上有野怪棋守营，打野能让棋子升级——AI 也会去抢。",
-        "Gold is played by the AI, with full rules: legal moves, check, checkmate, promotion and castling. Monster pieces guard the jungle camps and level up your pieces — and the AI jungles too.")
-    : L("其余三家由 AI 补位，走法、将军、将死出局、升变、王车易位都是真规则。棋盘上有野怪棋守营，打野能让棋子升级。",
-        "The other three seats are filled by AI, with full rules: legal moves, check, checkmate elimination, promotion and castling. Monster pieces guard the jungle camps and level up your pieces.");
+    ? L("金方由 AI 执掌，走法、将军、将死、升变、王车易位都是真规则。棋盘营地里长着草莓，吃掉能让棋子变身升级——AI 也会去抢。",
+        "Gold is played by the AI, with full rules: legal moves, check, checkmate, promotion and castling. Strawberries grow at the camps; eat one to transform and level up a piece — and the AI goes for them too.")
+    : L("其余三家由 AI 补位，走法、将军、将死出局、升变、王车易位都是真规则。棋盘营地里长着草莓，吃掉能让棋子变身升级。",
+        "The other three seats are filled by AI, with full rules: legal moves, check, checkmate elimination, promotion and castling. Strawberries grow at the camps; eat one to transform and level up a piece.");
   $("howto").innerHTML = duel ? (ui.lang==="en" ? HOWTO_DUEL_EN : HOWTO_DUEL)
                               : (ui.lang==="en" ? HOWTO_QUAD_EN : HOWTO_QUAD);
 }
@@ -2133,12 +2237,16 @@ function renderBoard(){
   var frame = $("boardWrap");
   frame.className = "board-wrap board-frame theme-"+map.id;
   setFrameVars(frame, cols);
-  if (window.innerWidth<=900){
-    $("boardCol").style.maxWidth = "";
-  } else {
-    var fitH = Math.round(Math.max(320, window.innerHeight-235) * cols/rows);
-    $("boardCol").style.maxWidth = Math.min(800, Math.round(800*cols/rows), fitH) + "px";
-  }
+  /* board fills the screen: width capped only by the viewport width and
+     by the height left after the two slim player rows + foot line */
+  var chrome = ($("seatsTop").offsetHeight || 44)
+             + ($("seatBottom").offsetHeight || 44)
+             + ($("playFoot").offsetHeight || 43) + 14;
+  var bottomPad = parseFloat(getComputedStyle(document.body)
+                    .getPropertyValue("--bottom-padding")) || 0;
+  var availH = Math.max(280, window.innerHeight - chrome - bottomPad);
+  var fitW = Math.floor(Math.min(window.innerWidth, availH * cols/rows));
+  $("boardCol").style.maxWidth = fitW + "px";
   var bd = $("board");
   bd.style.gridTemplateColumns = "repeat("+cols+",minmax(0,1fr))";
   bd.style.gridTemplateRows = "repeat("+rows+",minmax(0,1fr))";
@@ -2175,17 +2283,17 @@ function renderBoard(){
         ? "<span class='ring"+(isMonster(legalTargets[key(r,c)].capture)?" ring-monster":"")+"'></span>"
         : "<span class='hint'></span>";
     if (camp && !camp.alive && !pc)
-      inner += "<span class='camp-empty' title='"+L("野怪刷新倒计时（轮）","Respawn countdown (rounds)")+"'>"+campCountdown(camp)+"</span>";
+      inner += "<span class='camp-empty' title='"+L("草莓刷新倒计时（轮）","Respawn countdown (rounds)")+"'>"+campCountdown(camp)+"</span>";
     if (isMonster(pc))
       inner += "<span class='piece monster-piece "+pc.kind+"' style='--pc:"+MONSTERS[pc.kind].color+"'>"+monsterSVG(pc.kind)+"</span>";
     else if (pc)
-      inner += "<span class='piece"+(pc.lv?" lv"+pc.lv:"")+"' data-t='"+pc.t+"' style='--pc:"+PLAYERS[pc.p].color+"'>"+pieceSVG(pc.t)+"</span>";
+      inner += "<span class='piece"+(pc.lv?" lv"+pc.lv:"")+"' data-t='"+pc.t+"' style='--pc:"+PLAYERS[pc.p].color+"'>"+pieceSVG(pc.t,pc.lv)+"</span>";
     if (pc && pc.lv) inner += "<span class='buff-badge lv"+pc.lv+"'>★"+pc.lv+"</span>";
     if (r===b[1] && map.mask[key(r,c)]) inner += "<span class='coord f'>"+"abcdefghijklmn"[c-b[2]]+"</span>";
     if (c===b[2] && map.mask[key(r,c)]) inner += "<span class='coord r'>"+(b[1]-r+1)+"</span>";
     var label = sqName(r,c) + (isMonster(pc)
-                ? " "+monsterName(pc.kind)+L("棋（野怪，击杀升"+MONSTERS[pc.kind].lv+"级）",
-                                             " piece (jungle monster, slay for +"+MONSTERS[pc.kind].lv+" Lv)")
+                ? " "+monsterName(pc.kind)+L("棋（吃掉变身+"+MONSTERS[pc.kind].lv+"级）",
+                                             " piece (eat it to transform +"+MONSTERS[pc.kind].lv+" Lv)")
                 : pc? " "+pShort(pc.p)+(ui.lang==="en"?" ":"")+cname(pc.t)+(pc.lv? " Lv"+pc.lv : "")
                 : map.walls[key(r,c)]? L(" 障碍"," blocked") : L(" 空"," empty"));
     var interactive = (pc && pc.p===0) || legalTargets[key(r,c)];
@@ -2225,26 +2333,22 @@ function renderPanel(){
         / activePlayers().length)) : 0;
   var myBuffed = 0;
   S.board.forEach(function(pc){ if (pc && pc.p===0 && pc.lv>0) myBuffed++; });
-  $("junglePanel").innerHTML = "<b>"+L("野怪棋","Monster pieces")+"</b>"
+  $("junglePanel").innerHTML = "<b>"+L("草莓棋","Strawberry pieces")+"</b>"
     + jungleChip("wolf",aliveW) + (totalD? jungleChip("dragon",aliveD) : "")
     + "<span class='dim'>"
     + (pending.length
-        ? (nextRounds>0 ? L("下一只 "+nextRounds+" 轮后刷新","next respawn in "+nextRounds+" round(s)")
-                        : L("野怪等待空位刷新","monster waiting for a free camp"))
+        ? (nextRounds>0 ? L("下一颗 "+nextRounds+" 轮后刷新","next respawn in "+nextRounds+" round(s)")
+                        : L("草莓等待空位刷新","strawberry waiting for a free camp"))
         : L("营地全满","all camps up"))
     + "</span><span class='dim'>"
-    + L("你已打野 "+S.jungleKills[0].length+" 只 · 觉醒棋子 "+myBuffed,
-        "Your jungle kills "+S.jungleKills[0].length+" · buffed pieces "+myBuffed)
+    + L("你已吃草莓 "+S.jungleKills[0].length+" 颗 · 变身棋子 "+myBuffed,
+        "Strawberries eaten "+S.jungleKills[0].length+" · transformed pieces "+myBuffed)
     + "</span>";
   $("moves").innerHTML = S.log.map(function(e,i){
     return "<div class='mv"+(i===S.log.length-1?" cur":"")+"'><span class='no'>"+(e.sys? "—" : e.no+".")+"</span><span>"
-      + "<span class='who-dot' style='background:"+(e.p===4?"#7a5bd0":PLAYERS[e.p].color)+"'></span>"
-      + (e.p===4 ? L("野怪棋","Monsters") : pShort(e.p))+" "+logText(e)+"</span></div>";
+      + "<span class='who-dot' style='background:"+(e.p===4?"#e5486c":PLAYERS[e.p].color)+"'></span>"
+      + (e.p===4 ? L("草莓棋","Strawberries") : pShort(e.p))+" "+logText(e)+"</span></div>";
   }).join("");
-  renderMoveStrip();
-  $("gameTopTitle").textContent = mf(S.map,"name") + " · "
-    + (ui.mode==="duel"? L("1v1 单挑","1v1 Duel")
-       : ui.mode==="teams"? L("2v2 组队","2v2 Teams") : L("四人混战","Free-for-all"));
   $("moves").scrollTop = $("moves").scrollHeight;
   $("chat").innerHTML = S.chat.map(function(m){ return "<div>"+chatHTML(m)+"</div>"; }).join("");
   $("chat").scrollTop = $("chat").scrollHeight;
@@ -2255,32 +2359,6 @@ function renderPanel(){
   $("barResignLab").textContent = ui.resignArm? L("确认认输？","Confirm?") : L("认输","Resign");
   $("barResign").classList.toggle("armed", !!ui.resignArm);
   $("barResign").disabled = S.over;
-}
-function stripNotation(e){
-  if (e.castle) return "O-O";
-  var dest = sqName(e.tr,e.tc);
-  var cap = e.cap || e.monster || e.shieldBreak;
-  var head = e.piece==="p"
-    ? (cap ? "abcdefghijklmn"[e.fc-boundsOf(S.map)[2]] : "")
-    : GLYPH[e.piece];
-  return head + (cap? "\u00d7" : "") + dest
-    + (e.promo ? "="+GLYPH[e.promo] : "")
-    + (e.monster ? "\u2605" : "");
-}
-function renderMoveStrip(){
-  var strip = $("moveStrip");
-  var entries = S.log.filter(function(e){ return e.kind==="move"; });
-  if (!entries.length){
-    strip.innerHTML = "<span class='strip-empty'>"
-      + L("开局 · 你先走","Opening · you move first") + "</span>";
-    return;
-  }
-  var per = activePlayers().length;
-  strip.innerHTML = entries.map(function(e,i){
-    var no = i%per===0 ? "<span class='no'>"+(Math.floor(i/per)+1)+". </span>" : "";
-    return "<span class='mv-chip"+(i===entries.length-1?" cur":"")+"'>"+no+stripNotation(e)+"</span>";
-  }).join("");
-  strip.scrollLeft = strip.scrollWidth;
 }
 function renderAll(){ renderSeats(); renderBoard(); renderPanel(); }
 function setStatus(html){ $("status").innerHTML = html; }
@@ -2307,7 +2385,7 @@ function logText(e){
   if (e.castle) return L("王车易位","Castling");
   return cname(e.piece) + (ui.lang==="en" ? " " : "") + sqName(e.fr,e.fc)
     + (e.cap ? "×"+cname(e.cap) : "→") + sqName(e.tr,e.tc)
-    + (e.monster ? L(" 击杀"+MONSTERS[e.monster].zh+" 升Lv"+e.lv,
+    + (e.monster ? L(" 吃掉"+MONSTERS[e.monster].zh+" 变身Lv"+e.lv,
                      " slays "+MONSTERS[e.monster].en+" Lv"+e.lv) : "")
     + (e.shieldBreak ? L(" 破盾"," breaks shield") : "")
     + (e.promo ? (ui.lang==="en" ? " ="+cname(e.promo) : " 升"+cname(e.promo)) : "");
@@ -2318,9 +2396,9 @@ function chatHTML(m){
   if (m.sys==="elim") return elimText(m.p,m.reason);
   if (m.sys==="monster")
     return ui.lang==="en"
-      ? pShort(m.p)+" slays the "+MONSTERS[m.kind].en+" and levels up to Lv"+m.lv
+      ? pShort(m.p)+" eats the "+MONSTERS[m.kind].en+" and transforms to Lv"+m.lv
         + (m.lv>=2 ? " (shield)!" : " (knight leap)!")
-      : PLAYERS[m.p].short+"击杀"+MONSTERS[m.kind].zh+"，棋子升到 Lv"+m.lv
+      : PLAYERS[m.p].short+"吃掉"+MONSTERS[m.kind].zh+"，棋子变身 Lv"+m.lv
         + (m.lv>=2 ? "（霸体护盾）！" : "（马步跳跃）！");
   if (m.sys==="shield")
     return ui.lang==="en"
@@ -2344,8 +2422,7 @@ function chatHTML(m){
   return "<b>"+who+L("：",":")+"</b>"+L(""," ")+text;
 }
 function spectateStatus(){
-  return L("<b>你已出局</b>，观战中…<br><span style='color:var(--ink3);font-size:12.5px'>队友还在场上打</span>",
-           "<b>You're out</b> — spectating…<br><span style='color:var(--ink3);font-size:12.5px'>The others are still fighting</span>");
+  return L("<b>你已出局</b>，观战中…","<b>You're out</b> — spectating…");
 }
 
 
@@ -2353,7 +2430,7 @@ function spectateStatus(){
 function reducedMotion(){
   try{ return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; }
 }
-function animateMove(m,type,player,isCapture,shieldBreak){
+function animateMove(m,type,player,isCapture,shieldBreak,lv){
   if (reducedMotion() || $("game").classList.contains("hidden")) return;
   var bd = $("board"), wrap = $("boardWrap");
   var br = bd.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
@@ -2367,7 +2444,7 @@ function animateMove(m,type,player,isCapture,shieldBreak){
   if (destPiece && !shieldBreak) destPiece.style.opacity = "0";
   var g = document.createElement("span");
   g.className = "move-ghost";
-  g.innerHTML = pieceSVG(type);
+  g.innerHTML = pieceSVG(type, lv);
   g.style.setProperty("--pc", PLAYERS[player].color);
   g.style.width = Math.min(sw,sh)*1.02 + "px";
   g.style.left = x0+"px"; g.style.top = y0+"px";
@@ -2467,13 +2544,11 @@ function showHint(){
     + (best.promote ? (ui.lang==="en" ? " =Q" : " 升后") : "")
     + (best.castle ? L("（王车易位）"," (castling)") : "")
     + (isMonster(best.capture)
-        ? L("（打野升"+MONSTERS[best.capture.kind].lv+"级）",
-            " (jungle +"+MONSTERS[best.capture.kind].lv+" Lv)")
+        ? L("（吃草莓变身+"+MONSTERS[best.capture.kind].lv+"级）",
+            " (strawberry +"+MONSTERS[best.capture.kind].lv+" Lv)")
         : best.capture && best.capture.lv>=2 ? L("（破盾）"," (break shield)") : "");
   setStatus(L("<b>提示：</b>试试 ","<b>Hint:</b> try ") + what
-    + "<br><span style='color:var(--ink3);font-size:12.5px'>"
-    + L("绿框是出发格，金框是落点，点金框即可走。","Green is the piece, gold is the target — tap gold to play it.")
-    + "</span>");
+    + L("（点金框走）"," (tap the gold square)"));
   playSound("move");
   renderBoard();
   updateToolButtons();
@@ -2582,7 +2657,6 @@ function applyLang(){
   $("undoBtn").textContent = en ? "Undo" : "悔棋";
   $("barOptLab").textContent = en ? "Options" : "选项";
   $("barUndoLab").textContent = en ? "Undo" : "悔棋";
-  $("topBack").setAttribute("aria-label", en ? "Back to lobby" : "返回大厅");
   $("sheetClose").setAttribute("aria-label", en ? "Close" : "关闭");
   $("restartBtn").textContent = en ? "Restart" : "重开";
   $("lobbyBtn").textContent = en ? "Lobby" : "大厅";
@@ -2706,7 +2780,6 @@ $("speedBtn").addEventListener("click", function(){
   updateToolButtons();
 });
 $("stickyBtn").addEventListener("click", enterGame);
-$("topBack").addEventListener("click", toLobby);
 $("barOptions").addEventListener("click", function(){
   document.body.classList.toggle("sheet-open");
 });
@@ -2753,7 +2826,7 @@ document.addEventListener("keydown", function(e){
     var r = +cell.getAttribute("data-r"), c = +cell.getAttribute("data-c");
     var pc = pieceAt(S.board,r,c);
     if (!pc || pc.p!==0) return;
-    drag = { fr:r, fc:c, x:e.clientX, y:e.clientY, active:false, ghost:null, type:pc.t };
+    drag = { fr:r, fc:c, x:e.clientX, y:e.clientY, active:false, ghost:null, type:pc.t, lv:pc.lv||0 };
     ui.selected = [r,c];
     ui.legalCache = legalMoves(S.board,S.map,0);
     renderBoard();
@@ -2767,7 +2840,7 @@ document.addEventListener("keydown", function(e){
       var b = boundsOf(S.map), cols = b[3]-b[2]+1;
       var g = document.createElement("span");
       g.className = "drag-ghost";
-      g.innerHTML = pieceSVG(drag.type);
+      g.innerHTML = pieceSVG(drag.type, drag.lv);
       g.style.setProperty("--pc", PLAYERS[0].color);
       g.style.width = (rect.width/cols)*1.1 + "px";
       document.body.appendChild(g);
