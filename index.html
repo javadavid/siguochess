@@ -523,7 +523,7 @@
   .camp-piece{flex:none;font-size:17px;font-weight:900;line-height:1;
     font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
     text-shadow:0 1px 2px rgba(0,0,0,.55);}
-  .camp-piece.wolf{color:#f26d8d;} .camp-piece.dragon{color:#d81b3a;}
+  .camp-piece.wolf{color:#f26d8d;} .camp-piece.dragon{color:#d81b3a;} .camp-piece.apple{color:#e23a2e;}
   /* a monster is a piece: same size (--piece), gradient, outline and ground
      shadow as every other piece; only its faction colour and face differ.
      The glow pulses, the size never does. */
@@ -532,6 +532,7 @@
     animation:monsterGlow 2.4s ease-in-out infinite alternate;}
   .piece.monster-piece.wolf{--pc:#f26d8d;}
   .piece.monster-piece.dragon{--pc:#d81b3a;}
+  .piece.monster-piece.apple{--pc:#e23a2e;}
   @keyframes monsterGlow{
     from{filter:drop-shadow(0 .028em 0 rgba(30,18,8,.55)) drop-shadow(0 .075em .045em rgba(20,12,5,.45))
       drop-shadow(0 0 .06em rgba(255,220,150,.35));}
@@ -539,6 +540,7 @@
       drop-shadow(0 0 .16em rgba(255,220,150,.75));}}
   .sq.camp{box-shadow:inset 0 0 0 2px rgba(242,109,141,.5),inset 0 0 18px rgba(242,109,141,.32);}
   .sq.camp-dragon{box-shadow:inset 0 0 0 2px rgba(216,27,58,.6),inset 0 0 18px rgba(216,27,58,.38);}
+  .sq.camp-apple{box-shadow:inset 0 0 0 2px rgba(106,190,72,.65),inset 0 0 18px rgba(106,190,72,.34);}
   /* camp ring on the ground under the monster piece */
   .sq.camp::after{content:"";position:absolute;left:13%;right:13%;bottom:5%;height:17%;
     border-radius:50%;z-index:1;pointer-events:none;
@@ -546,6 +548,8 @@
     background:radial-gradient(ellipse at center,rgba(242,109,141,.22),transparent 72%);}
   .sq.camp-dragon::after{border-color:rgba(216,27,58,.7);
     background:radial-gradient(ellipse at center,rgba(216,27,58,.24),transparent 72%);}
+  .sq.camp-apple::after{border-color:rgba(106,190,72,.75);
+    background:radial-gradient(ellipse at center,rgba(106,190,72,.24),transparent 72%);}
   .camp-empty{position:absolute;z-index:2;width:58%;aspect-ratio:1;border-radius:50%;display:grid;
     place-items:center;pointer-events:none;border:2px dashed rgba(242,109,141,.7);
     color:rgba(150,30,60,.95);text-shadow:0 1px 0 rgba(255,255,255,.55);
@@ -553,10 +557,15 @@
     background:radial-gradient(circle,rgba(242,109,141,.16),transparent 70%);}
   .sq.camp-dragon .camp-empty{border-color:rgba(216,27,58,.7);color:rgba(140,10,35,.95);
     background:radial-gradient(circle,rgba(216,27,58,.18),transparent 70%);}
+  .sq.camp-apple .camp-empty{border-color:rgba(106,190,72,.75);color:rgba(38,96,28,.95);
+    background:radial-gradient(circle,rgba(106,190,72,.18),transparent 70%);}
   .buff-badge{position:absolute;top:2%;right:2%;z-index:5;pointer-events:none;border-radius:999px;
     padding:.1em .45em;font-size:calc(var(--piece,6.5cqw)*.20);font-weight:900;line-height:1.3;color:#3a2a05;
     background:linear-gradient(180deg,#ffe9a8,#e0aa22);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 6px rgba(0,0,0,.45);}
+  .buff-badge.ap{left:2%;right:auto;color:#fff;
+    background:linear-gradient(180deg,#f0563f,#c92a1c);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 6px rgba(0,0,0,.45),0 0 10px rgba(226,58,46,.55);}
   .buff-badge.lv2{background:linear-gradient(180deg,#fff3cf,#f0b93a);
     box-shadow:inset 0 1px 0 #fff,0 0 0 1.5px rgba(255,240,200,.75),0 2px 8px rgba(0,0,0,.5),0 0 12px rgba(240,185,58,.65);}
   .piece.lv1{filter:drop-shadow(0 .028em 0 rgba(30,18,8,.55)) drop-shadow(0 .075em .045em rgba(20,12,5,.45))
@@ -573,6 +582,7 @@
   .seat .caps .cap-monster{font-size:12.5px;font-weight:900;letter-spacing:0;margin-left:2px;
     font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
     text-shadow:0 1px 2px rgba(0,0,0,.6);}
+  .sw.apple{background:radial-gradient(circle at 40% 35%,#ff9a7a,#d7261e);}
   .sw.wolf{background:radial-gradient(circle at 40% 35%,#ffb3c6,#e5486c);}
   .sw.dragon{background:radial-gradient(circle at 40% 35%,#ff8fa3,#b30f2e);}
 
@@ -600,6 +610,9 @@
   .seed{fill:rgba(255,238,225,.95);}
   .shine{fill:rgba(255,255,255,.38);}
   .aura{fill:rgba(216,27,58,.34);}
+  .apple-stem{fill:none;stroke:#6b4423;stroke-width:2.4;stroke-linecap:round;}
+  .apple-leaf{fill:#4caf50;stroke:rgba(18,42,16,.65);stroke-width:1.1;stroke-linejoin:round;}
+  .apple-mini{fill:#e23a2e;stroke:rgba(90,16,8,.75);stroke-width:1.1;stroke-linejoin:round;}
   /* horse ears on a transformed piece: it can leap like a knight */
   .ear{fill:#4a3220;stroke:rgba(20,14,8,.85);stroke-width:1.4;stroke-linejoin:round;}
   .ear-in{fill:#f2a7bb;}
@@ -609,6 +622,9 @@
     filter:drop-shadow(0 .3cqw .3cqw rgba(0,0,0,.45));}
   .piece.lv1{filter:drop-shadow(0 .16cqw .16cqw rgba(0,0,0,.38)) drop-shadow(0 0 .45cqw rgba(242,109,141,.9));}
   .piece.lv2{filter:drop-shadow(0 .16cqw .16cqw rgba(0,0,0,.38)) drop-shadow(0 0 .75cqw rgba(216,27,58,.95));}
+  .piece.ap{filter:drop-shadow(0 .16cqw .16cqw rgba(0,0,0,.38)) drop-shadow(0 0 .5cqw rgba(106,190,72,.95));}
+  .piece.lv1.ap{filter:drop-shadow(0 .16cqw .16cqw rgba(0,0,0,.38)) drop-shadow(0 0 .45cqw rgba(242,109,141,.9)) drop-shadow(0 0 .7cqw rgba(106,190,72,.85));}
+  .piece.lv2.ap{filter:drop-shadow(0 .16cqw .16cqw rgba(0,0,0,.38)) drop-shadow(0 0 .75cqw rgba(216,27,58,.95)) drop-shadow(0 0 .9cqw rgba(106,190,72,.85));}
   .piece.monster-piece{font-family:inherit;animation:monsterGlow2 2.4s ease-in-out infinite alternate;}
   @keyframes monsterGlow2{
     from{filter:drop-shadow(0 .16cqw .16cqw rgba(0,0,0,.38)) drop-shadow(0 0 .3cqw rgba(255,220,150,.4));}
@@ -862,6 +878,7 @@
   .stage-info .desc{margin-top:5px;font-size:13.5px;line-height:1.65;color:var(--ink3);}
   .berry-line{margin:9px 0 0;font-size:12.5px;color:var(--ink3);line-height:1.6;}
   .berry-line b{color:#f26d8d;font-weight:700;}
+  .berry-line b.apple-b{color:#ff7a5c;}
   .section-label{font-size:12px;letter-spacing:1px;margin-bottom:8px;}
   .map-list{gap:2px;}
   .map-row{padding:7px 10px;gap:12px;border-radius:12px;}
@@ -1027,16 +1044,22 @@ var PLAYERS = [
 var GLYPH = { k:"♚", q:"♛", r:"♜", b:"♝", n:"♞", p:"♟" };
 var CNAME = { k:"王", q:"后", r:"车", b:"象", n:"马", p:"兵" };
 var VALUE = { p:100, n:320, b:330, r:500, q:900, k:0, m:0 };
-/* jungle monsters: neutral pieces guarding camps. Slaying one levels up the capturing piece:
-   Lv1 = extra knight leap (knights gain a king step), Lv2 = shield that
-   blocks one capture (the attacker stays put and the shield breaks). */
+/* jungle fruit: neutral pieces guarding camps. Eating a strawberry levels
+   up the capturing piece: Lv1 = extra knight leap (knights gain a king
+   step), Lv2 = shield that blocks one capture (the attacker stays put and
+   the shield breaks). Eating an apple grants bishop movement instead:
+   the piece also slides diagonally, for good. Kings cannot eat fruit. */
 var MONSTERS = {
   wolf:  { lv:1, score:2, respawn:6,  zh:"小草莓", en:"Small Strawberry", color:"#f26d8d" },
-  dragon:{ lv:2, score:5, respawn:10, zh:"大草莓", en:"Big Strawberry",   color:"#d81b3a" }
+  dragon:{ lv:2, score:5, respawn:10, zh:"大草莓", en:"Big Strawberry",   color:"#d81b3a" },
+  apple: { lv:0, score:3, respawn:8,  zh:"苹果",   en:"Apple",            color:"#e23a2e", bishop:true }
 };
 function isMonster(pc){ return !!pc && pc.p===4; }
 function monsterName(kind){ return ui.lang==="en" ? MONSTERS[kind].en : MONSTERS[kind].zh; }
+function campClass(kind){ return " camp" + (kind==="dragon" ? " camp-dragon" : kind==="apple" ? " camp-apple" : ""); }
 function lvBonus(pc){ return pc && pc.lv ? (pc.lv>=2 ? 240 : 150) : 0; }
+function apBonus(pc){ return pc && pc.ap ? (pc.t==="b"||pc.t==="q" ? 40 : 190) : 0; }
+function powerBonus(pc){ return lvBonus(pc) + apBonus(pc); }
 /* Staunton silhouettes (chess.com style): solid fill in the army colour via
    --pc, dark outline, collar and base drawn into the shape. viewBox crops the
    empty margins so the body fills its square. */
@@ -1077,7 +1100,16 @@ function horseEars(t){
   }
   return ear(false) + ear(true);
 }
-function pieceSVG(t, lv){
+function appleBadge(){
+  /* little apple perched top-right: this piece moves like a bishop */
+  return "<path class='apple-stem' d='M33.4 4.6Q33.8 2.8 35.4 2'/>"
+    + "<path class='apple-leaf' d='M34 3.4Q37.4 1.2 39.6 2.6Q37.8 5.4 34.6 5.2Z'/>"
+    + "<path class='apple-mini' d='M33.4 11.8C30.6 10.6 28.9 8.4 29.2 6.2"
+    + "C29.5 4.4 31.2 3.6 33.4 4.6C35.6 3.6 37.3 4.4 37.6 6.2"
+    + "C37.9 8.4 36.2 10.6 33.4 11.8Z'/>"
+    + "<ellipse class='shine' cx='31.4' cy='6.8' rx='.9' ry='1.5' transform='rotate(-18 31.4 6.8)'/>";
+}
+function pieceSVG(t, lv, ap){
   var d = PIECE_PATHS[t], h = "<svg viewBox='3 2 39 40' aria-hidden='true'>";
   if (lv>=2) h += "<ellipse class='aura' cx='22.5' cy='39.6' rx='15.5' ry='3.1'/>";
   h += "<path class='pb' d='"+d.body+"'/>";
@@ -1094,17 +1126,26 @@ function pieceSVG(t, lv){
     });
   }
   if (lv>=1) h += horseEars(t) + leafCrown(lv>=2);
+  if (ap) h += appleBadge();
   return h + "</svg>";
 }
-/* camp strawberries are pieces too: berry + leaves on the same collar and
-   base as every other piece. Small berry = Lv1, big berry = Lv2. Eating
-   one transforms the eater (leaf crown above + knight leap / shield). */
+/* camp fruit are pieces too: fruit + leaves on the same collar and base
+   as every other piece. Small strawberry = Lv1, big strawberry = Lv2,
+   apple = bishop movement. Eating one transforms the eater. */
 var MONSTER_BASE = "<path class='pb' d='M15.2 33.4h14.6l1.7 2.9H13.5z"
   + "M12.4 36.3h20.2l1.5 3.2H10.9z'/><path class='pd' d='M13.5 36.3h18'/>";
 function monsterSVG(kind){
   var big = kind==="dragon";
   var h = "<svg viewBox='3 2 39 40' aria-hidden='true'>";
-  if (big){
+  if (kind==="apple"){
+    /* round apple: dimpled top, brown stem, green leaf, no seeds */
+    h += "<path class='pb' d='M22.5 32.6C15.6 30.4 11.4 24.8 12 18.6"
+       + "C12.5 13.2 16.8 10.6 22.5 12.6C28.2 10.6 32.5 13.2 33 18.6"
+       + "C33.6 24.8 29.4 30.4 22.5 32.6Z'/>";
+    h += "<ellipse class='shine' cx='17.2' cy='18.2' rx='2.4' ry='4.4' transform='rotate(-18 17.2 18.2)'/>";
+    h += "<path class='apple-stem' d='M22.5 12.4Q22.8 8.2 25.2 5.6'/>";
+    h += "<path class='apple-leaf' d='M23.6 8.6Q29.4 4.4 34.6 6.2Q31.8 11.6 24.8 11.2Z'/>";
+  } else if (big){
     h += "<path class='pb' d='M22.5 32.8C14.5 27.5 10.8 21.5 11.8 16"
        + "C12.7 11 17 8.8 22.5 8.8C28 8.8 32.3 11 33.2 16"
        + "C34.2 21.5 30.5 27.5 22.5 32.8Z'/>";
@@ -1162,18 +1203,18 @@ function rect(set,r0,r1,c0,c1,except){
 }
 function cellSet(list){ var o={}; list.forEach(function(q){ o[key(q[0],q[1])]=true; }); return o; }
 var MAPS = [
-  { id:"classic", camps:[[5,5,"wolf"],[5,8,"wolf"],[8,8,"wolf"],[8,5,"wolf"],[6,6,"dragon"],[7,7,"dragon"]], name:"经典十字", tags:["标准","中速","练配合"],
+  { id:"classic", camps:[[5,5,"wolf"],[5,8,"wolf"],[8,8,"wolf"],[8,5,"wolf"],[6,6,"dragon"],[7,7,"dragon"],[4,4,"apple"],[9,9,"apple"]], name:"经典十字", tags:["标准","中速","练配合"],
     trait:"中路宽阔，练配合与包抄", pace:"中速", contact:"约第 3 轮",
     stats:{pace:3, open:5, terrain:1}, terrainLabel:"无障碍",
     desc:"四国棋的标准十字棋盘：四军隔空对峙，中路完全敞开。没有地形帮你挡刀，胜负全看队友配合和包抄时机。",
     mask:maskCut(3), walls:{}, inset:0, throne:null, wallKind:null, legend:[] },
-  { id:"arena", camps:[[4,4,"wolf"],[4,9,"wolf"],[9,9,"wolf"],[9,4,"wolf"]], name:"环形竞技场", tags:["快攻","绕行","近身肉搏"],
+  { id:"arena", camps:[[4,4,"wolf"],[4,9,"wolf"],[9,9,"wolf"],[9,4,"wolf"],[4,5,"apple"],[9,8,"apple"]], name:"环形竞技场", tags:["快攻","绕行","近身肉搏"],
     trait:"中央石台堵死中路，绕环厮杀", pace:"快攻", contact:"第 1 轮",
     stats:{pace:5, open:2, terrain:4}, terrainLabel:"中央石台",
     desc:"一块石台堵死正中央，四军还提前一线集结。直线冲锋无路可走，只能沿环形通道绕行，开局第一步就可能见血。",
     mask:maskCut(2), walls:rect({},5,8,5,8), inset:1, throne:null, wallKind:"stone",
     legend:[["stone","石台 · 不可进入、不可穿越"]] },
-  { id:"canyon", camps:[[4,4,"wolf"],[4,9,"wolf"],[9,9,"wolf"],[9,4,"wolf"]], name:"双河峡谷", tags:["卡桥","防守反击","马最强"],
+  { id:"canyon", camps:[[4,4,"wolf"],[4,9,"wolf"],[9,9,"wolf"],[9,4,"wolf"],[4,5,"apple"],[9,8,"apple"]], name:"双河峡谷", tags:["卡桥","防守反击","马最强"],
     trait:"两条河十字交叉，只剩四座桥", pace:"中速", contact:"约第 2 轮",
     stats:{pace:3, open:2, terrain:5}, terrainLabel:"河流 + 四座桥",
     desc:"两条河十字交叉，把棋盘切成四块陆地，只剩四座窄桥相连。守桥一夫当关；马能跳河，车和象只能望河兴叹。",
@@ -1184,7 +1225,7 @@ var MAPS = [
       return w; })(),
     bridges:cellSet([[6,4],[7,4],[6,9],[7,9],[4,6],[4,7],[9,6],[9,7]]),
     legend:[["water","河水 · 不可进入"],["bridge","桥 · 唯一通道"]] },
-  { id:"throne", camps:[[6,4,"wolf"],[4,7,"wolf"],[7,9,"wolf"],[9,6,"wolf"]], name:"中心王座", tags:["抢中心","混战","★ 推荐首选"], hot:true,
+  { id:"throne", camps:[[6,4,"wolf"],[4,7,"wolf"],[7,9,"wolf"],[9,6,"wolf"],[4,5,"apple"],[9,8,"apple"]], name:"中心王座", tags:["抢中心","混战","★ 推荐首选"], hot:true,
     trait:"兵踏上王座立刻升变", pace:"快攻", contact:"约第 2 轮",
     stats:{pace:4, open:4, terrain:3}, terrainLabel:"王座 + 石柱",
     desc:"四根石柱环绕金色王座广场。任何兵踏上王座立刻升变——中心是全场最烫手的位置，抢到的人立刻多一个后。",
@@ -1193,7 +1234,7 @@ var MAPS = [
     throne:(function(){ var t={}; rect(t,6,7,6,7); return t; })(),
     plaza:(function(){ var t={}; rect(t,5,8,5,8); return t; })(),
     legend:[["throne","王座 · 兵到此升变"],["plaza","广场"],["pillar","石柱 · 不可穿越"]] },
-  { id:"fortress", camps:[[5,5,"wolf"],[5,8,"wolf"],[8,8,"wolf"],[8,5,"wolf"],[6,6,"dragon"],[7,7,"dragon"]], name:"四角要塞", tags:["慢节奏","攻城","双门"],
+  { id:"fortress", camps:[[5,5,"wolf"],[5,8,"wolf"],[8,8,"wolf"],[8,5,"wolf"],[6,6,"dragon"],[7,7,"dragon"],[6,4,"apple"],[7,9,"apple"]], name:"四角要塞", tags:["慢节奏","攻城","双门"],
     trait:"每家一道城墙、两座城门", pace:"慢节奏", contact:"约第 3 轮",
     stats:{pace:2, open:3, terrain:4}, terrainLabel:"城墙 + 城门",
     desc:"每家门前一道城墙、两座城门。先出城抢地盘，还是先守门等队友？攻城的一方得先想好从哪座门进。",
@@ -1217,7 +1258,7 @@ var MAPS = [
    You (red, bottom) vs gold AI (top). bounds = [r0,r1,c0,c1] rendered crop;
    promo = opponent back-rank inset: pawns promote on the far back rank. */
 var DUEL_MAPS = [
-  { id:"duel-classic", camps:[[6,2,"wolf"],[7,11,"wolf"],[6,6,"dragon"],[7,7,"dragon"]], name:"经典对峙", tags:["标准","10×10","练基本功"],
+  { id:"duel-classic", camps:[[6,2,"wolf"],[7,11,"wolf"],[6,6,"dragon"],[7,7,"dragon"],[5,5,"apple"],[8,8,"apple"]], name:"经典对峙", tags:["标准","10×10","练基本功"],
     trait:"10×10 长盘，两翼各多一列迂回", pace:"中速", contact:"约第 3 轮",
     stats:{pace:3, open:5, terrain:2}, terrainLabel:"中心广场",
     desc:"单挑的标准盘：10×10，比普通棋盘纵深更长、两翼各多一列。金色中心广场是全盘的制高点——先站上去的马和象，辐射整张棋盘。",
@@ -1225,7 +1266,7 @@ var DUEL_MAPS = [
     throne:null, wallKind:null,
     plaza:(function(){ var t={}; rect(t,6,7,6,7); return t; })(),
     legend:[["plaza","中心广场 · 制高点"]] },
-  { id:"duel-river", camps:[[5,2,"wolf"],[8,11,"wolf"],[6,4,"dragon"],[7,9,"dragon"]], name:"双桥横江", tags:["卡桥","马最强","防守反击","★ 推荐首选"], hot:true,
+  { id:"duel-river", camps:[[5,2,"wolf"],[8,11,"wolf"],[6,4,"dragon"],[7,9,"dragon"],[5,6,"apple"],[8,7,"apple"]], name:"双桥横江", tags:["卡桥","马最强","防守反击","★ 推荐首选"], hot:true,
     trait:"一条河横断棋盘，只剩两座桥", pace:"中速", contact:"约第 2 轮",
     stats:{pace:2, open:2, terrain:5}, terrainLabel:"河流 + 双桥",
     desc:"一条河把棋盘横切成两半，只剩两座窄桥相连。守桥一夫当关；马能直接跳河，车和象只能在桥头排队。",
@@ -1233,7 +1274,7 @@ var DUEL_MAPS = [
     walls:(function(){ var w={}; rect(w,6,7,2,11,function(r,c){ return c===4||c===9; }); return w; })(),
     bridges:cellSet([[6,4],[7,4],[6,9],[7,9]]),
     legend:[["water","河水 · 不可进入"],["bridge","桥 · 唯一通道"]] },
-  { id:"duel-throne", camps:[[6,2,"wolf"],[7,11,"wolf"],[5,6,"dragon"],[8,7,"dragon"]], name:"王座决斗", tags:["抢中心","升变竞速","长盘纵深"],
+  { id:"duel-throne", camps:[[6,2,"wolf"],[7,11,"wolf"],[5,6,"dragon"],[8,7,"dragon"],[4,6,"apple"],[9,7,"apple"]], name:"王座决斗", tags:["抢中心","升变竞速","长盘纵深"],
     trait:"兵踏上中央王座立刻升变", pace:"快攻", contact:"约第 3 轮",
     stats:{pace:5, open:3, terrain:4}, terrainLabel:"王座 + 石柱",
     desc:"纵深拉满的长盘正中是金色王座：任何兵踏上去立刻升变。两边都在抢这条升变快车道，抢到的人先多一个后——守不守得住另说。",
@@ -1242,8 +1283,8 @@ var DUEL_MAPS = [
     throne:(function(){ var t={}; rect(t,6,7,6,7); return t; })(),
     plaza:(function(){ var t={}; rect(t,5,8,5,8); return t; })(),
     legend:[["throne","王座 · 兵到此升变"],["plaza","广场"],["pillar","石柱 · 不可穿越"]] },
-  { id:"duel-fortress", camps:[[6,2,"wolf"],[7,11,"wolf"],[6,6,"dragon"],[7,7,"dragon"]], name:"双堡攻防", tags:["攻城","双门","草莓营地"],
-    trait:"双墙双门，中场草莓营地", pace:"慢节奏", contact:"约第 3 轮",
+  { id:"duel-fortress", camps:[[6,2,"wolf"],[7,11,"wolf"],[6,6,"dragon"],[7,7,"dragon"],[6,9,"apple"],[7,4,"apple"]], name:"双堡攻防", tags:["攻城","双门","水果营地"],
+    trait:"双墙双门，中场水果营地", pace:"慢节奏", contact:"约第 3 轮",
     stats:{pace:2, open:2, terrain:4}, terrainLabel:"城墙 + 城门",
     desc:"你和对手门前各有一道城墙、两座城门。先出城抢地盘，还是守门等他来攻？马能翻墙，是攻城的奇兵。",
     bounds:[2,11,2,11], mask:rect({},2,11,2,11), inset:2, promo:2, throne:null, wallKind:"fort",
@@ -1253,7 +1294,7 @@ var DUEL_MAPS = [
       return w; })(),
     gates:cellSet([[8,5],[8,8],[5,5],[5,8]]),
     legend:[["fort","城墙 · 不可穿越"],["gate","城门 · 出城通道"]] },
-  { id:"duel-arena", camps:[[6,2,"wolf"],[7,11,"wolf"],[6,4,"dragon"],[7,9,"dragon"]], name:"石台竞技场", tags:["绕行","两翼包抄","近身"],
+  { id:"duel-arena", camps:[[6,2,"wolf"],[7,11,"wolf"],[6,4,"dragon"],[7,9,"dragon"],[4,6,"apple"],[9,7,"apple"]], name:"石台竞技场", tags:["绕行","两翼包抄","近身"],
     trait:"12×12 大盘，中央石台堵死中路", pace:"快攻", contact:"约第 2 轮",
     stats:{pace:4, open:3, terrain:4}, terrainLabel:"中央石台",
     desc:"12×12 的大竞技场，中央一块石台堵死中路，两侧各留一条四列宽的走廊。正面冲不过去，就从两翼包抄。",
@@ -1355,8 +1396,8 @@ var MAP_EN = {
     terrainLabel:"Throne + pillars",
     legend:["Throne · pawns promote here","Plaza","Pillar · impassable"],
     desc:"At the centre of this deep board sits a golden throne: any pawn stepping onto it promotes instantly. Both sides race for this promotion express lane — first there gains a queen, if they can keep her." },
-  "duel-fortress":{ name:"Twin Fortresses", tags:["Siege","Two gates","Strawberry camps"],
-    trait:"Twin walls, strawberries midfield", pace:"Slow", contact:"~Round 3",
+  "duel-fortress":{ name:"Twin Fortresses", tags:["Siege","Two gates","Fruit camps"],
+    trait:"Twin walls, fruit camps midfield", pace:"Slow", contact:"~Round 3",
     terrainLabel:"Walls + gates", legend:["Wall · impassable","Gate · the way out"],
     desc:"You and your opponent each start behind a wall with two gates. Sally out to grab ground, or hold the gates and let them come? Knights can jump the wall — the siege-breakers." },
   "duel-arena":{ name:"Stone Arena", tags:["Flanking","Wing attacks","Close combat"],
@@ -1432,17 +1473,20 @@ function pieceAt(board,r,c){ return inB(r,c) ? board[r*N+c] : null; }
 
 function pseudoMoves(board,map,r,c,forAttack){
   var pc = pieceAt(board,r,c); if (!pc) return [];
-  var moves = [], p = pc.p;
+  var moves = [], p = pc.p, seen = {};
   function tryAdd(rr,cc,extra){
     if (!playable(map,rr,cc)) return false;
     var t = pieceAt(board,rr,cc);
+    if (seen[key(rr,cc)]) return !t; /* already listed; a slide may pass an empty square */
     if (t){
       if (!isOpponent(p,t.p)) return false;
       if (t.t==="k" && !forAttack) return false; /* kings are never captured */
       if (isMonster(t) && pc.t==="k") return false; /* kings cannot jungle */
+      seen[key(rr,cc)] = true;
       moves.push(Object.assign({fr:r,fc:c,tr:rr,tc:cc,capture:t},extra||{}));
       return false;
     }
+    seen[key(rr,cc)] = true;
     moves.push(Object.assign({fr:r,fc:c,tr:rr,tc:cc,capture:null},extra||{}));
     return true;
   }
@@ -1487,6 +1531,13 @@ function pseudoMoves(board,map,r,c,forAttack){
       ? [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]]
       : [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
     extra.forEach(function(o){ tryAdd(r+o[0],c+o[1]); });
+  }
+  /* apple buff: also slides diagonally, like a bishop */
+  if (pc.ap && pc.t!=="k" && pc.t!=="b" && pc.t!=="q" && !forAttack){
+    [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(d){
+      var rr3=r, cc3=c;
+      while (true){ rr3+=d[0]; cc3+=d[1]; if (!tryAdd(rr3,cc3)) break; }
+    });
   }
   /* promotion flag */
   if (pc.t==="p" && !forAttack){
@@ -1567,7 +1618,7 @@ function squareAttacked(board,map,r,c,byFn){
       if (!playable(map,rr,cc)) break;
       pc = pieceAt(board,rr,cc);
       if (pc){
-        if (byFn(pc) && (pc.t==="q" || (rays[i].diag? pc.t==="b" : pc.t==="r"))) return true;
+        if (byFn(pc) && (pc.t==="q" || (rays[i].diag? (pc.t==="b" || pc.ap) : pc.t==="r"))) return true;
         break;
       }
     }
@@ -1599,17 +1650,20 @@ function applyOnBoard(board,m,promoType){
   var target = nb[m.tr*N+m.tc];
   if (target && target.p<=3 && target.lv>=2 && isOpponent(pc.p,target.p)){
     /* Lv2 shield: the capture is blocked, the shield breaks, attacker stays */
-    nb[m.tr*N+m.tc] = { p:target.p, t:target.t, moved:target.moved, lv:1 };
+    nb[m.tr*N+m.tc] = { p:target.p, t:target.t, moved:target.moved, lv:1, ap:!!target.ap };
     return nb;
   }
   nb[m.fr*N+m.fc] = null;
-  var lv = pc.lv||0;
-  if (isMonster(target)) lv = Math.min(2, lv + MONSTERS[target.kind].lv);
-  nb[m.tr*N+m.tc] = { p:pc.p, t:(m.promote ? (promoType||"q") : pc.t), moved:true, lv:lv };
+  var lv = pc.lv||0, ap = !!pc.ap;
+  if (isMonster(target)){
+    lv = Math.min(2, lv + MONSTERS[target.kind].lv);
+    if (MONSTERS[target.kind].bishop) ap = true;
+  }
+  nb[m.tr*N+m.tc] = { p:pc.p, t:(m.promote ? (promoType||"q") : pc.t), moved:true, lv:lv, ap:ap };
   if (m.castle){
     var rook = nb[m.castle.rr*N+m.castle.rc];
     nb[m.castle.rr*N+m.castle.rc] = null;
-    nb[m.castle.rtr*N+m.castle.rtc] = { p:rook.p, t:"r", moved:true, lv:rook.lv||0 };
+    nb[m.castle.rtr*N+m.castle.rtc] = { p:rook.p, t:"r", moved:true, lv:rook.lv||0, ap:!!rook.ap };
   }
   return nb;
 }
@@ -1633,6 +1687,12 @@ function captureGain(board,m){
   var pc = pieceAt(board,m.fr,m.fc);
   if (isMonster(m.capture)){
     var kind = m.capture.kind, lv = pc.lv||0;
+    if (kind==="apple"){
+      if (pc.ap || pc.t==="b" || pc.t==="q") return 90; /* already moves like a bishop: score only */
+      var ag = pc.t==="r" ? 380 : pc.t==="p" ? 340 : 320; /* rook+apple is a queen */
+      if (pc.lv>0) ag += 40;
+      return ag;
+    }
     if (lv>=2) return kind==="dragon" ? 120 : 80; /* already maxed: score only */
     var g = kind==="dragon" ? (lv===1 ? 400 : 460) : (lv===1 ? 320 : 260);
     if (pc.t==="p") g += 40;
@@ -1640,7 +1700,7 @@ function captureGain(board,m){
     return g;
   }
   if (m.capture.lv>=2) return 140 + VALUE[m.capture.t]*0.12; /* breaking a shield */
-  return VALUE[m.capture.t] + lvBonus(m.capture);
+  return VALUE[m.capture.t] + powerBonus(m.capture);
 }
 function evalMove(board,map,p,m){
   var score = Math.random()*14;
@@ -1681,7 +1741,7 @@ function evalMove(board,map,p,m){
     var ep = pieceAt(nb,tr2,tc2);
     if (ep && isOpponent(ep.p,p) && ep.t!=="k" &&
         squareAttacked(nb,map,tr2,tc2,function(x){ return x.p===p; }))
-      threat += ep.lv>=2 ? VALUE[ep.t]*0.03 : (VALUE[ep.t]+lvBonus(ep))*0.07;
+      threat += ep.lv>=2 ? VALUE[ep.t]*0.03 : (VALUE[ep.t]+powerBonus(ep))*0.07;
   }
   score += Math.min(threat, 130);
   oppAlive.forEach(function(q){
@@ -1696,7 +1756,9 @@ function evalMove(board,map,p,m){
     var defended = squareAttacked(nb,map,m.tr,m.tc,function(pc){ return !isOpponent(pc.p,p); });
     var lvAfter = isMonster(m.capture)
       ? Math.min(2,(pc.lv||0)+MONSTERS[m.capture.kind].lv) : (pc.lv||0);
-    var movedVal = (m.promote ? 900 : VALUE[pc.t]) + (lvAfter>=2?240:lvAfter===1?150:0);
+    var apAfter = !!pc.ap || (isMonster(m.capture) && !!MONSTERS[m.capture.kind].bishop);
+    var movedVal = (m.promote ? 900 : VALUE[pc.t]) + (lvAfter>=2?240:lvAfter===1?150:0)
+      + (apAfter ? (m.promote||pc.t==="b"||pc.t==="q" ? 40 : 190) : 0);
     score -= defended ? movedVal*0.10 : movedVal*0.55;
   }
   /* mate / stalemate on the next player is decisive */
@@ -1782,24 +1844,33 @@ function doMove(m,promoType){
   }
   S.board = applyOnBoard(S.board,m,promoType);
   var lvAfter = monsterKill ? (pieceAt(S.board,m.tr,m.tc).lv||0) : (pc.lv||0);
+  var apAfter = monsterKill ? !!pieceAt(S.board,m.tr,m.tc).ap : !!pc.ap;
   S.lastMove = m;
   S.lastFrom[p] = [m.fr,m.fc];
   S.quietPlies = (m.capture || pc.t==="p") ? 0 : S.quietPlies+1;
   S.ply++;
   S.log.push({ p:p, no:S.moveNo, kind:"move", piece:pc.t, fr:m.fr, fc:m.fc, tr:m.tr, tc:m.tc,
                cap:(m.capture && !monsterKill)? m.capture.t : null, castle:!!m.castle,
-               monster:monsterKill, shieldBreak:shieldBreak, lv:lvAfter,
+               monster:monsterKill, shieldBreak:shieldBreak, lv:lvAfter, ap:apAfter,
                promo:m.promote? (promoType||"q") : null });
   var actSeats = activePlayers(); if (p===actSeats[actSeats.length-1]) S.moveNo++;
   if (monsterKill){
-    addChat({ sys:"monster", p:p, kind:monsterKill, lv:lvAfter });
-    S.flash = {
-      zh: PLAYERS[p].short+CNAME[pc.t]+"吃掉"+MONSTERS[monsterKill].zh+"，变身 Lv"+lvAfter
-        + (lvAfter>=2 ? "（马耳+霸体护盾）" : "（长出马耳，马步跳跃）") + "！",
-      en: PLAYER_EN[p].short+" "+CNAME_EN[pc.t]+" eats the "+MONSTERS[monsterKill].en
-        + " — Lv"+lvAfter + (lvAfter>=2 ? " (horse ears + shield)" : " (horse ears, knight leap)") + "!"
-    };
-    if (p===0) bubble(0, lvAfter>=2 ? L("变身 Lv2 霸体！","Transformed Lv2!") : L("变身 Lv1！","Transformed Lv1!"));
+    addChat({ sys:"monster", p:p, kind:monsterKill, lv:lvAfter, ap:apAfter });
+    if (monsterKill==="apple"){
+      S.flash = {
+        zh: PLAYERS[p].short+CNAME[pc.t]+"吃掉苹果，长出象步——能像象一样斜线走了！",
+        en: PLAYER_EN[p].short+" "+CNAME_EN[pc.t]+" eats the Apple — now moves like a bishop!"
+      };
+      if (p===0) bubble(0, L("象步到手！","Bishop moves!"));
+    } else {
+      S.flash = {
+        zh: PLAYERS[p].short+CNAME[pc.t]+"吃掉"+MONSTERS[monsterKill].zh+"，变身 Lv"+lvAfter
+          + (lvAfter>=2 ? "（马耳+霸体护盾）" : "（长出马耳，马步跳跃）") + "！",
+        en: PLAYER_EN[p].short+" "+CNAME_EN[pc.t]+" eats the "+MONSTERS[monsterKill].en
+          + " — Lv"+lvAfter + (lvAfter>=2 ? " (horse ears + shield)" : " (horse ears, knight leap)") + "!"
+      };
+      if (p===0) bubble(0, lvAfter>=2 ? L("变身 Lv2 霸体！","Transformed Lv2!") : L("变身 Lv1！","Transformed Lv1!"));
+    }
   } else if (shieldBreak){
     addChat({ sys:"shield", p:p, tp:m.capture.p, tt:m.capture.t });
     S.flash = {
@@ -1815,7 +1886,8 @@ function doMove(m,promoType){
   if (!S.over) respawnCamps();
   if (!S.over && S.quietPlies>=activePlayers().length*40) endByScore();
   renderAll();
-  animateMove(m, m.promote? (promoType||"q") : pc.t, p, !!m.capture, shieldBreak, monsterKill? lvAfter : (pc.lv||0));
+  animateMove(m, m.promote? (promoType||"q") : pc.t, p, !!m.capture, shieldBreak,
+              monsterKill? lvAfter : (pc.lv||0), apAfter);
   maybeAI();
 }
 function respawnCamps(){
@@ -1930,10 +2002,10 @@ function finishGame(silent){
     + activePlayers().map(function(i){ return pShort(i)+" "+S.scores[i]; }).join(" · ")
     + "<br><span style='color:var(--ink3);font-size:12.5px'>"
     + L("用时 "+dur+" · 共 "+plies+" 手 · 你吃掉 "+S.capturedBy[0].length+" 子"
-        + (S.jungleKills[0].length? " · 草莓 "+S.jungleKills[0].length+" 只" : "")
+        + (S.jungleKills[0].length? " · 水果 "+S.jungleKills[0].length+" 颗" : "")
         + (S.hintsUsed? " · 用了 "+S.hintsUsed+" 次提示" : ""),
         "Time "+dur+" · "+plies+" moves · you captured "+S.capturedBy[0].length+" pieces"
-        + (S.jungleKills[0].length? " · "+S.jungleKills[0].length+" strawberry(ies) eaten" : "")
+        + (S.jungleKills[0].length? " · "+S.jungleKills[0].length+" fruit eaten" : "")
         + (S.hintsUsed? " · "+S.hintsUsed+" hint(s) used" : ""))
     + "</span>";
   setStatus("<b>"+title+"</b>");
@@ -1974,7 +2046,9 @@ function maybeAI(){
 function aiReact(mover,m){
   var lines = null;
   if (isMonster(m.capture))
-    lines = m.capture.kind==="dragon"
+    lines = m.capture.kind==="apple"
+      ? L(["苹果到手，象步！","斜线走起"],["Apple! Bishop moves!","Diagonals, here I come"])
+      : m.capture.kind==="dragon"
       ? L(["大草莓到手！","变身！"],["Big strawberry!","Transformed!"])
       : L(["吃草莓变身！","小草莓拿下"],["Strawberry power!","Small strawberry secured"]);
   else if (m.capture && m.capture.lv>=2)
@@ -2015,9 +2089,10 @@ function playSound(kind){
 var $ = function(id){ return document.getElementById(id); };
 
 function jungleChip(kind,n){
-  return "<span class='camp-chip'><span class='camp-piece' style='--pc:"+MONSTERS[kind].color+"'>"+monsterSVG(kind)+"</span>"
+  return "<span class='camp-chip'><span class='camp-piece "+kind+"' style='--pc:"+MONSTERS[kind].color+"'>"+monsterSVG(kind)+"</span>"
     + monsterName(kind) + (n!==undefined ? " ×"+n : "")
-    + " · " + L("变身+"+MONSTERS[kind].lv+"级","+"+MONSTERS[kind].lv+" Lv") + "</span>";
+    + " · " + (kind==="apple" ? L("得象步","bishop move")
+                              : L("变身+"+MONSTERS[kind].lv+"级","+"+MONSTERS[kind].lv+" Lv")) + "</span>";
 }
 function miniPreview(map){
   var src = map.random ? mapPool()[0] : map;
@@ -2062,7 +2137,7 @@ function renderStage(map){
               +(map.random?";opacity:.55":"")+"'>"+monsterSVG(pc.kind)+"</span>"
       : pc ? "<span class='piece' data-t='"+pc.t+"' style='--pc:"+PLAYERS[pc.p].color
               +(map.random?";opacity:.5":"")+"'>"+pieceSVG(pc.t)+"</span>" : "";
-    html += "<div class='sq "+sqClass(src,r,c)+(isMonster(pc)?" camp"+(pc.kind==="dragon"?" camp-dragon":""):"")+"'>"
+    html += "<div class='sq "+sqClass(src,r,c)+(isMonster(pc)?campClass(pc.kind):"")+"'>"
       + pcHtml + coord + "</div>";
   }
   sb.innerHTML = html;
@@ -2075,8 +2150,10 @@ function updateLobbyMode(){
   $("poolLabel").textContent = L("地图","Maps");
   $("aiLab").textContent = L("AI 强度","AI strength");
   $("timeLab").textContent = duel ? L("每方用时","Clock per side") : L("每家用时","Clock per army");
-  $("berryLine").innerHTML = L("<b>吃草莓变身</b> · 长出马耳，能走马步；大草莓再加护盾挡一次吃子，王不能吃",
-                               "<b>Eat a strawberry to transform</b> · grows horse ears and gains a knight leap; a big one adds a shield that blocks one capture; kings cannot eat");
+  $("berryLine").innerHTML = L("<b>吃草莓变身</b> · 长出马耳，能走马步；大草莓再加护盾挡一次吃子。"
+                               + "<b class='apple-b'>吃苹果得象步</b> · 像象一样斜线走。王不能吃水果",
+                               "<b>Eat a strawberry to transform</b> · grows horse ears and gains a knight leap; a big one adds a shield that blocks one capture. "
+                               + "<b class='apple-b'>Eat an apple for bishop moves</b> · slide diagonally like a bishop. Kings cannot eat fruit");
 }
 function modeLabel(){
   return ui.mode==="duel" ? L("1v1 单挑","1v1 Duel")
@@ -2239,7 +2316,7 @@ function renderBoard(){
     if (checkedKings[key(r,c)]) cls += " check";
     var pc = pieceAt(S.board,r,c);
     var camp = campAt[key(r,c)];
-    if (camp) cls += " camp" + (camp.kind==="dragon" ? " camp-dragon" : "");
+    if (camp) cls += campClass(camp.kind);
     if (pc && pc.p===0 && S.turn===0 && !S.over && !ui.busy) cls += " movable";
     if (legalTargets[key(r,c)]) cls += " movable";
     var inner = "";
@@ -2248,18 +2325,23 @@ function renderBoard(){
         ? "<span class='ring"+(isMonster(legalTargets[key(r,c)].capture)?" ring-monster":"")+"'></span>"
         : "<span class='hint'></span>";
     if (camp && !camp.alive && !pc)
-      inner += "<span class='camp-empty' title='"+L("草莓刷新倒计时（轮）","Respawn countdown (rounds)")+"'>"+campCountdown(camp)+"</span>";
+      inner += "<span class='camp-empty' title='"+L("水果刷新倒计时（轮）","Respawn countdown (rounds)")+"'>"+campCountdown(camp)+"</span>";
     if (isMonster(pc))
       inner += "<span class='piece monster-piece "+pc.kind+"' style='--pc:"+MONSTERS[pc.kind].color+"'>"+monsterSVG(pc.kind)+"</span>";
     else if (pc)
-      inner += "<span class='piece"+(pc.lv?" lv"+pc.lv:"")+"' data-t='"+pc.t+"' style='--pc:"+PLAYERS[pc.p].color+"'>"+pieceSVG(pc.t,pc.lv)+"</span>";
+      inner += "<span class='piece"+(pc.lv?" lv"+pc.lv:"")+(pc.ap?" ap":"")+"' data-t='"+pc.t+"' style='--pc:"+PLAYERS[pc.p].color+"'>"+pieceSVG(pc.t,pc.lv,pc.ap)+"</span>";
     if (pc && pc.lv) inner += "<span class='buff-badge lv"+pc.lv+"' title='"+L("马步","Knight leap")+"'>♞"+pc.lv+"</span>";
+    if (pc && pc.ap) inner += "<span class='buff-badge ap' title='"+L("象步","Bishop move")+"'>♝</span>";
     if (r===b[1] && map.mask[key(r,c)]) inner += "<span class='coord f'>"+"abcdefghijklmn"[c-b[2]]+"</span>";
     if (c===b[2] && map.mask[key(r,c)]) inner += "<span class='coord r'>"+(b[1]-r+1)+"</span>";
     var label = sqName(r,c) + (isMonster(pc)
-                ? " "+monsterName(pc.kind)+L("棋（吃掉变身+"+MONSTERS[pc.kind].lv+"级）",
-                                             " piece (eat it to transform +"+MONSTERS[pc.kind].lv+" Lv)")
-                : pc? " "+pShort(pc.p)+(ui.lang==="en"?" ":"")+cname(pc.t)+(pc.lv? " Lv"+pc.lv+L(" 马步"," knight leap") : "")
+                ? " "+monsterName(pc.kind)+(pc.kind==="apple"
+                    ? L("棋（吃掉得象步）"," piece (eat it for bishop moves)")
+                    : L("棋（吃掉变身+"+MONSTERS[pc.kind].lv+"级）",
+                        " piece (eat it to transform +"+MONSTERS[pc.kind].lv+" Lv)"))
+                : pc? " "+pShort(pc.p)+(ui.lang==="en"?" ":"")+cname(pc.t)
+                      +(pc.lv? " Lv"+pc.lv+L(" 马步"," knight leap") : "")
+                      +(pc.ap? L(" 象步"," bishop move") : "")
                 : map.walls[key(r,c)]? L(" 障碍"," blocked") : L(" 空"," empty"));
     var interactive = (pc && pc.p===0) || legalTargets[key(r,c)];
     html += "<div class='"+cls+"' data-r='"+r+"' data-c='"+c+"'"
@@ -2292,27 +2374,30 @@ function renderPanel(){
   var aliveW = S.camps.filter(function(cp){ return cp.alive && cp.kind==="wolf"; }).length;
   var aliveD = S.camps.filter(function(cp){ return cp.alive && cp.kind==="dragon"; }).length;
   var totalD = S.camps.filter(function(cp){ return cp.kind==="dragon"; }).length;
+  var aliveA = S.camps.filter(function(cp){ return cp.alive && cp.kind==="apple"; }).length;
+  var totalA = S.camps.filter(function(cp){ return cp.kind==="apple"; }).length;
   var pending = S.camps.filter(function(cp){ return !cp.alive; });
   var nextRounds = pending.length
     ? Math.max(0, Math.ceil((Math.min.apply(null, pending.map(function(cp){ return cp.respawnAt; })) - S.ply)
         / activePlayers().length)) : 0;
   var myBuffed = 0;
-  S.board.forEach(function(pc){ if (pc && pc.p===0 && pc.lv>0) myBuffed++; });
-  $("junglePanel").innerHTML = "<b>"+L("草莓棋","Strawberry pieces")+"</b>"
+  S.board.forEach(function(pc){ if (pc && pc.p===0 && (pc.lv>0 || pc.ap)) myBuffed++; });
+  $("junglePanel").innerHTML = "<b>"+L("水果棋","Fruit pieces")+"</b>"
     + jungleChip("wolf",aliveW) + (totalD? jungleChip("dragon",aliveD) : "")
+    + (totalA? jungleChip("apple",aliveA) : "")
     + "<span class='dim'>"
     + (pending.length
         ? (nextRounds>0 ? L("下一颗 "+nextRounds+" 轮后刷新","next respawn in "+nextRounds+" round(s)")
-                        : L("草莓等待空位刷新","strawberry waiting for a free camp"))
+                        : L("水果等待空位刷新","fruit waiting for a free camp"))
         : L("营地全满","all camps up"))
     + "</span><span class='dim'>"
-    + L("你已吃草莓 "+S.jungleKills[0].length+" 颗 · 变身棋子 "+myBuffed,
-        "Strawberries eaten "+S.jungleKills[0].length+" · transformed pieces "+myBuffed)
+    + L("你已吃水果 "+S.jungleKills[0].length+" 颗 · 变身棋子 "+myBuffed,
+        "Fruit eaten "+S.jungleKills[0].length+" · transformed pieces "+myBuffed)
     + "</span>";
   $("moves").innerHTML = S.log.map(function(e,i){
     return "<div class='mv"+(i===S.log.length-1?" cur":"")+"'><span class='no'>"+(e.sys? "—" : e.no+".")+"</span><span>"
       + "<span class='who-dot' style='background:"+(e.p===4?"#e5486c":PLAYERS[e.p].color)+"'></span>"
-      + (e.p===4 ? L("草莓棋","Strawberries") : pShort(e.p))+" "+logText(e)+"</span></div>";
+      + (e.p===4 ? L("水果棋","Fruit") : pShort(e.p))+" "+logText(e)+"</span></div>";
   }).join("");
   $("moves").scrollTop = $("moves").scrollHeight;
   $("chat").innerHTML = S.chat.map(function(m){ return "<div>"+chatHTML(m)+"</div>"; }).join("");
@@ -2350,8 +2435,10 @@ function logText(e){
   if (e.castle) return L("王车易位","Castling");
   return cname(e.piece) + (ui.lang==="en" ? " " : "") + sqName(e.fr,e.fc)
     + (e.cap ? "×"+cname(e.cap) : "→") + sqName(e.tr,e.tc)
-    + (e.monster ? L(" 吃掉"+MONSTERS[e.monster].zh+" 变身Lv"+e.lv,
-                     " slays "+MONSTERS[e.monster].en+" Lv"+e.lv) : "")
+    + (e.monster ? (e.monster==="apple"
+        ? L(" 吃掉苹果 得象步"," eats the Apple, gains bishop moves")
+        : L(" 吃掉"+MONSTERS[e.monster].zh+" 变身Lv"+e.lv,
+            " slays "+MONSTERS[e.monster].en+" Lv"+e.lv)) : "")
     + (e.shieldBreak ? L(" 破盾"," breaks shield") : "")
     + (e.promo ? (ui.lang==="en" ? " ="+cname(e.promo) : " 升"+cname(e.promo)) : "");
 }
@@ -2359,12 +2446,17 @@ function aiReplies(){ return L(["收到","看我的","别慌","这步可以","�
                                ["Got it","Watch this","Don't panic","Nice one","Haha","Focus!"]); }
 function chatHTML(m){
   if (m.sys==="elim") return elimText(m.p,m.reason);
-  if (m.sys==="monster")
+  if (m.sys==="monster"){
+    if (m.kind==="apple")
+      return ui.lang==="en"
+        ? pShort(m.p)+" eats the Apple and gains bishop moves!"
+        : PLAYERS[m.p].short+"吃掉苹果，棋子长出象步！";
     return ui.lang==="en"
       ? pShort(m.p)+" eats the "+MONSTERS[m.kind].en+" and transforms to Lv"+m.lv
         + (m.lv>=2 ? " (horse ears + shield)!" : " (horse ears, knight leap)!")
       : PLAYERS[m.p].short+"吃掉"+MONSTERS[m.kind].zh+"，棋子变身 Lv"+m.lv
         + (m.lv>=2 ? "（马耳+霸体护盾）！" : "（长出马耳，马步跳跃）！");
+  }
   if (m.sys==="shield")
     return ui.lang==="en"
       ? pShort(m.p)+" breaks the shield of "+pShort(m.tp)+" "+CNAME_EN[m.tt]+"."
@@ -2395,7 +2487,7 @@ function spectateStatus(){
 function reducedMotion(){
   try{ return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; }
 }
-function animateMove(m,type,player,isCapture,shieldBreak,lv){
+function animateMove(m,type,player,isCapture,shieldBreak,lv,ap){
   if (reducedMotion() || $("game").classList.contains("hidden")) return;
   var bd = $("board"), wrap = $("boardWrap");
   var br = bd.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
@@ -2409,7 +2501,7 @@ function animateMove(m,type,player,isCapture,shieldBreak,lv){
   if (destPiece && !shieldBreak) destPiece.style.opacity = "0";
   var g = document.createElement("span");
   g.className = "move-ghost";
-  g.innerHTML = pieceSVG(type, lv);
+  g.innerHTML = pieceSVG(type, lv, ap);
   g.style.setProperty("--pc", PLAYERS[player].color);
   g.style.width = Math.min(sw,sh)*1.02 + "px";
   g.style.left = x0+"px"; g.style.top = y0+"px";
@@ -2509,8 +2601,10 @@ function showHint(){
     + (best.promote ? (ui.lang==="en" ? " =Q" : " 升后") : "")
     + (best.castle ? L("（王车易位）"," (castling)") : "")
     + (isMonster(best.capture)
-        ? L("（吃草莓变身+"+MONSTERS[best.capture.kind].lv+"级）",
-            " (strawberry +"+MONSTERS[best.capture.kind].lv+" Lv)")
+        ? (best.capture.kind==="apple"
+            ? L("（吃苹果得象步）"," (apple: gains bishop moves)")
+            : L("（吃草莓变身+"+MONSTERS[best.capture.kind].lv+"级）",
+                " (strawberry +"+MONSTERS[best.capture.kind].lv+" Lv)"))
         : best.capture && best.capture.lv>=2 ? L("（破盾）"," (break shield)") : "");
   setStatus(L("<b>提示：</b>试试 ","<b>Hint:</b> try ") + what
     + L("（点金框走）"," (tap the gold square)"));
@@ -2549,8 +2643,10 @@ function askPromotion(m){
   $("ovBtns").classList.add("hidden");
   var row = $("promoRow");
   row.classList.remove("hidden");
+  var pawn = pieceAt(S.board,m.fr,m.fc);
   row.innerHTML = ["q","r","b","n"].map(function(t){
-    return "<button data-t='"+t+"'><span style='--pc:"+PLAYERS[0].color+"'>"+pieceSVG(t)+"</span></button>";
+    return "<button data-t='"+t+"'><span style='--pc:"+PLAYERS[0].color+"'>"
+      + pieceSVG(t, pawn?pawn.lv:0, pawn?pawn.ap:false) + "</span></button>";
   }).join("");
   Array.prototype.forEach.call(row.querySelectorAll("button"),function(b){
     b.addEventListener("click",function(){
@@ -2789,7 +2885,7 @@ document.addEventListener("keydown", function(e){
     var r = +cell.getAttribute("data-r"), c = +cell.getAttribute("data-c");
     var pc = pieceAt(S.board,r,c);
     if (!pc || pc.p!==0) return;
-    drag = { fr:r, fc:c, x:e.clientX, y:e.clientY, active:false, ghost:null, type:pc.t, lv:pc.lv||0 };
+    drag = { fr:r, fc:c, x:e.clientX, y:e.clientY, active:false, ghost:null, type:pc.t, lv:pc.lv||0, ap:!!pc.ap };
     ui.selected = [r,c];
     ui.legalCache = legalMoves(S.board,S.map,0);
     renderBoard();
@@ -2803,7 +2899,7 @@ document.addEventListener("keydown", function(e){
       var b = boundsOf(S.map), cols = b[3]-b[2]+1;
       var g = document.createElement("span");
       g.className = "drag-ghost";
-      g.innerHTML = pieceSVG(drag.type, drag.lv);
+      g.innerHTML = pieceSVG(drag.type, drag.lv, drag.ap);
       g.style.setProperty("--pc", PLAYERS[0].color);
       g.style.width = (rect.width/cols)*1.1 + "px";
       document.body.appendChild(g);
