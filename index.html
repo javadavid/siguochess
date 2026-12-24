@@ -4423,6 +4423,26 @@ function startBotLeague(){
   function botTickOne(bot, ix){
       if (!bot || bot.human) return;
       if (bot.phase==="human") return; /* a human sits there */
+      /* Self-heal an over-limit round (e.g. Round 16 inherited from
+         the server, posted by a stale tab opened before the
+         10-round rotation existed): do not wait for this game to
+         finish — clear the wins, move to a random table and restart
+         at Round 1 right now. A follower cannot post the reset, so
+         it keeps trying to claim the lease; once a current client
+         leads, this same check clears the table for everyone. */
+      if (bot.round > BOT_ROUND_LIMIT){
+        if (!botRemoteLed(bot)){ startNextBotRound(bot); return; }
+        if (SYNC.online && bot.size===2
+            && Date.now()-(bot._healLeaseAt||0) > 6000){
+          bot._healLeaseAt = Date.now();
+          SiguoSync.botLease(bot.no).then(function(leader){
+            if (leader && !bot.human && bot.phase!=="human"
+                && bot.round > BOT_ROUND_LIMIT)
+              startNextBotRound(bot);
+          });
+        }
+        return; /* server snapshot drives it until we lead */
+      }
       if (botRemoteLed(bot)) return; /* server snapshot drives it */
       if (bot.phase==="break"){
         if (Date.now()>=bot.breakUntil) startNextBotRound(bot);
@@ -5738,7 +5758,15 @@ function initSync(){
     },
     onBotLeaderChange: function(no, leader){
       var bot = botLeague[botKey(2,no)];
-      if (bot && leader){ bot.remoteFoot = false; bot.peopleOverride = null; }
+      if (bot && leader){
+        bot.remoteFoot = false; bot.peopleOverride = null;
+        /* took over a table already past the round limit (stale
+           leader / pre-rotation state on the server): clear and
+           move tables immediately instead of playing it out */
+        if (!bot.human && bot.phase!=="human"
+            && bot.round > BOT_ROUND_LIMIT)
+          startNextBotRound(bot);
+      }
       renderHallIfLobby(true);
     },
     canLeaseBot: function(no){
@@ -5853,8 +5881,15 @@ function applyServerHall(tables, me){
        they move to a random table, and their home table (this
        row) is ordinary empty furniture again */
     var slotBot = st.bot ? botForServerTable(st) : null;
-    if (slotBot && st.botMeta)
-      applyBotMeta(slotBot, st.botMeta, !SiguoSync.isBotLeader(slotBot.no));
+    /* The leader is the source of truth for its league table: never
+       apply the server snapshot back onto it. A hall reply generated
+       before the leader's last post would otherwise resurrect the
+       old round/table/wins (e.g. Round 16 after rotating to Round 1)
+       and the leader would post that stale state right back. */
+    if (slotBot && st.botMeta
+        && !(slotBot.size===2 && SYNC.online
+             && SiguoSync.isBotLeader(slotBot.no)))
+      applyBotMeta(slotBot, st.botMeta, true);
     var vacatedBotHome = !!(slotBot && slotBot.tableNo!==st.no
       && !(st.botMeta && st.botMeta.human));
     if (vacatedBotHome){
