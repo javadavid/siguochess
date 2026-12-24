@@ -836,6 +836,13 @@
   body.in-game .bar-btn.danger{color:#ff9a8f;}
   body.in-game .bar-btn.armed{background:#5a2a26;color:#ffb3ab;}
   body.in-game .bar-btn:disabled{opacity:.38;}
+  #barSound{padding:6px 9px;}
+  #barSound .ic{display:grid;place-items:center;}
+  #barSound svg{width:19px;height:19px;display:block;}
+  #barSound .slash{opacity:0;}
+  #barSound.off{color:#8f887c;}
+  #barSound.off .waves{opacity:0;}
+  #barSound.off .slash{opacity:1;}
   /* options drawer on every screen size (was the permanent side panel) */
   body.in-game .panel{position:fixed;top:0;right:0;bottom:0;left:auto;z-index:90;
     width:min(400px,94vw);max-height:none;height:100dvh;border-radius:18px 0 0 18px;
@@ -857,6 +864,8 @@
     body.in-game #boardWrap,body.in-game #board{border-radius:0;}
     .play-foot{gap:7px;padding:0 6px 0 10px;}
     body.in-game .bar-btn{padding:6px 8px;}
+    /* icon-only on phones so the status line keeps its room */
+    #barOptLab,#barUndoLab,#barResignLab{display:none;}
     /* drawer becomes a bottom sheet on phones */
     body.in-game .panel{top:auto;left:0;right:0;bottom:0;width:auto;height:auto;
       max-height:82dvh;border-radius:18px 18px 0 0;transform:translateY(106%);}
@@ -993,6 +1002,7 @@
             <button class="bar-btn primary" id="barHint"><span class="ic">★</span><span id="barHintLab">Hint</span></button>
             <button class="bar-btn" id="barUndo"><span class="ic">↩</span><span id="barUndoLab">Undo</span></button>
             <button class="bar-btn danger" id="barResign"><span class="ic">⚑</span><span id="barResignLab">Resign</span></button>
+            <button class="bar-btn" id="barSound" aria-label="Sound on, tap to mute" aria-pressed="true"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/><g class="waves"><path d="M14.5 9.5a4 4 0 0 1 0 5"/><path d="M17 7a7.5 7.5 0 0 1 0 10"/></g><line class="slash" x1="14" y1="9" x2="21" y2="16"/></svg></span></button>
           </nav>
         </div>
       </div>
@@ -1889,9 +1899,12 @@ function doMove(m,promoType){
         + PLAYER_EN[m.capture.p].short+" "+CNAME_EN[m.capture.t] + "! The attacker stays put."
     };
   }
-  playSound(monsterKill? "jungle" : shieldBreak? "shield" : m.capture? "capture" : "move");
+  playSound(monsterKill? "jungle" : shieldBreak? "shield" : m.capture? "capture"
+            : m.castle? "castle" : m.promote? "promote" : "move");
   ui.selected = null; ui.hintMove = null;
   advanceTurn(p, m);
+  if (!S.over && inCheck(S.board,S.map,S.turn))
+    setTimeout(function(){ playSound("check"); }, 210);
   if (!S.over) respawnCamps();
   if (!S.over && S.quietPlies>=activePlayers().length*40) endByScore();
   renderAll();
@@ -2075,25 +2088,125 @@ function aiReact(mover,m){
   }
 }
 
-/* ================= sound ================= */
+/* ================= sound =================
+   Phone-proof Web Audio. Three things used to make this silent on mobile:
+   1. iOS mutes Web Audio with the silent switch unless the audio session
+      is "playback" — navigator.audioSession fixes that where supported.
+   2. A context created/resumed outside a tap stays suspended/interrupted,
+      so we unlock inside every pointer/touch/click gesture and schedule
+      sounds only after resume() settles.
+   3. A lone 110–220 Hz sine at gain 0.12 is inaudible on a phone speaker,
+      so moves are now a wooden "thock" (filtered noise click + pitched
+      body + harmonic) at real volume, like a piece hitting the board. */
+var audioMaster = null, noiseBuf = null, audioPrimed = false;
+function ensureAudio(){
+  try{
+    if (navigator.audioSession){
+      try{ navigator.audioSession.type = "playback"; }catch(e){}
+    }
+    if (!audioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+      audioMaster = audioCtx.createGain();
+      audioMaster.gain.value = 0.95;
+      var comp = audioCtx.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.knee.value = 24; comp.ratio.value = 8;
+      audioMaster.connect(comp); comp.connect(audioCtx.destination);
+      var len = Math.floor(audioCtx.sampleRate * 0.25);
+      noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i=0;i<len;i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/len, 1.6);
+    }
+    return audioCtx;
+  }catch(e){ return null; }
+}
+function unlockAudio(){
+  if (!ui.sound) return;
+  var ctx = ensureAudio(); if (!ctx) return;
+  if (!audioPrimed){
+    audioPrimed = true;
+    /* iOS unlock ritual: start a silent buffer inside the gesture */
+    try{
+      var s = ctx.createBufferSource(); s.buffer = noiseBuf;
+      var g = ctx.createGain(); g.gain.value = 0;
+      s.connect(g); g.connect(ctx.destination); s.start(0);
+    }catch(e){}
+  }
+  if (ctx.state !== "running"){
+    try{ var p = ctx.resume(); if (p && p.catch) p.catch(function(){}); }catch(e){}
+  }
+}
+["pointerdown","touchend","click"].forEach(function(ev){
+  document.addEventListener(ev, unlockAudio, { capture:true, passive:true });
+});
+document.addEventListener("visibilitychange", function(){
+  if (!document.hidden) unlockAudio();
+});
+function toneAt(t,f,dur,gain,type,slideTo){
+  var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type || "sine";
+  o.frequency.setValueAtTime(f, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t+dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t+0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+  o.connect(g); g.connect(audioMaster);
+  o.start(t); o.stop(t+dur+0.03);
+}
+function knockAt(t,vol,freq){
+  /* noise click — the part a phone speaker reproduces best */
+  var src = audioCtx.createBufferSource(); src.buffer = noiseBuf;
+  var bp = audioCtx.createBiquadFilter();
+  bp.type = "bandpass"; bp.frequency.value = Math.min(2600, freq*6); bp.Q.value = 0.9;
+  var ng = audioCtx.createGain();
+  ng.gain.setValueAtTime(vol*0.9, t);
+  ng.gain.exponentialRampToValueAtTime(0.0001, t+0.075);
+  src.connect(bp); bp.connect(ng); ng.connect(audioMaster);
+  src.start(t); src.stop(t+0.09);
+  /* wooden body, pitch dropping as the piece settles */
+  toneAt(t, freq, 0.14, vol, "sine", freq*0.55);
+  /* harmonic so the knock still reads on small speakers */
+  toneAt(t, freq*2.02, 0.055, vol*0.28, "triangle");
+}
+function arpAt(t,notes,step,dur,gain){
+  notes.forEach(function(f,i){ toneAt(t+i*step, f, dur, gain, "triangle"); });
+}
+function renderSound(kind){
+  var t = audioCtx.currentTime + 0.01;
+  if (kind==="select"){ knockAt(t,0.16,540); }
+  else if (kind==="move"){ knockAt(t,0.62,300); }
+  else if (kind==="capture"){ knockAt(t,0.85,235); knockAt(t+0.075,0.5,180); }
+  else if (kind==="castle"){ knockAt(t,0.48,320); knockAt(t+0.12,0.6,280); }
+  else if (kind==="check"){ knockAt(t,0.35,340); toneAt(t+0.02,988,0.14,0.16,"sine"); toneAt(t+0.13,1319,0.18,0.16,"sine"); }
+  else if (kind==="jungle"){ knockAt(t,0.6,300); arpAt(t+0.05,[587,740,880,1175],0.07,0.24,0.17); }
+  else if (kind==="promote"){ knockAt(t,0.6,300); arpAt(t+0.05,[523,659,784],0.08,0.26,0.17); }
+  else if (kind==="shield"){ knockAt(t,0.42,380); toneAt(t,1245,0.2,0.18,"triangle",830); toneAt(t+0.02,1865,0.1,0.08,"sine"); }
+  else if (kind==="mate"){ knockAt(t,0.8,220); arpAt(t+0.08,[392,311,262],0.14,0.34,0.2); }
+  else if (kind==="win"){ knockAt(t,0.55,300); arpAt(t+0.06,[523,659,784,1046],0.12,0.38,0.2); }
+  else if (kind==="lose"){ arpAt(t,[392,330,262,196],0.15,0.36,0.18); }
+  else if (kind==="start"){ knockAt(t,0.45,320); knockAt(t+0.13,0.6,280); toneAt(t+0.13,659,0.2,0.1,"triangle"); toneAt(t+0.26,880,0.26,0.1,"triangle"); }
+  else { knockAt(t,0.55,300); }
+}
 function playSound(kind){
   if (!ui.sound) return;
+  var ctx = ensureAudio(); if (!ctx) return;
+  if (ctx.state === "running"){
+    try{ renderSound(kind); }catch(e){}
+    return;
+  }
+  /* suspended/interrupted (common on iOS after backgrounding): resume
+     first, then schedule — scheduling into a frozen clock loses the sound */
+  var done = false;
+  var go = function(){
+    if (done) return; done = true;
+    try{ renderSound(kind); }catch(e){}
+  };
   try{
-    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
-    if (audioCtx.state==="suspended") audioCtx.resume();
-    var t = audioCtx.currentTime;
-    var notes = { move:[220], capture:[160,110], mate:[392,311,262], win:[523,659,784], lose:[330,262,196],
-                  jungle:[523,659,784,1046], shield:[880,587] }[kind]||[220];
-    notes.forEach(function(f,i){
-      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.type = kind==="move"||kind==="capture" ? "triangle" : "sine";
-      o.frequency.value = f;
-      g.gain.setValueAtTime(0.12, t+i*0.11);
-      g.gain.exponentialRampToValueAtTime(0.001, t+i*0.11+0.16);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(t+i*0.11); o.stop(t+i*0.11+0.18);
-    });
-  }catch(e){}
+    var p = ctx.resume();
+    if (p && p.then) p.then(go, go); else go();
+  }catch(e){ go(); }
+  setTimeout(go, 220);
 }
 
 /* ================= rendering ================= */
@@ -2594,6 +2707,14 @@ function updateToolButtons(){
   if (bh){ bh.disabled = hb.disabled;
     $("barHintLab").textContent = L("提示","Hint") + (used ? " · "+used : ""); }
   $("soundBtn").textContent = ui.sound ? L("音效 开","Sound on") : L("音效 关","Sound off");
+  var bs = $("barSound");
+  if (bs){
+    bs.classList.toggle("off", !ui.sound);
+    bs.setAttribute("aria-pressed", ui.sound ? "true" : "false");
+    bs.setAttribute("aria-label", ui.sound
+      ? L("音效开，点按关闭","Sound on, tap to mute")
+      : L("音效关，点按开启","Sound off, tap to unmute"));
+  }
   $("speedBtn").textContent = ui.fastAI ? L("AI 速度 快速","AI speed fast") : L("AI 速度 正常","AI speed normal");
 }
 function showHint(){
@@ -2624,7 +2745,7 @@ function showHint(){
         : best.capture && best.capture.lv>=2 ? L("（破盾）"," (break shield)") : "");
   setStatus(L("<b>提示：</b>试试 ","<b>Hint:</b> try ") + what
     + L("（点金框走）"," (tap the gold square)"));
-  playSound("move");
+  playSound("select");
   renderBoard();
   updateToolButtons();
 }
@@ -2646,7 +2767,7 @@ function onSquare(r,c){
   if (pc && pc.p===0){
     ui.selected = [r,c];
     ui.legalCache = legalMoves(S.board,S.map,0);
-    playSound("move");
+    playSound("select");
   } else {
     ui.selected = null;
   }
@@ -2683,6 +2804,7 @@ function showOverlay(title,text){
 function hideOverlay(){ ui.overlayKind = null; $("overlay").classList.remove("show"); }
 
 function enterGame(){
+  unlockAudio();
   var map = mapById(ui.mapId);
   if (map.random){
     var pool = mapPool().filter(function(m){ return !m.random; });
@@ -2697,6 +2819,7 @@ function enterGame(){
   newGame(map);
   addChat({ sys:"open", mapId:map.id, mode:ui.mode });
   renderPanel();
+  playSound("start");
   window.scrollTo(0,0);
 }
 function toLobby(){
@@ -2732,6 +2855,9 @@ function applyLang(){
   $("undoBtn").textContent = en ? "Undo" : "悔棋";
   $("barOptLab").textContent = en ? "Options" : "选项";
   $("barUndoLab").textContent = en ? "Undo" : "悔棋";
+  $("barOptions").setAttribute("aria-label", en ? "Options" : "选项");
+  $("barUndo").setAttribute("aria-label", en ? "Undo" : "悔棋");
+  $("barResign").setAttribute("aria-label", en ? "Resign" : "认输");
   $("sheetClose").setAttribute("aria-label", en ? "Close" : "关闭");
   $("restartBtn").textContent = en ? "Restart" : "重开";
   $("lobbyBtn").textContent = en ? "Lobby" : "大厅";
@@ -2776,7 +2902,7 @@ $("startBtn").addEventListener("click", enterGame);
 $("lobbyBtn").addEventListener("click", toLobby);
 $("ovLobby").addEventListener("click", toLobby);
 $("ovAgain").addEventListener("click", function(){ hideOverlay(); enterGame(); });
-$("restartBtn").addEventListener("click", function(){ hideOverlay(); newGame(S.map); });
+$("restartBtn").addEventListener("click", function(){ hideOverlay(); newGame(S.map); playSound("start"); });
 $("undoBtn").addEventListener("click", function(){
   if (ui.busy || !S.history.length) return;
   /* roll back to the start of the user's last turn */
@@ -2796,6 +2922,7 @@ $("undoBtn").addEventListener("click", function(){
   hideOverlay();
   setStatus(turnStatus());
   renderAll();
+  playSound("select");
 });
 $("resignBtn").addEventListener("click", function(){
   if (S.over) return;
@@ -2848,8 +2975,9 @@ $("hintBtn").addEventListener("click", showHint);
 $("soundBtn").addEventListener("click", function(){
   ui.sound = !ui.sound;
   updateToolButtons();
-  if (ui.sound) playSound("move");
+  if (ui.sound){ unlockAudio(); playSound("move"); }
 });
+$("barSound").addEventListener("click", function(){ $("soundBtn").click(); });
 $("speedBtn").addEventListener("click", function(){
   ui.fastAI = !ui.fastAI;
   updateToolButtons();
