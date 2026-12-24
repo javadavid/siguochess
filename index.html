@@ -476,9 +476,7 @@
   .piece::after{content:"";position:absolute;left:9%;right:9%;bottom:-1.5%;height:13%;
     border-radius:50%;z-index:-1;pointer-events:none;
     background:radial-gradient(ellipse at center,rgba(25,16,8,.5),rgba(25,16,8,0) 70%);}
-  .piece[data-t="k"]{font-size:calc(var(--piece,6.5cqw)*1.07);}
-  .piece[data-t="q"]{font-size:calc(var(--piece,6.5cqw)*1.03);}
-  .piece[data-t="p"]{font-size:calc(var(--piece,6.5cqw)*.93);}
+  /* all pieces share one visual size and baseline — no per-type scaling */
   .sq.sel .piece{filter:drop-shadow(0 .05em 0 rgba(30,18,8,.5))
     drop-shadow(0 .16em .1em rgba(20,12,5,.5));}
   .promo-row button{
@@ -691,7 +689,7 @@ function rect(set,r0,r1,c0,c1,except){
 }
 function cellSet(list){ var o={}; list.forEach(function(q){ o[key(q[0],q[1])]=true; }); return o; }
 var MAPS = [
-  { id:"classic", name:"经典十字", tags:["标准","中速","2v2 首选"], hot:true,
+  { id:"classic", name:"经典十字", tags:["标准","中速","练配合"],
     trait:"中路宽阔，练配合与包抄", pace:"中速", contact:"约第 3 轮",
     stats:{pace:3, open:5, terrain:1}, terrainLabel:"无障碍",
     desc:"四国棋的标准十字棋盘：四军隔空对峙，中路完全敞开。没有地形帮你挡刀，胜负全看队友配合和包抄时机。",
@@ -713,7 +711,7 @@ var MAPS = [
       return w; })(),
     bridges:cellSet([[6,4],[7,4],[6,9],[7,9],[4,6],[4,7],[9,6],[9,7]]),
     legend:[["water","河水 · 不可进入"],["bridge","桥 · 唯一通道"]] },
-  { id:"throne", name:"中心王座", tags:["抢中心","混战","兵升变快"],
+  { id:"throne", name:"中心王座", tags:["抢中心","混战","★ 推荐首选"], hot:true,
     trait:"兵踏上王座立刻升变", pace:"快攻", contact:"约第 2 轮",
     stats:{pace:4, open:4, terrain:3}, terrainLabel:"王座 + 石柱",
     desc:"四根石柱环绕金色王座广场。任何兵踏上王座立刻升变——中心是全场最烫手的位置，抢到的人立刻多一个后。",
@@ -746,7 +744,7 @@ var MAPS = [
    You (red, bottom) vs gold AI (top). bounds = [r0,r1,c0,c1] rendered crop;
    promo = opponent back-rank inset: pawns promote on the far back rank. */
 var DUEL_MAPS = [
-  { id:"duel-classic", name:"经典对峙", tags:["标准","10×10","单挑首选"], hot:true,
+  { id:"duel-classic", name:"经典对峙", tags:["标准","10×10","练基本功"],
     trait:"10×10 长盘，两翼各多一列迂回", pace:"中速", contact:"约第 3 轮",
     stats:{pace:3, open:5, terrain:2}, terrainLabel:"中心广场",
     desc:"单挑的标准盘：10×10，比普通棋盘纵深更长、两翼各多一列。金色中心广场是全盘的制高点——先站上去的马和象，辐射整张棋盘。",
@@ -762,7 +760,7 @@ var DUEL_MAPS = [
     walls:(function(){ var w={}; rect(w,6,7,2,11,function(r,c){ return c===4||c===9; }); return w; })(),
     bridges:cellSet([[6,4],[7,4],[6,9],[7,9]]),
     legend:[["water","河水 · 不可进入"],["bridge","桥 · 唯一通道"]] },
-  { id:"duel-throne", name:"王座决斗", tags:["抢中心","升变竞速","高风险"],
+  { id:"duel-throne", name:"王座决斗", tags:["抢中心","升变竞速","★ 推荐首选"], hot:true,
     trait:"兵踏上中央王座立刻升变", pace:"快攻", contact:"约第 3 轮",
     stats:{pace:5, open:3, terrain:4}, terrainLabel:"王座 + 石柱",
     desc:"纵深拉满的长盘正中是金色王座：任何兵踏上去立刻升变。两边都在抢这条升变快车道，抢到的人先多一个后——守不守得住另说。",
@@ -823,13 +821,13 @@ function playableCount(map){
 
 /* ================= state ================= */
 var S = null; /* game state */
-var ui = { mapId:"duel-classic", mode:"duel", diff:"normal", time:0,
+var ui = { mapId:"duel-throne", mode:"duel", diff:"normal", time:0,
            lang:(function(){ try{ return new URLSearchParams(location.search).get("lang")==="en" ? "en" : "zh"; }catch(e){ return "zh"; } })(),
            overlayKind:null,
            selected:null, legalCache:[], busy:false, resignArm:false,
            rating:1200, wins:0, losses:0, sound:true, fastAI:false,
            hintMove:null, bubbles:{}, suppressClick:false,
-           selMap:{ quad:"classic", duel:"duel-classic" } };
+           selMap:{ quad:"throne", duel:"duel-throne" } };
 var audioCtx = null;
 
 /* ================= i18n ================= */
@@ -846,7 +844,7 @@ function pTitle(p){ return ui.lang==="en" ? PLAYER_EN[p].title : PLAYERS[p].titl
 var CNAME_EN = { k:"K", q:"Q", r:"R", b:"B", n:"N", p:"P" };
 function cname(t){ return ui.lang==="en" ? CNAME_EN[t] : CNAME[t]; }
 var MAP_EN = {
-  "classic":{ name:"Classic Cross", tags:["Standard","Medium pace","2v2 favourite"],
+  "classic":{ name:"Classic Cross", tags:["Standard","Medium pace","Teamwork practice"],
     trait:"Wide-open centre — teamwork and flanks win", pace:"Medium", contact:"~Round 3",
     terrainLabel:"No obstacles", legend:[],
     desc:"The standard four-player cross: four armies face off across a wide-open centre. No terrain to hide behind — games are won by teamwork and well-timed flanking." },
@@ -858,7 +856,7 @@ var MAP_EN = {
     trait:"Two rivers cross the board — only four bridges", pace:"Medium", contact:"~Round 2",
     terrainLabel:"Rivers + four bridges", legend:["River · impassable","Bridge · the only way across"],
     desc:"Two rivers cross the board, cutting it into four landmasses joined by just four narrow bridges. One defender can hold a bridge; knights can leap the river while rooks and bishops stare across it." },
-  "throne":{ name:"Central Throne", tags:["Race for the centre","FFA chaos","Fast promotion"],
+  "throne":{ name:"Central Throne", tags:["Race for the centre","FFA chaos","★ Top pick"],
     trait:"A pawn reaching the throne promotes instantly", pace:"Blitz", contact:"~Round 2",
     terrainLabel:"Throne + pillars",
     legend:["Throne · pawns promote here","Plaza","Pillar · impassable"],
@@ -871,7 +869,7 @@ var MAP_EN = {
     trait:"Drawn at random from the five maps", pace:"Luck", contact:"Depends",
     terrainLabel:"Random", legend:[],
     desc:"One of the five maps above, drawn at random — for players who only know one map. Adapt your plan to whatever comes up." },
-  "duel-classic":{ name:"Classic Duel", tags:["Standard","10×10","Duel favourite"],
+  "duel-classic":{ name:"Classic Duel", tags:["Standard","10×10","Fundamentals"],
     trait:"10×10 board, an extra file on each flank", pace:"Medium", contact:"~Round 3",
     terrainLabel:"Centre plaza", legend:["Centre plaza · the high ground"],
     desc:"The standard duel board: 10×10, deeper than a normal board with an extra file on each flank. The golden centre plaza is the high ground — a knight or bishop planted there radiates across the whole board." },
@@ -879,7 +877,7 @@ var MAP_EN = {
     trait:"A river splits the board — only two bridges", pace:"Medium", contact:"~Round 2",
     terrainLabel:"River + two bridges", legend:["River · impassable","Bridge · the only way across"],
     desc:"A river cuts the board in half, joined by just two narrow bridges. One defender can hold a bridge; knights leap straight over while rooks and bishops queue at the crossing." },
-  "duel-throne":{ name:"Throne Duel", tags:["Race for the centre","Promotion sprint","High risk"],
+  "duel-throne":{ name:"Throne Duel", tags:["Race for the centre","Promotion sprint","★ Top pick"],
     trait:"A pawn reaching the central throne promotes instantly", pace:"Blitz", contact:"~Round 3",
     terrainLabel:"Throne + pillars",
     legend:["Throne · pawns promote here","Plaza","Pillar · impassable"],
