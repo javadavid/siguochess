@@ -377,23 +377,10 @@
   .moves::-webkit-scrollbar-thumb,.chat::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:99px;}
   .overlay .card{background:linear-gradient(180deg,#37332e,#2b2824);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 30px 70px rgba(0,0,0,.65);}
-  .sticky-start{display:none;}
   @media (max-width:900px){
     .wrap{padding-top:16px;}
     .lobby-head{margin-bottom:22px;}
     .map-row:hover{transform:none;}
-    body:not(.in-game) .wrap{padding-bottom:118px;}
-    body:not(.in-game) .sticky-start{display:flex;align-items:center;gap:12px;
-      position:fixed;left:12px;right:12px;z-index:60;
-      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10px);
-      background:rgba(43,40,36,.92);backdrop-filter:blur(10px);border-radius:16px;padding:10px 10px 10px 16px;
-      box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 18px 42px rgba(0,0,0,.55);}
-    .sticky-start .sm{min-width:0;flex:1;}
-    .sticky-start .sm b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    .sticky-start .sm span{font-size:12px;color:var(--ink3);}
-    .sticky-start button{flex:none;background:linear-gradient(180deg,#a3d16a,#6a9c3e);color:#fff;
-      font-weight:800;font-size:16px;border-radius:12px;padding:13px 24px;letter-spacing:1px;
-      box-shadow:0 3px 0 #527a2c,inset 0 1px 0 rgba(255,255,255,.35);}
   }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;
@@ -971,17 +958,15 @@
      Every table is a room: 2 seats (duel) or 4 seats (teams / free-for-all)
      around a mini board. Empty seats are dashed chairs — tap one to sit,
      the other chairs fill up and the game starts. */
-  body.hall-open .wrap{max-width:1280px;}
-  body.hall-open .sticky-start{display:none !important;}
-  @media (max-width:900px){ body.hall-open:not(.in-game) .wrap{padding-bottom:40px;} }
-  .view-tabs{display:flex;align-items:center;gap:6px;margin:0 0 20px;flex-wrap:wrap;}
-  .view-tabs .vt{background:rgba(255,255,255,.055);border-radius:999px;padding:10px 22px;
-    font-size:15px;font-weight:800;color:var(--ink2);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.08);}
-  .view-tabs .vt:hover{color:var(--ink);background:rgba(255,255,255,.09);}
-  .view-tabs .vt.on{background:linear-gradient(180deg,#a3d16a,#6a9c3e);color:#fff;
-    box-shadow:0 3px 0 #527a2c,inset 0 1px 0 rgba(255,255,255,.35),0 10px 22px rgba(106,156,62,.25);}
-  .view-tabs .vt-note{margin-left:auto;font-size:12.5px;color:var(--ink3);}
+  /* one lobby page: the hall floor first, maps / play a friend below it,
+     grouped by whitespace rather than tabs */
+  .lobby-section{margin-top:58px;scroll-margin-top:18px;}
+  .section-head{margin:0 0 22px;}
+  .section-head h2{margin:0;font-size:27px;letter-spacing:-.3px;}
+  .section-head h2 .accent{color:var(--green);}
+  .section-head p{margin:7px 0 0;color:var(--ink3);font-size:14px;line-height:1.65;}
+  .hall-note a{color:#bfe39a;font-weight:700;text-decoration:none;}
+  .hall-note a:hover{text-decoration:underline;}
   .hall-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;}
   .hall-filter{flex:none;}
   .hall-filter button{flex:none;padding:8px 18px;}
@@ -1089,8 +1074,9 @@
     padding:7px 16px;font-size:13px;font-weight:800;color:#ff9a8f;min-height:32px;}
   .ht-stand:hover{background:rgba(255,255,255,.14);}
   @media (max-width:680px){
-    .view-tabs .vt{padding:9px 16px;font-size:14px;}
-    .view-tabs .vt-note{display:none;}
+    .lobby-section{margin-top:42px;}
+    .section-head{margin-bottom:16px;}
+    .section-head h2{font-size:22px;}
     .hall-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;}
     .hall-table{padding:10px 6px 8px;border-radius:15px;}
     .ht-head{gap:5px;}
@@ -1121,7 +1107,7 @@
   <!-- ================= LOBBY / MAP SELECT ================= -->
   <section id="lobby">
     <div class="lobby-head">
-      <h1 id="lobbyTitle">Pick a map, <span class="accent">take your seat</span></h1>
+      <h1 id="lobbyTitle">Tap an empty seat, <span class="accent">or start your own table</span></h1>
       <div class="me-mini">
         <span class="rating" id="ratingVal">1200</span>
         <span id="recordVal">0W 0L</span>
@@ -1131,17 +1117,10 @@
       </div>
     </div>
 
-    <div class="view-tabs" role="tablist" aria-label="Lobby views">
-      <button class="vt on" id="tabHall" role="tab" aria-selected="true">游戏大厅</button>
-      <button class="vt" id="tabMap" role="tab" aria-selected="false">选地图 / 真人房间</button>
-      <span class="vt-note" id="tabNote"></span>
-    </div>
-
     <section id="hallView">
       <div class="hall-bar">
         <div class="seg hall-filter" id="hallFilter" role="group" aria-label="Table filter">
-          <button data-f="all" class="on">全部桌</button>
-          <button data-f="2">2 人桌</button>
+          <button data-f="2" class="on">2 人桌</button>
           <button data-f="4">4 人桌</button>
           <button data-f="open">有空位</button>
         </div>
@@ -1155,7 +1134,11 @@
       <div class="hall-grid" id="hallGrid"></div>
     </section>
 
-    <div id="mapView" class="hidden">
+    <section id="mapView" class="lobby-section">
+      <div class="section-head">
+        <h2 id="mapSectionTitle">Maps / <span class="accent">Play a Friend</span></h2>
+        <p id="mapSectionSub"></p>
+      </div>
     <div class="lobby-grid">
       <div>
         <div class="board-frame stage-frame" id="stageFrame">
@@ -1214,7 +1197,7 @@
         </div>
       </div>
     </div>
-    </div>
+    </section>
   </section>
 
   <!-- ================= GAME ================= -->
@@ -1277,10 +1260,6 @@
       </div>
     </div>
   </section>
-</div>
-<div class="sticky-start" id="stickyStart">
-  <div class="sm"><b id="stickyMap"></b><span id="stickyMode"></span></div>
-  <button id="stickyBtn">Play</button>
 </div>
 <div class="sheet-backdrop" id="sheetBackdrop"></div>
 
@@ -1627,7 +1606,7 @@ var ui = { mapId:"duel-river", mode:"duel", diff:"normal", time:0,
            rating:1200, wins:0, losses:0, sound:true, fastAI:false,
            hintMove:null, bubbles:{}, suppressClick:false,
            seat:0, names:[null,null,null,null], ratings:[null,null,null,null],
-           view:"hall", fromHall:false,
+           fromHall:false,
            selMap:{ quad:"throne", duel:"duel-river" } };
 var audioCtx = null;
 /* human-vs-human room over PeerJS/WebRTC (public signalling, no server).
@@ -2674,9 +2653,6 @@ function renderLobby(){
   frame.classList.remove("swap"); void frame.offsetWidth; frame.classList.add("swap");
   $("startBtn").textContent = (ui.mode==="duel" ? L("开始单挑","Start duel") : L("开始对局","Start game"))
     + " · " + mf(cur,"name");
-  $("stickyMap").textContent = mf(cur,"name");
-  $("stickyMode").textContent = modeLabel();
-  $("stickyBtn").textContent = L("开始","Play");
   renderRoomBox();
 }
 function segWire(id,fn){
@@ -3249,7 +3225,7 @@ function toLobby(){
   $("game").classList.add("hidden");
   $("lobby").classList.remove("hidden");
   hideOverlay();
-  if (ui.fromHall){ ui.fromHall = false; resetSeatIdentity(); genHall(); setView("hall"); }
+  if (ui.fromHall){ ui.fromHall = false; resetSeatIdentity(); genHall(); renderHall(); }
   renderLobby();
   window.scrollTo(0,0);
 }
@@ -3265,7 +3241,7 @@ function applyLang(){
   var en = ui.lang==="en";
   document.documentElement.lang = en ? "en" : "zh-CN";
   document.title = en ? "Four-Player Chess" : "四国国际象棋";
-  setView(ui.view);
+  renderLobbyHeads();
   $("modeLab").textContent = en ? "Mode" : "模式";
   segLabels("modeSeg", en ? {duel:"1v1 Duel",teams:"2v2 Teams",ffa:"Free-for-all"}
                           : {duel:"1v1 单挑",teams:"2v2 组队",ffa:"四人混战"});
@@ -3313,9 +3289,9 @@ function setLang(v){ if (ui.lang!==v){ ui.lang = v; applyLang(); } }
    map, clock and AI strength. Tap an empty chair to sit down — the
    remaining chairs fill with AI players one by one, then the game starts
    with you playing the faction of the chair you took (board rotated so
-   your army is at the bottom). Human-vs-human stays in the map view's
-   room-code box (PeerJS), since a static page has no lobby server to
-   list strangers' rooms. */
+   your army is at the bottom). Maps and the human-vs-human room-code box
+   (PeerJS) sit below the hall on the same page, since a static page has
+   no lobby server to list strangers' rooms. */
 var HALL_ROSTER = [
   { zh:"棋圣小王",   en:"Little King",      rating:1420, piece:"k", c1:"#f2b04e", c2:"#c96a1d" },
   { zh:"夜跑的马",   en:"Night Knight",     rating:1285, piece:"n", c1:"#5b7fd4", c2:"#33477f" },
@@ -3338,7 +3314,7 @@ var HALL_ROSTER = [
   { zh:"海边棋手",   en:"Seaside Player",   rating:1120, piece:"r", c1:"#4eb8c9", c2:"#1e6e7a" },
   { zh:"红方先手",   en:"First Move",       rating:1205, piece:"p", c1:"#e06a5e", c2:"#9c2e24" }
 ];
-var hallTables = [], hallFilter = "all", hallSeatedId = null;
+var hallTables = [], hallFilter = "2", hallSeatedId = null;
 var hallTimers = [], hallJustSat = null;
 
 function hallShuffle(a){
@@ -3351,7 +3327,8 @@ function hallPersona(taken){
   return pool[Math.floor(Math.random()*pool.length)];
 }
 function genHall(){
-  var sizes = hallShuffle([2,4,4,2,4,2,4,4,2,4,2,4]);
+  /* the floor leans 2-player: that is the default view */
+  var sizes = hallShuffle([2,4,2,4,2,2,4,2,4,2,4,2]);
   var states = hallShuffle(["waiting","waiting","waiting","waiting","waiting","waiting","waiting",
                             "empty","empty","empty","playing","playing"]);
   /* keep the first screen inviting: at least two waiting tables up top */
@@ -3443,15 +3420,16 @@ function hallSeatHTML(t,seat,ix){
     + "<span class='ht-sub'>★"+o.rating+" · "+pShort(seat.faction)
     + " <span class='ai-tag'>AI</span></span></div>";
 }
+function hallFilterMatch(t){
+  if (hallFilter==="4") return t.size===4;
+  if (hallFilter==="open") return hallEmptyCount(t)>0 && t.status!=="playing";
+  return t.size===2; /* default: 2-player tables */
+}
 function renderHall(){
   var grid = $("hallGrid"); if (!grid) return;
-  $("tabHall").textContent = L("游戏大厅","Game Hall");
-  $("tabMap").textContent = L("选地图 / 真人房间","Maps / Play a Friend");
-  $("tabNote").textContent = L("满屏桌子，点空位就开局","A floor of tables — tap an empty seat to play");
   Array.prototype.forEach.call($("hallFilter").querySelectorAll("button"),function(b){
     var f = b.getAttribute("data-f");
-    b.textContent = f==="all" ? L("全部桌","All tables")
-                  : f==="2" ? L("2 人桌","2-player")
+    b.textContent = f==="2" ? L("2 人桌","2-player")
                   : f==="4" ? L("4 人桌","4-player") : L("有空位","Open seats");
     b.classList.toggle("on", f===hallFilter);
   });
@@ -3460,19 +3438,14 @@ function renderHall(){
   $("hallQuick").disabled = hallSeatedId!==null;
   $("hallRefresh").disabled = hallSeatedId!==null;
   $("hallNote").innerHTML = L(
-    "点任意<b>空位</b>坐下：2 人桌单挑、4 人桌组队或混战，坐哪个座位就执哪一方，其他座位会陆续入座，人齐自动开局。桌上陪打的是 AI 牌手；想和朋友真人对战，去「选地图 / 真人房间」建房发房间码。",
-    "Tap any <b>empty seat</b> to sit down — 2-player tables are duels, 4-player tables are teams or free-for-all, and you play the faction of the chair you take. The other chairs fill up and the game starts. Your tablemates are AI players; to play a friend, use Maps / Play a Friend and share a room code.");
-  var openTables = hallTables.filter(function(t){ return hallEmptyCount(t)>0 && t.status!=="playing"; });
+    "点任意<b>空位</b>坐下：2 人桌单挑、4 人桌组队或混战，坐哪个座位就执哪一方，其他座位会陆续入座，人齐自动开局。桌上陪打的是 AI 牌手；想自己选地图、或和朋友真人对战，<a href='#mapView'>往下选地图 / 建房间 ↓</a>。",
+    "Tap any <b>empty seat</b> to sit down — 2-player tables are duels, 4-player tables are teams or free-for-all, and you play the faction of the chair you take. The other chairs fill up and the game starts. Your tablemates are AI players; to pick your own map or play a friend, <a href='#mapView'>scroll down to Maps / Play a Friend ↓</a>.");
+  var shown = hallTables.filter(hallFilterMatch);
+  var openTables = shown.filter(function(t){ return hallEmptyCount(t)>0 && t.status!=="playing"; });
   var openSeats = openTables.reduce(function(a,t){ return a+hallEmptyCount(t); },0);
   $("hallCount").innerHTML = L(
-    "共 <b>"+hallTables.length+"</b> 桌 · <b>"+openTables.length+"</b> 桌有空位 · <b>"+openSeats+"</b> 个空位",
-    "<b>"+hallTables.length+"</b> tables · <b>"+openTables.length+"</b> with open seats · <b>"+openSeats+"</b> seats open");
-  var shown = hallTables.filter(function(t){
-    if (hallFilter==="2") return t.size===2;
-    if (hallFilter==="4") return t.size===4;
-    if (hallFilter==="open") return hallEmptyCount(t)>0 && t.status!=="playing";
-    return true;
-  });
+    "<b>"+shown.length+"</b> 桌 · <b>"+openTables.length+"</b> 桌有空位 · <b>"+openSeats+"</b> 个空位",
+    "<b>"+shown.length+"</b> tables · <b>"+openTables.length+"</b> with open seats · <b>"+openSeats+"</b> seats open");
   grid.innerHTML = shown.map(function(t){
     var empty = hallEmptyCount(t);
     var seatedHere = hallSeatedId===t.id;
@@ -3598,14 +3571,15 @@ function startHallGame(t){
 }
 function quickSeat(){
   if (hallSeatedId!==null) return;
-  var cands = hallTables.filter(function(t){
-    if (t.status==="playing" || hallEmptyCount(t)===0) return false;
-    if (hallFilter==="2") return t.size===2;
-    if (hallFilter==="4") return t.size===4;
-    return true;
-  });
-  if (!cands.length){ genHall(); renderHall(); cands = hallTables.filter(function(t){
-    return t.status!=="playing" && hallEmptyCount(t)>0; }); }
+  var pickable = function(t){
+    return hallFilterMatch(t) && t.status!=="playing" && hallEmptyCount(t)>0;
+  };
+  var cands = hallTables.filter(pickable);
+  for (var tries=0; !cands.length && tries<6; tries++){
+    genHall(); cands = hallTables.filter(pickable);
+  }
+  if (!cands.length){ renderHall(); return; }
+  renderHall();
   /* prefer a table that is nearly full, so the game starts fastest */
   cands.sort(function(a,b){ return hallEmptyCount(a)-hallEmptyCount(b); });
   var t = cands[0];
@@ -3616,25 +3590,17 @@ function quickSeat(){
   if (el && el.scrollIntoView) el.scrollIntoView({ behavior: reducedMotion()?"auto":"smooth", block:"center" });
   setTimeout(function(){ sitAt(t.id, seatIx); }, reducedMotion() ? 30 : 320);
 }
-function setView(v){
-  if (hallSeatedId!==null && v!=="hall") standUp();
-  ui.view = v;
-  $("hallView").classList.toggle("hidden", v!=="hall");
-  $("mapView").classList.toggle("hidden", v!=="map");
-  $("tabHall").classList.toggle("on", v==="hall");
-  $("tabMap").classList.toggle("on", v==="map");
-  $("tabHall").setAttribute("aria-selected", v==="hall" ? "true" : "false");
-  $("tabMap").setAttribute("aria-selected", v==="map" ? "true" : "false");
-  document.body.classList.toggle("hall-open", v==="hall");
-  $("lobbyTitle").innerHTML = v==="hall"
-    ? L('游戏大厅，<span class="accent">点空位坐下</span>',
-        'Game hall — <span class="accent">tap an empty seat</span>')
-    : L('选地图，<span class="accent">开一桌</span>',
-        'Pick a map, <span class="accent">take your seat</span>');
-  if (v==="hall") renderHall();
+/* both halves of the lobby share one page now: hall tables up top,
+   maps / play a friend underneath */
+function renderLobbyHeads(){
+  $("lobbyTitle").innerHTML = L('点空位坐下，<span class="accent">或自己开一桌</span>',
+    'Tap an empty seat, <span class="accent">or start your own table</span>');
+  $("mapSectionTitle").innerHTML = L('选地图 / <span class="accent">和朋友玩</span>',
+    'Maps / <span class="accent">Play a Friend</span>');
+  $("mapSectionSub").textContent = L(
+    "自己选地图、模式和 AI 强度开局；或建一个真人房间，把 6 位房间码发给朋友。",
+    "Pick your own map, mode and AI strength — or create a room and send the 6-letter code to a friend.");
 }
-$("tabHall").addEventListener("click", function(){ setView("hall"); });
-$("tabMap").addEventListener("click", function(){ setView("map"); });
 Array.prototype.forEach.call($("hallFilter").querySelectorAll("button"),function(b){
   b.addEventListener("click", function(){ hallFilter = b.getAttribute("data-f"); renderHall(); });
 });
@@ -3664,6 +3630,7 @@ segWire("modeSeg", function(v){
 segWire("diffSeg", function(v){ ui.diff = v; });
 segWire("timeSeg", function(v){ ui.time = +v; });
 $("startBtn").addEventListener("click", function(){
+  if (hallSeatedId!==null) standUp();
   ui.fromHall = false; resetSeatIdentity(); enterGame();
 });
 $("lobbyBtn").addEventListener("click", toLobby);
@@ -3772,9 +3739,6 @@ $("barSound").addEventListener("click", function(){ $("soundBtn").click(); });
 $("speedBtn").addEventListener("click", function(){
   ui.fastAI = !ui.fastAI;
   updateToolButtons();
-});
-$("stickyBtn").addEventListener("click", function(){
-  ui.fromHall = false; resetSeatIdentity(); enterGame();
 });
 $("barOptions").addEventListener("click", function(){
   document.body.classList.toggle("sheet-open");
@@ -4033,6 +3997,7 @@ function createRoom(){
   unlockAudio();
   if (net.active && net.role==="host" && !net.started){ leaveRoom(true); return; }
   if (net.active) return;
+  if (hallSeatedId!==null) standUp();
   forceDuelMode();
   net.active = true; net.role = "host"; net.seat = 0; net.started = false;
   setNetStatus("loading");
@@ -4087,6 +4052,7 @@ function joinRoom(rawCode){
     $("roomInput").focus();
     return;
   }
+  if (hallSeatedId!==null) standUp();
   forceDuelMode();
   net.active = true; net.role = "guest"; net.seat = 2; net.code = code; net.started = false;
   setNetStatus("loading");
