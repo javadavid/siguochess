@@ -513,30 +513,39 @@
   .mini .plaza{background:radial-gradient(circle at 50% 42%,#f6e3ae,#dcbf82);}
   .mini .pillar{background:radial-gradient(circle at 50% 45%,#ddd3bf 0 32%,#6d6353 34%);}
   .map-row .mini b{box-shadow:0 0 0 1px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.55);}
-  /* ================= jungle monsters: camps, tokens, buffs ================= */
+  /* ================= jungle monsters: neutral pieces, camps, buffs ================= */
   .jungle-line{display:flex;flex-wrap:wrap;align-items:center;gap:7px 10px;margin-top:13px;
     font-size:12.5px;color:var(--ink2);line-height:1.6;}
   .jungle-line .rule{color:var(--ink3);}
   .camp-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.055);
-    border-radius:999px;padding:3px 11px 3px 4px;white-space:nowrap;}
-  .camp-token{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;flex:none;
-    font-size:11.5px;font-weight:800;color:#fff;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1.5px rgba(255,255,255,.28),0 3px 8px rgba(0,0,0,.45);}
-  .camp-token.wolf{background:radial-gradient(circle at 36% 30%,#b79cff,#6d4fc2 58%,#3d2a75);}
-  .camp-token.dragon{background:radial-gradient(circle at 36% 30%,#ffd98a,#c2541e 55%,#6e2410);}
-  .monster{position:relative;z-index:3;width:84%;aspect-ratio:1;border-radius:50%;display:grid;
-    place-items:center;pointer-events:none;font-weight:900;color:#fff;line-height:1;
-    font-size:calc(var(--piece,6.5cqw)*.56);text-shadow:0 1px 3px rgba(0,0,0,.65);
-    animation:monsterBreathe 2.4s ease-in-out infinite alternate;}
-  .monster.wolf{background:radial-gradient(circle at 36% 28%,#c4aaff 0%,#7a5bd0 52%,#402d7d 100%);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 2px rgba(230,220,255,.5),
-      inset 0 -6px 10px rgba(20,10,50,.55),0 5px 12px rgba(30,16,70,.55),0 0 14px rgba(139,92,246,.45);}
-  .monster.dragon{background:radial-gradient(circle at 36% 28%,#ffe3a1 0%,#d96a24 52%,#7a2a10 100%);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 2px rgba(255,226,160,.55),
-      inset 0 -6px 10px rgba(70,20,0,.55),0 5px 12px rgba(80,30,5,.55),0 0 16px rgba(224,120,34,.5);}
-  @keyframes monsterBreathe{from{transform:scale(.96)}to{transform:scale(1.03)}}
+    border-radius:999px;padding:3px 11px 3px 8px;white-space:nowrap;}
+  /* chip face = the same piece face that stands on the board */
+  .camp-piece{flex:none;font-size:17px;font-weight:900;line-height:1;
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    text-shadow:0 1px 2px rgba(0,0,0,.55);}
+  .camp-piece.wolf{color:#a98bff;} .camp-piece.dragon{color:#f09a4a;}
+  /* a monster is a piece: same size (--piece), gradient, outline and ground
+     shadow as every other piece; only its faction colour and face differ.
+     The glow pulses, the size never does. */
+  .piece.monster-piece{font-weight:900;
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    animation:monsterGlow 2.4s ease-in-out infinite alternate;}
+  .piece.monster-piece.wolf{--pc:#7a5bd0;}
+  .piece.monster-piece.dragon{--pc:#d96a24;}
+  @keyframes monsterGlow{
+    from{filter:drop-shadow(0 .028em 0 rgba(30,18,8,.55)) drop-shadow(0 .075em .045em rgba(20,12,5,.45))
+      drop-shadow(0 0 .06em rgba(255,220,150,.35));}
+    to{filter:drop-shadow(0 .028em 0 rgba(30,18,8,.55)) drop-shadow(0 .075em .045em rgba(20,12,5,.45))
+      drop-shadow(0 0 .16em rgba(255,220,150,.75));}}
   .sq.camp{box-shadow:inset 0 0 0 2px rgba(139,92,246,.42),inset 0 0 18px rgba(109,79,194,.3);}
   .sq.camp-dragon{box-shadow:inset 0 0 0 2px rgba(224,140,40,.52),inset 0 0 18px rgba(210,110,30,.34);}
+  /* camp ring on the ground under the monster piece */
+  .sq.camp::after{content:"";position:absolute;left:13%;right:13%;bottom:5%;height:17%;
+    border-radius:50%;z-index:1;pointer-events:none;
+    border:2px solid rgba(122,91,208,.55);
+    background:radial-gradient(ellipse at center,rgba(122,91,208,.20),transparent 72%);}
+  .sq.camp-dragon::after{border-color:rgba(217,106,36,.6);
+    background:radial-gradient(ellipse at center,rgba(217,106,36,.22),transparent 72%);}
   .camp-empty{position:absolute;z-index:2;width:58%;aspect-ratio:1;border-radius:50%;display:grid;
     place-items:center;pointer-events:none;border:2px dashed rgba(140,110,220,.6);
     color:rgba(62,44,110,.92);text-shadow:0 1px 0 rgba(255,255,255,.55);
@@ -561,7 +570,9 @@
   .jungle-panel{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12.5px;
     color:var(--ink2);margin:0 0 13px;line-height:1.6;}
   .jungle-panel .dim{color:var(--ink3);}
-  .seat .caps .cap-monster{font-size:11px;font-weight:900;letter-spacing:0;margin-left:3px;}
+  .seat .caps .cap-monster{font-size:12.5px;font-weight:900;letter-spacing:0;margin-left:2px;
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    text-shadow:0 1px 2px rgba(0,0,0,.6);}
   .sw.wolf{background:radial-gradient(circle at 40% 35%,#b79cff,#5b3fa8);}
   .sw.dragon{background:radial-gradient(circle at 40% 35%,#ffd98a,#b44d18);}
 </style>
@@ -714,16 +725,16 @@ var PLAYERS = [
 var GLYPH = { k:"♚", q:"♛", r:"♜", b:"♝", n:"♞", p:"♟" };
 var CNAME = { k:"王", q:"后", r:"车", b:"象", n:"马", p:"兵" };
 var VALUE = { p:100, n:320, b:330, r:500, q:900, k:0, m:0 };
-/* jungle monsters: neutral camps. Slaying one levels up the capturing piece:
+/* jungle monsters: neutral pieces guarding camps. Slaying one levels up the capturing piece:
    Lv1 = extra knight leap (knights gain a king step), Lv2 = shield that
    blocks one capture (the attacker stays put and the shield breaks). */
 var MONSTERS = {
-  wolf:  { lv:1, score:2, respawn:6,  zh:"野狼", en:"Wolf",   ch:"狼", chEn:"W" },
-  dragon:{ lv:2, score:5, respawn:10, zh:"巨龙", en:"Dragon", ch:"龙", chEn:"D" }
+  wolf:  { lv:1, score:2, respawn:6,  zh:"野狼", en:"Wolf",   ch:"狼", color:"#7a5bd0" },
+  dragon:{ lv:2, score:5, respawn:10, zh:"巨龙", en:"Dragon", ch:"龙", color:"#d96a24" }
 };
 function isMonster(pc){ return !!pc && pc.p===4; }
 function monsterName(kind){ return ui.lang==="en" ? MONSTERS[kind].en : MONSTERS[kind].zh; }
-function monsterCh(kind){ return ui.lang==="en" ? MONSTERS[kind].chEn : MONSTERS[kind].ch; }
+function monsterCh(kind){ return MONSTERS[kind].ch; } /* piece face, same in both languages */
 function lvBonus(pc){ return pc && pc.lv ? (pc.lv>=2 ? 240 : 150) : 0; }
 var BACK = {
   0:["r","n","b","q","k","b","n","r"],
@@ -1609,7 +1620,7 @@ function playSound(kind){
 var $ = function(id){ return document.getElementById(id); };
 
 function jungleChip(kind,n){
-  return "<span class='camp-chip'><span class='camp-token "+kind+"'>"+monsterCh(kind)+"</span>"
+  return "<span class='camp-chip'><span class='camp-piece "+kind+"'>"+monsterCh(kind)+"</span>"
     + monsterName(kind) + (n!==undefined ? " ×"+n : "")
     + " · " + L("升"+MONSTERS[kind].lv+"级","+"+MONSTERS[kind].lv+" Lv") + "</span>";
 }
@@ -1624,7 +1635,7 @@ function miniPreview(map){
     var cls = sqClass(src,r,c).split(" ")[0];
     var sp = spawns[r*N+c];
     var dot = sp ? "<b style='background:"
-      + (isMonster(sp) ? (sp.kind==="dragon" ? "#d96a24" : "#7a5bd0") : PLAYERS[sp.p].color)
+      + (isMonster(sp) ? MONSTERS[sp.kind].color : PLAYERS[sp.p].color)
       + "'></b>" : "";
     html += "<i class='"+cls+"'"+(map.random?" style='opacity:.55'":"")+">"+dot+"</i>";
   }
@@ -1652,7 +1663,8 @@ function renderStage(map){
     if (r===b[1] && src.mask[key(r,c)]) coord += "<span class='coord f'>"+"abcdefghijklmn"[c-b[2]]+"</span>";
     if (c===b[2] && src.mask[key(r,c)]) coord += "<span class='coord r'>"+(b[1]-r+1)+"</span>";
     var pcHtml = isMonster(pc)
-      ? "<span class='monster "+pc.kind+"'"+(map.random?" style='opacity:.55'":"")+">"+monsterCh(pc.kind)+"</span>"
+      ? "<span class='piece monster-piece "+pc.kind+"' style='--pc:"+MONSTERS[pc.kind].color
+              +(map.random?";opacity:.55":"")+"'>"+monsterCh(pc.kind)+"</span>"
       : pc ? "<span class='piece' data-t='"+pc.t+"' style='--pc:"+PLAYERS[pc.p].color
               +(map.random?";opacity:.5":"")+"'>"+GLYPH[pc.t]+"</span>" : "";
     html += "<div class='sq "+sqClass(src,r,c)+(isMonster(pc)?" camp"+(pc.kind==="dragon"?" camp-dragon":""):"")+"'>"
@@ -1684,8 +1696,8 @@ function renderStage(map){
        : (nWolf? jungleChip("wolf",nWolf):"") + (nDragon? jungleChip("dragon",nDragon):""))
     + "<span class='rule'>"
     + (map.random ? L("随抽中地图出现 · ","Camps come with the drawn map · ") : "")
-    + L("击杀让棋子升级：Lv1 马步跳跃 · Lv2 护盾抵挡一次吃子 · 营地定时刷新 · 王不可打野",
-        "Slay to level up a piece: Lv1 knight leap · Lv2 shield blocks one capture · camps respawn · kings cannot jungle")
+    + L("野怪以棋子形态守营 · 击杀让棋子升级：Lv1 马步跳跃 · Lv2 护盾抵挡一次吃子 · 营地定时刷新 · 王不可打野",
+        "Monsters stand as neutral pieces · slay to level up a piece: Lv1 knight leap · Lv2 shield blocks one capture · camps respawn · kings cannot jungle")
     + "</span>";
   var st = map.stats;
   $("stageStats").innerHTML = [[L("节奏","Pace"),st.pace],[L("开放度","Openness"),st.open],[L("地形影响","Terrain"),st.terrain]]
@@ -1701,19 +1713,19 @@ function renderStage(map){
 var HOWTO_QUAD =
     '<div class="blk"><h3>四家轮流走</h3><p>你执<span class="dot" style="background:var(--red)"></span><b>红方</b>在下，队友<span class="dot" style="background:var(--gold)"></span><b>金方</b>在上，蓝、绿在左右。顺序 红→蓝→金→绿。</p></div>'
   + '<div class="blk"><h3>将死即出局</h3><p><b>将死一家，其全军出局</b>，队友继续打；两家都出局，另一队获胜。混战则活到最后。</p></div>'
-  + '<div class="blk"><h3>打野升级</h3><p>击杀<b>野狼</b>升1级得马步，击杀<b>巨龙</b>升2级得护盾（抵挡一次吃子），营地会刷新。兵到对面两行升变，吃子计分、将死 +20。</p></div>';
+  + '<div class="blk"><h3>打野升级</h3><p>紫色<b>狼棋</b>、橙色<b>龙棋</b>是守营的野怪棋子：击杀野狼升1级得马步，击杀巨龙升2级得护盾（抵挡一次吃子），营地会刷新。兵到对面两行升变，吃子计分、将死 +20。</p></div>';
 var HOWTO_DUEL =
     '<div class="blk"><h3>你先手，轮流走</h3><p>你执<span class="dot" style="background:var(--red)"></span><b>红方</b>在下，<span class="dot" style="background:var(--gold)"></span><b>金方 AI</b> 在上，红方先行。没有队友，输赢全靠自己。</p></div>'
   + '<div class="blk"><h3>将死即获胜</h3><p><b>将死对方直接获胜</b>，困毙对方也算赢。认输或超时同样结束这一局。</p></div>'
-  + '<div class="blk"><h3>打野升级</h3><p>击杀<b>野狼</b>升1级得马步，击杀<b>巨龙</b>升2级得护盾（抵挡一次吃子），营地会刷新。兵到对方底线或王座升变，吃子计分。</p></div>';
+  + '<div class="blk"><h3>打野升级</h3><p>紫色<b>狼棋</b>、橙色<b>龙棋</b>是守营的野怪棋子：击杀野狼升1级得马步，击杀巨龙升2级得护盾（抵挡一次吃子），营地会刷新。兵到对方底线或王座升变，吃子计分。</p></div>';
 var HOWTO_QUAD_EN =
     '<div class="blk"><h3>Four armies, taking turns</h3><p>You play <span class="dot" style="background:var(--red)"></span><b>Red</b> at the bottom, your teammate <span class="dot" style="background:var(--gold)"></span><b>Gold</b> at the top, Blue and Green on the sides. Order: Red → Blue → Gold → Green.</p></div>'
   + '<div class="blk"><h3>Checkmate eliminates</h3><p><b>Checkmate an army and it is out entirely</b>; its teammate fights on. Both out, the other team wins. In free-for-all, be the last standing.</p></div>'
-  + '<div class="blk"><h3>Jungle &amp; level up</h3><p>Slay a <b>Wolf</b> for Lv1 (knight leap), a <b>Dragon</b> for Lv2 (shield blocks one capture); camps respawn. Pawns promote on the far two ranks; captures score, checkmate +20.</p></div>';
+  + '<div class="blk"><h3>Jungle &amp; level up</h3><p>The purple <b>Wolf piece</b> and orange <b>Dragon piece</b> guard the camps: slay a Wolf for Lv1 (knight leap), a Dragon for Lv2 (shield blocks one capture); camps respawn. Pawns promote on the far two ranks; captures score, checkmate +20.</p></div>';
 var HOWTO_DUEL_EN =
     '<div class="blk"><h3>You move first</h3><p>You play <span class="dot" style="background:var(--red)"></span><b>Red</b> at the bottom against <span class="dot" style="background:var(--gold)"></span><b>Gold AI</b> at the top, Red to move. No teammate — it is all on you.</p></div>'
   + '<div class="blk"><h3>Checkmate wins</h3><p><b>Checkmate your opponent to win</b>; stalemating them also wins. Resignation or timeout ends the game too.</p></div>'
-  + '<div class="blk"><h3>Jungle &amp; level up</h3><p>Slay a <b>Wolf</b> for Lv1 (knight leap), a <b>Dragon</b> for Lv2 (shield blocks one capture); camps respawn. Pawns promote on the far back rank or the throne; captures score points.</p></div>';
+  + '<div class="blk"><h3>Jungle &amp; level up</h3><p>The purple <b>Wolf piece</b> and orange <b>Dragon piece</b> guard the camps: slay a Wolf for Lv1 (knight leap), a Dragon for Lv2 (shield blocks one capture); camps respawn. Pawns promote on the far back rank or the throne; captures score points.</p></div>';
 function updateLobbyMode(){
   var duel = ui.mode==="duel";
   $("lobbySub").textContent = duel
@@ -1725,10 +1737,10 @@ function updateLobbyMode(){
   $("timeLab").textContent = duel ? L("每方用时","Clock per side") : L("每家用时","Clock per army");
   $("startBtn").textContent = duel ? L("开始单挑","Start duel") : L("开始对局","Start game");
   $("lobbyNote").textContent = duel
-    ? L("金方由 AI 执掌，走法、将军、将死、升变、王车易位都是真规则。棋盘上有野怪营地，打野能让棋子升级——AI 也会去抢。",
-        "Gold is played by the AI, with full rules: legal moves, check, checkmate, promotion and castling. Jungle camps level up your pieces — and the AI jungles too.")
-    : L("其余三家由 AI 补位，走法、将军、将死出局、升变、王车易位都是真规则。棋盘上有野怪营地，打野能让棋子升级。",
-        "The other three seats are filled by AI, with full rules: legal moves, check, checkmate elimination, promotion and castling. Jungle camps level up your pieces.");
+    ? L("金方由 AI 执掌，走法、将军、将死、升变、王车易位都是真规则。棋盘上有野怪棋守营，打野能让棋子升级——AI 也会去抢。",
+        "Gold is played by the AI, with full rules: legal moves, check, checkmate, promotion and castling. Monster pieces guard the jungle camps and level up your pieces — and the AI jungles too.")
+    : L("其余三家由 AI 补位，走法、将军、将死出局、升变、王车易位都是真规则。棋盘上有野怪棋守营，打野能让棋子升级。",
+        "The other three seats are filled by AI, with full rules: legal moves, check, checkmate elimination, promotion and castling. Monster pieces guard the jungle camps and level up your pieces.");
   $("howto").innerHTML = duel ? (ui.lang==="en" ? HOWTO_DUEL_EN : HOWTO_DUEL)
                               : (ui.lang==="en" ? HOWTO_QUAD_EN : HOWTO_QUAD);
 }
@@ -1886,15 +1898,15 @@ function renderBoard(){
     if (camp && !camp.alive && !pc)
       inner += "<span class='camp-empty' title='"+L("野怪刷新倒计时（轮）","Respawn countdown (rounds)")+"'>"+campCountdown(camp)+"</span>";
     if (isMonster(pc))
-      inner += "<span class='monster "+pc.kind+"'>"+monsterCh(pc.kind)+"</span>";
+      inner += "<span class='piece monster-piece "+pc.kind+"' style='--pc:"+MONSTERS[pc.kind].color+"'>"+monsterCh(pc.kind)+"</span>";
     else if (pc)
       inner += "<span class='piece"+(pc.lv?" lv"+pc.lv:"")+"' data-t='"+pc.t+"' style='--pc:"+PLAYERS[pc.p].color+"'>"+GLYPH[pc.t]+"</span>";
     if (pc && pc.lv) inner += "<span class='buff-badge lv"+pc.lv+"'>★"+pc.lv+"</span>";
     if (r===b[1] && map.mask[key(r,c)]) inner += "<span class='coord f'>"+"abcdefghijklmn"[c-b[2]]+"</span>";
     if (c===b[2] && map.mask[key(r,c)]) inner += "<span class='coord r'>"+(b[1]-r+1)+"</span>";
     var label = sqName(r,c) + (isMonster(pc)
-                ? " "+monsterName(pc.kind)+L("（野怪，击杀升"+MONSTERS[pc.kind].lv+"级）",
-                                             " (jungle monster, slay for +"+MONSTERS[pc.kind].lv+" Lv)")
+                ? " "+monsterName(pc.kind)+L("棋（野怪，击杀升"+MONSTERS[pc.kind].lv+"级）",
+                                             " piece (jungle monster, slay for +"+MONSTERS[pc.kind].lv+" Lv)")
                 : pc? " "+pShort(pc.p)+(ui.lang==="en"?" ":"")+cname(pc.t)+(pc.lv? " Lv"+pc.lv : "")
                 : map.walls[key(r,c)]? L(" 障碍"," blocked") : L(" 空"," empty"));
     var interactive = (pc && pc.p===0) || legalTargets[key(r,c)];
@@ -1934,7 +1946,7 @@ function renderPanel(){
         / activePlayers().length)) : 0;
   var myBuffed = 0;
   S.board.forEach(function(pc){ if (pc && pc.p===0 && pc.lv>0) myBuffed++; });
-  $("junglePanel").innerHTML = "<b>"+L("野怪","Jungle")+"</b>"
+  $("junglePanel").innerHTML = "<b>"+L("野怪棋","Monster pieces")+"</b>"
     + jungleChip("wolf",aliveW) + (totalD? jungleChip("dragon",aliveD) : "")
     + "<span class='dim'>"
     + (pending.length
@@ -1948,7 +1960,7 @@ function renderPanel(){
   $("moves").innerHTML = S.log.map(function(e,i){
     return "<div class='mv'><span class='no'>"+(e.sys? "—" : e.no+".")+"</span><span>"
       + "<span class='who-dot' style='background:"+(e.p===4?"#7a5bd0":PLAYERS[e.p].color)+"'></span>"
-      + (e.p===4 ? L("野怪","Jungle") : pShort(e.p))+" "+logText(e)+"</span></div>";
+      + (e.p===4 ? L("野怪棋","Monsters") : pShort(e.p))+" "+logText(e)+"</span></div>";
   }).join("");
   $("moves").scrollTop = $("moves").scrollHeight;
   $("chat").innerHTML = S.chat.map(function(m){ return "<div>"+chatHTML(m)+"</div>"; }).join("");
