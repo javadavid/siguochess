@@ -919,12 +919,6 @@
   .promo-row button span svg,.cap-ic svg{overflow:visible;}
   .piece.lv1{filter:drop-shadow(0 .16cqw .16cqw rgba(0,0,0,.38)) drop-shadow(0 0 .32cqw rgba(242,109,141,.7));}
   .piece.lv2{filter:drop-shadow(0 .16cqw .16cqw rgba(0,0,0,.38)) drop-shadow(0 0 .5cqw rgba(216,27,58,.75));}
-  /* stealth knight as its own side sees it: a translucent ghost.
-     Opponents do not get the piece rendered at all. */
-  .piece.stealth{opacity:.52;}
-  .badge-eye-line{fill:none;stroke:#fff6e8;stroke-width:2.2;stroke-linecap:round;}
-  .badge-eye-pupil{fill:#fff6e8;}
-  .badge-eye-slash{stroke:#f26d8d;stroke-width:2.6;stroke-linecap:round;}
   /* Lv2 shield: a transparent bubble dome wrapping the whole piece */
   .shield-bubble{fill:rgba(255,222,130,.10);stroke:rgba(240,196,80,.9);stroke-width:1.7;}
   .shield-bubble-inner{fill:none;stroke:rgba(255,244,205,.55);stroke-width:1.1;}
@@ -1305,41 +1299,24 @@ var CNAME = { k:"王", q:"后", r:"车", b:"象", n:"马", p:"兵" };
 var VALUE = { p:100, n:320, b:330, r:500, q:900, k:0, m:0 };
 /* jungle fruit: neutral pieces guarding camps. Eating a strawberry levels
    up the capturing piece: Lv1 = extra knight leap — except a knight,
-   which gains STEALTH instead of a king step: it turns invisible to
-   opponents (its own side, teammate included, sees a translucent ghost).
-   A stealth knight reveals itself when it captures or gives check, stays
-   visible through the opponents' turns, then fades again at the start of
-   its owner's next turn. It still physically occupies its square: an
-   opponent piece that moves onto it bumps into it and captures it, and
-   sliders cannot pass through it. Lv2 = shield that blocks one capture
-   (the attacker stays put and the shield breaks; being attacked also
-   reveals a stealth knight). Eating an apple grants bishop movement instead:
-   the piece also slides diagonally, for good — except a bishop, which
-   already slides diagonally, so it gains rook movement (straight lines)
-   instead, making it move like a queen. Kings cannot eat fruit. */
+   which already leaps, so it gains a king step instead (one square in
+   any of the eight directions, wearing a king badge). Lv2 = shield that
+   blocks one capture (the attacker stays put and the shield breaks).
+   Eating an apple grants bishop movement instead: the piece also slides
+   diagonally, for good — except a bishop, which already slides
+   diagonally, so it gains rook movement (straight lines) instead, making
+   it move like a queen. Kings cannot eat fruit. */
 var MONSTERS = {
   wolf:  { lv:1, score:2, respawn:6,  zh:"小草莓", en:"Small Strawberry", color:"#f26d8d" },
   dragon:{ lv:2, score:5, respawn:10, zh:"大草莓", en:"Big Strawberry",   color:"#d81b3a" },
   apple: { lv:0, score:3, respawn:8,  zh:"苹果",   en:"Apple",            color:"#e23a2e", bishop:true }
 };
 function isMonster(pc){ return !!pc && pc.p===4; }
-function isStealthKnight(pc){ return !!pc && pc.t==="n" && pc.lv>0; }
-function isHidden(pc){ return isStealthKnight(pc) && !!pc.hid; }
-/* you see your own (and your teammate's) stealth knight as a ghost;
-   opponents do not see it at all */
-function canSeePiece(pc){
-  if (!isHidden(pc)) return true;
-  return !isOpponent(pc.p, mySeat());
-}
-function knightAttacksSquare(r,c,tr,tc){
-  var dr = Math.abs(tr-r), dc = Math.abs(tc-c);
-  return (dr===2&&dc===1) || (dr===1&&dc===2);
-}
 function monsterName(kind){ return ui.lang==="en" ? MONSTERS[kind].en : MONSTERS[kind].zh; }
 function campClass(kind){ return " camp" + (kind==="dragon" ? " camp-dragon" : kind==="apple" ? " camp-apple" : ""); }
 function lvBonus(pc){
   if (!pc || !pc.lv) return 0;
-  if (pc.t==="n") return pc.lv>=2 ? 280 : 190; /* stealth (+ shield at Lv2) */
+  if (pc.t==="n") return pc.lv>=2 ? 280 : 190; /* king step (+ shield at Lv2) */
   return pc.lv>=2 ? 240 : 150;
 }
 /* apple buff value: bishop+apple and rook+apple both move like a queen */
@@ -1367,8 +1344,8 @@ var PIECE_PATHS = {
 /* Skill badges: a piece that gains another piece's move wears a small
    medallion pinned to its shoulder corner, so the new move reads at a
    glance without covering the piece — strawberry badge top-left with a
-   pink rim (knight inside = knight leap; a knight itself gains stealth,
-   so its badge shows a crossed-out eye), apple badge top-right with a green
+   pink rim (knight inside = knight leap; a knight itself gains a king
+   step, so its badge shows a king), apple badge top-right with a green
    rim (bishop inside = bishop slide; a bishop gains rook moves, so its
    badge shows a rook). Fixed corners: position alone tells the source.
    Lv2 wraps the whole piece in a transparent shield bubble (drawn in
@@ -1401,15 +1378,6 @@ function skillBadge(kind, cx, cy, source, shield){
   var h = "<g class='badge badge-"+source+"'>";
   if (shield) h += "<circle class='badge-shield' cx='"+cx+"' cy='"+cy+"' r='9.6'/>";
   h += "<circle class='badge-disc' cx='"+cx+"' cy='"+cy+"' r='8.2'/>";
-  if (kind==="eye"){ /* stealth: an eye with a slash through it */
-    h += "<path class='badge-eye-line' d='M"+(cx-5.2)+" "+cy
-       + " Q"+cx+" "+(cy-4.6)+" "+(cx+5.2)+" "+cy
-       + " Q"+cx+" "+(cy+4.6)+" "+(cx-5.2)+" "+cy+" Z'/>";
-    h += "<circle class='badge-eye-pupil' cx='"+cx+"' cy='"+cy+"' r='1.9'/>";
-    h += "<line class='badge-eye-slash' x1='"+(cx-4.6)+"' y1='"+(cy+4.6)
-       + "' x2='"+(cx+4.6)+"' y2='"+(cy-4.6)+"'/>";
-    return h + "</g>";
-  }
   var d = BADGE_PATHS[kind];
   h += "<g transform='translate("+cx+" "+cy+") scale("+d.s
     + ") translate("+(-d.cx)+" "+(-d.cy)+")'>";
@@ -1442,7 +1410,7 @@ function pieceSVG(t, lv, ap){
   }
   /* skill badges pinned to the shoulder corners: strawberry left,
      apple right — the piece itself stays fully visible */
-  if (lv>=1) h += skillBadge(t==="n" ? "eye" : "n", 9.8, 9.8, "berry", false);
+  if (lv>=1) h += skillBadge(t==="n" ? "k" : "n", 9.8, 9.8, "berry", false);
   if (ap) h += skillBadge(t==="b" ? "r" : "b", 35.2, 9.8, "apple", false);
   return h + "</svg>";
 }
@@ -1895,11 +1863,17 @@ function pseudoMoves(board,map,r,c,forAttack){
       while (true){ rr2+=d[0]; cc2+=d[1]; if (!tryAdd(rr2,cc2)) break; }
     });
   }
-  /* Lv1+ buff: extra knight leap. A buffed knight gets stealth instead
-     of any extra step, so it gains no moves here. */
-  if (pc.lv>0 && pc.t!=="k" && pc.t!=="n" && !forAttack){
-    [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]
-      .forEach(function(o){ tryAdd(r+o[0],c+o[1]); });
+  /* Lv1+ buff: extra knight leap. A knight already leaps, so a buffed
+     knight gains a king step instead: one square in any direction. */
+  if (pc.lv>0 && pc.t!=="k" && !forAttack){
+    if (pc.t==="n"){
+      for (var dr2=-1;dr2<=1;dr2++) for (var dc2=-1;dc2<=1;dc2++){
+        if (dr2||dc2) tryAdd(r+dr2,c+dc2);
+      }
+    } else {
+      [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]
+        .forEach(function(o){ tryAdd(r+o[0],c+o[1]); });
+    }
   }
   /* apple buff: also slides diagonally, like a bishop — but a bishop
      already does, so an apple-fed bishop slides straight, like a rook */
@@ -1977,7 +1951,7 @@ function squareAttacked(board,map,r,c,byFn){
   for (var dr=-1;dr<=1;dr++) for (var dc=-1;dc<=1;dc++){
     if (!dr && !dc) continue;
     pc = pieceAt(board,r+dr,c+dc);
-    if (pc && pc.t==="k" && byFn(pc)) return true;
+    if (pc && (pc.t==="k" || (pc.t==="n" && pc.lv>0)) && byFn(pc)) return true;
   }
   var rays = [
     {d:[-1,0],diag:false},{d:[1,0],diag:false},{d:[0,-1],diag:false},{d:[0,1],diag:false},
@@ -1995,8 +1969,8 @@ function squareAttacked(board,map,r,c,byFn){
       }
     }
   }
-  /* buffed pieces also attack with their extra knight leap (a stealth
-     knight's normal knight attack is already counted above) */
+  /* buffed pieces also attack with their extra knight leap (a buffed
+     knight's king-step attack is counted with the king above) */
   for (i=0;i<N*N;i++){
     pc = board[i];
     if (!pc || !pc.lv || pc.t==="k" || pc.t==="n" || !byFn(pc)) continue;
@@ -2021,34 +1995,18 @@ function applyOnBoard(board,m,promoType){
   var pc = nb[m.fr*N+m.fc];
   var target = nb[m.tr*N+m.tc];
   if (target && target.p<=3 && target.lv>=2 && isOpponent(pc.p,target.p)){
-    /* Lv2 shield: the capture is blocked, the shield breaks, attacker stays.
-       Being attacked reveals a stealth knight until its owner's next turn. */
-    nb[m.tr*N+m.tc] = { p:target.p, t:target.t, moved:target.moved, lv:1, ap:!!target.ap,
-                        hid:false, rev:target.t==="n" };
+    /* Lv2 shield: the capture is blocked, the shield breaks, attacker stays. */
+    nb[m.tr*N+m.tc] = { p:target.p, t:target.t, moved:target.moved, lv:1, ap:!!target.ap };
     return nb;
   }
   nb[m.fr*N+m.fc] = null;
   var lv = pc.lv||0, ap = !!pc.ap;
-  var ateStrawberry = false;
   if (isMonster(target)){
     lv = Math.min(2, lv + MONSTERS[target.kind].lv);
     if (MONSTERS[target.kind].bishop) ap = true;
-    else ateStrawberry = true;
   }
   var newType = m.promote ? (promoType||"q") : pc.t;
-  /* stealth transitions for a knight with Lv1+:
-     - eating a strawberry: vanishes on the spot
-     - capturing anything else: reveals, re-hides at owner's next turn
-     - quiet move: stays as it was (hidden stays hidden)
-     - promoting into a knight with Lv1+: arrives stealthed unless it captured */
-  var hid = false, rev = false;
-  if (newType==="n" && lv>0){
-    if (ateStrawberry) hid = true;
-    else if (target) rev = true;
-    else if (pc.t==="n") { hid = !!pc.hid; rev = !!pc.rev; }
-    else hid = true;
-  }
-  nb[m.tr*N+m.tc] = { p:pc.p, t:newType, moved:true, lv:lv, ap:ap, hid:hid, rev:rev };
+  nb[m.tr*N+m.tc] = { p:pc.p, t:newType, moved:true, lv:lv, ap:ap };
   if (m.castle){
     var rook = nb[m.castle.rr*N+m.castle.rc];
     nb[m.castle.rr*N+m.castle.rc] = null;
@@ -2084,7 +2042,7 @@ function captureGain(board,m){
     }
     if (lv>=2) return kind==="dragon" ? 120 : 80; /* already maxed: score only */
     var g = kind==="dragon" ? (lv===1 ? 400 : 460) : (lv===1 ? 320 : 260);
-    if (pc.t==="n") g += 90; /* stealth is the strongest Lv1 */
+    if (pc.t==="n") g += 90; /* king step is the strongest Lv1 */
     if (pc.t==="p") g += 40;
     if (pc.t==="q") g -= 50;
     return g;
@@ -2129,7 +2087,7 @@ function evalMove(board,map,p,m){
   var threat = 0;
   for (var tr2=0;tr2<N;tr2++) for (var tc2=0;tc2<N;tc2++){
     var ep = pieceAt(nb,tr2,tc2);
-    if (ep && isOpponent(ep.p,p) && ep.t!=="k" && !isHidden(ep) &&
+    if (ep && isOpponent(ep.p,p) && ep.t!=="k" &&
         squareAttacked(nb,map,tr2,tc2,function(x){ return x.p===p; }))
       threat += ep.lv>=2 ? VALUE[ep.t]*0.03 : (VALUE[ep.t]+powerBonus(ep))*0.07;
   }
@@ -2143,7 +2101,7 @@ function evalMove(board,map,p,m){
      (a shield-break attack does not move the attacker, so it cannot hang) */
   var shieldBreak = !!(m.capture && !isMonster(m.capture) && m.capture.lv>=2);
   var seenAttacked = squareAttacked(nb,map,m.tr,m.tc,function(x){
-    return isOpponent(x.p,p) && !isHidden(x);
+    return isOpponent(x.p,p);
   });
   if (!shieldBreak && seenAttacked){
     var defended = squareAttacked(nb,map,m.tr,m.tc,function(pc){ return !isOpponent(pc.p,p); });
@@ -2165,11 +2123,7 @@ function evalMove(board,map,p,m){
   return score;
 }
 function aiChoose(p){
-  /* the AI cannot see a hidden opponent knight, so captures of one are
-     simply not in its move list */
-  var moves = legalMoves(S.board,S.map,p).filter(function(m){
-    return !(m.capture && isHidden(m.capture) && isOpponent(m.capture.p,p));
-  });
+  var moves = legalMoves(S.board,S.map,p);
   if (!moves.length) return null;
   var scored = moves.map(function(m){ return { m:m, s:evalMove(S.board,S.map,p,m) }; });
   if (ui.diff==="hard"){
@@ -2181,7 +2135,6 @@ function aiChoose(p){
         var replies = legalMoves(nb,S.map,nxt);
         var best = 0;
         replies.forEach(function(rm){
-          if (rm.capture && isHidden(rm.capture) && isOpponent(rm.capture.p,nxt)) return;
           var g = rm.capture ? captureGain(nb,rm) : 0;
           if (rm.promote) g += 820;
           if (g>best) best = g;
@@ -2242,33 +2195,16 @@ function doMove(m,promoType,remote){
     S.scores[p] += Math.round(VALUE[m.capture.t]/100) + (S.map.throne && S.map.throne[key(m.tr,m.tc)] ? Math.round(VALUE[m.capture.t]/100) : 0);
     S.capturedBy[p].push(m.capture);
   }
-  var bumpedHidden = !!(m.capture && isHidden(m.capture) && !shieldBreak);
   S.board = applyOnBoard(S.board,m,promoType);
   var lvAfter = monsterKill ? (pieceAt(S.board,m.tr,m.tc).lv||0) : (pc.lv||0);
   var apAfter = monsterKill ? !!pieceAt(S.board,m.tr,m.tc).ap : !!pc.ap;
-  /* a stealth knight that gives check reveals itself */
-  var revealedByCheck = false;
-  var landed = pieceAt(S.board,m.tr,m.tc);
-  if (!shieldBreak && isHidden(landed)){
-    for (var q=0;q<4;q++){
-      if (!S.alive[q] || !isOpponent(p,q)) continue;
-      var kp = kingPos(S.board,q);
-      if (kp && knightAttacksSquare(m.tr,m.tc,kp[0],kp[1])){
-        landed.hid = false; landed.rev = true; revealedByCheck = true; break;
-      }
-    }
-  }
-  /* a move the opponents cannot see leaves no trace for them: no
-     last-move highlight, masked log entry, no animation, no sound */
-  var hiddenMove = !shieldBreak && isHidden(landed) && !m.capture;
-  S.lastMove = Object.assign({}, m, { hid:hiddenMove, p:p });
+  S.lastMove = Object.assign({}, m, { p:p });
   S.lastFrom[p] = [m.fr,m.fc];
   S.quietPlies = (m.capture || pc.t==="p") ? 0 : S.quietPlies+1;
   S.ply++;
   S.log.push({ p:p, no:S.moveNo, kind:"move", piece:pc.t, fr:m.fr, fc:m.fc, tr:m.tr, tc:m.tc,
                cap:(m.capture && !monsterKill)? m.capture.t : null, castle:!!m.castle,
                monster:monsterKill, shieldBreak:shieldBreak, lv:lvAfter, ap:apAfter,
-               hid:hiddenMove, bumped:bumpedHidden, revealed:revealedByCheck,
                promo:m.promote? (promoType||"q") : null });
   var actSeats = activePlayers(); if (p===actSeats[actSeats.length-1]) S.moveNo++;
   if (monsterKill){
@@ -2284,11 +2220,11 @@ function doMove(m,promoType,remote){
       if (p===mySeat()) bubble(p, pc.t==="b" ? L("车步到手！","Rook moves!") : L("象步到手！","Bishop moves!"));
     } else {
       S.flash = pc.t==="n" ? {
-        zh: PLAYERS[p].short+"马吃掉"+MONSTERS[monsterKill].zh+"，挂上隐身徽章——对手看不见它了！"
-          + (lvAfter>=2 ? "（还有透明护罩包住整枚棋子）" : "")+"吃子或将军时会现身。",
+        zh: PLAYERS[p].short+"马吃掉"+MONSTERS[monsterKill].zh+"，挂上王徽章——除了马步，还能像王一样一格八方走了！"
+          + (lvAfter>=2 ? "（还有透明护罩包住整枚棋子）" : "")+"个头也变大了。",
         en: PLAYER_EN[p].short+" Knight eats the "+MONSTERS[monsterKill].en
-          + " and turns invisible to opponents!"
-          + (lvAfter>=2 ? " (plus a shield bubble)" : "")+" It reveals when it captures or gives check."
+          + " and earns a king badge — besides its knight leap it now also steps one square in any direction, like a king!"
+          + (lvAfter>=2 ? " (plus a shield bubble)" : "")+" And it grows bigger!"
       } : {
         zh: PLAYERS[p].short+CNAME[pc.t]+"吃掉"+MONSTERS[monsterKill].zh+"，变身 Lv"+lvAfter
           + "（挂上马徽章，马步跳跃"
@@ -2297,42 +2233,20 @@ function doMove(m,promoType,remote){
           + " — Lv"+lvAfter + " (earns a knight badge, knight leap"
           + (lvAfter>=2 ? " + shield bubble" : "")+", and gets bigger)!"
       };
-      if (p===mySeat()) bubble(p, pc.t==="n" ? L("隐身！","Stealth!")
+      if (p===mySeat()) bubble(p, pc.t==="n" ? L("王步到手！","King step!")
         : lvAfter>=2 ? L("变身 Lv2 霸体！","Transformed Lv2!") : L("变身 Lv1！","Transformed Lv1!"));
     }
-  } else if (bumpedHidden){
-    addChat({ sys:"bump", p:p, tp:m.capture.p });
-    S.flash = {
-      zh: PLAYERS[p].short+CNAME[pc.t]+"撞上了"+PLAYERS[m.capture.p].short+"的隐身马，把它吃掉了！",
-      en: PLAYER_EN[p].short+" "+CNAME_EN[pc.t]+" bumps into "
-        + PLAYER_EN[m.capture.p].short+"'s stealth knight and captures it!"
-    };
-    if (p===mySeat()) bubble(p, L("撞上隐身马！","Found it!"));
   } else if (shieldBreak){
     addChat({ sys:"shield", p:p, tp:m.capture.p, tt:m.capture.t });
     S.flash = {
       zh: PLAYERS[p].short+CNAME[pc.t]+"击碎"+PLAYERS[m.capture.p].short+CNAME[m.capture.t]
-        + "的护罩气泡！攻击者原地不动。"
-        + (isHidden(m.capture) ? "隐身马被打现身了！" : ""),
+        + "的护罩气泡！攻击者原地不动。",
       en: PLAYER_EN[p].short+" "+CNAME_EN[pc.t]+" pops the shield bubble of "
         + PLAYER_EN[m.capture.p].short+" "+CNAME_EN[m.capture.t] + "! The attacker stays put."
-        + (isHidden(m.capture) ? " The stealth knight is revealed!" : "")
     };
   }
-  if (revealedByCheck && !S.flash){
-    S.flash = {
-      zh: PLAYERS[p].short+"隐身马现身将军！",
-      en: PLAYER_EN[p].short+" stealth knight reveals itself with check!"
-    };
-  } else if (!monsterKill && !shieldBreak && m.capture && pc.t==="n" && pc.lv>0 && pc.hid){
-    S.flash = {
-      zh: PLAYERS[p].short+"隐身马吃子现身！到它下回合开始会再次隐身。",
-      en: PLAYER_EN[p].short+" stealth knight captures and reveals itself! It fades again at the start of its next turn."
-    };
-  }
-  if (!(hiddenMove && isOpponent(p,mySeat())))
-    playSound(monsterKill? "jungle" : shieldBreak? "shield" : m.capture? "capture"
-              : m.castle? "castle" : m.promote? "promote" : "move");
+  playSound(monsterKill? "jungle" : shieldBreak? "shield" : m.capture? "capture"
+            : m.castle? "castle" : m.promote? "promote" : "move");
   ui.selected = null; ui.hintMove = null;
   advanceTurn(p, m);
   if (!S.over && inCheck(S.board,S.map,S.turn))
@@ -2340,9 +2254,8 @@ function doMove(m,promoType,remote){
   if (!S.over) respawnCamps();
   if (!S.over && S.quietPlies>=activePlayers().length*40) endByScore();
   renderAll();
-  if (!(hiddenMove && isOpponent(p,mySeat())))
-    animateMove(m, m.promote? (promoType||"q") : pc.t, p, !!m.capture, shieldBreak,
-                monsterKill? lvAfter : (pc.lv||0), apAfter);
+  animateMove(m, m.promote? (promoType||"q") : pc.t, p, !!m.capture, shieldBreak,
+              monsterKill? lvAfter : (pc.lv||0), apAfter);
   if (net.active && !remote && p===mySeat())
     netSend({ t:"move", fr:m.fr, fc:m.fc, tr:m.tr, tc:m.tc,
               promo:m.promote ? (promoType||"q") : null,
@@ -2387,18 +2300,7 @@ function advanceTurn(mover,lastM){
     if (S.over) return;
     /* loop: the following player may also be stuck after pieces vanish */
   }
-  if (!S.over){
-    var faded = false;
-    S.board.forEach(function(x){
-      if (x && x.p===S.turn && isStealthKnight(x) && x.rev){
-        x.hid = true; x.rev = false; faded = true;
-      }
-    });
-    if (faded && !S.flash)
-      S.flash = { zh: PLAYERS[S.turn].short+"隐身马再次消失了。",
-                  en: PLAYER_EN[S.turn].short+" stealth knight fades from sight again." };
-    setStatus(turnStatus(lastM));
-  }
+  if (!S.over) setStatus(turnStatus(lastM));
 }
 function eliminate(p,reason,byWhom){
   S.alive[p] = false;
@@ -2536,7 +2438,7 @@ function aiReact(mover,m){
       ? L(["大草莓到手！","变身！"],["Big strawberry!","Transformed!"])
       : L(["吃草莓变身！","小草莓拿下"],["Strawberry power!","Small strawberry secured"]);
   else if (m.capture && m.capture.lv>=2)
-    lines = L(["护盾破了！","看你还怎么挡"],["Shield broken!","No more hiding"]);
+    lines = L(["护盾破了！","看你还怎么挡"],["Shield broken!","Bubble popped"]);
   else if (m.capture && VALUE[m.capture.t]>=500)
     lines = L(["吃你大子！","这子我收下了","嘿嘿"],["Got your big piece!","I'll take that","Hehe"]);
   else if (m.promote) lines = L(["升变！","兵变后了"],["Promotion!","Pawn becomes queen"]);
@@ -2735,15 +2637,15 @@ function updateLobbyMode(){
   $("aiLab").textContent = L("AI 强度","AI strength");
   $("timeLab").textContent = duel ? L("每方用时","Clock per side") : L("每家用时","Clock per army");
   var exKnight = "<span class='berry-ic' style='--pc:#e0483e'>"+pieceSVG("p",1,false)+"</span>";
-  var exStealth = "<span class='berry-ic' style='--pc:#e0483e;opacity:.6'>"+pieceSVG("n",1,false)+"</span>";
+  var exKingStep = "<span class='berry-ic' style='--pc:#e0483e'>"+pieceSVG("n",1,false)+"</span>";
   var exShield = "<span class='berry-ic' style='--pc:#e0483e'>"+pieceSVG("p",2,false)+"</span>";
   var exBishop = "<span class='berry-ic' style='--pc:#e0483e'>"+pieceSVG("p",0,true)+"</span>";
   var exRook = "<span class='berry-ic' style='--pc:#e0aa22'>"+pieceSVG("b",0,true)+"</span>";
   $("berryLine").innerHTML = L(exKnight+"<b>吃草莓</b>挂马徽章走马步，个头变大；"+exShield+"<b>大草莓</b>升 Lv2，透明护罩气泡包住整枚棋子，挡一次吃子（攻击者原地不动，护罩破裂）。"
-                               + exStealth+"<b>马吃草莓改隐身</b>：挂隐身徽章，对手看不见（自己和队友看得见半透明的它），吃子或将军时现身，到自己下回合开始再隐身；撞上它的棋子能把它吃掉。"
+                               + exKingStep+"<b>马吃草莓挂王徽章</b>：马本身已有马步，吃草莓多一个王步，一格八方都能走。"
                                + exBishop+"<b class='apple-b'>吃苹果</b>挂象徽章斜线走；"+exRook+"象吃苹果挂车徽章横竖走（象+车=后）。吃得越多越大，王不能吃水果",
                                exKnight+"<b>Eat a strawberry</b> for a knight badge and a knight leap, and grow bigger; "+exShield+"a <b>big strawberry</b> reaches Lv2 — a transparent shield bubble wraps the whole piece and blocks one capture (the attacker stays put, the bubble pops). "
-                               + exStealth+"<b>A knight eating a strawberry turns stealthy</b>: invisible to opponents (you and your teammate see it translucent), it reveals when it captures or gives check and fades again at the start of its next turn; a piece that bumps into it captures it. "
+                               + exKingStep+"<b>A knight eating a strawberry earns a king badge</b>: it already has the knight leap, so it gains a king step — one square in any of the eight directions. "
                                + exBishop+"<b class='apple-b'>Eat an apple</b> for a bishop badge and diagonal slides; "+exRook+"a bishop gets a rook badge instead — straight lines (bishop + rook = queen). More fruit, bigger piece. Kings cannot eat fruit");
 }
 function modeLabel(){
@@ -2905,14 +2807,12 @@ function renderBoard(){
   for (var rI=0;rI<rows;rI++) for (var cI=0;cI<cols;cI++){
     var rc = viewInv(map,rI,cI), r = rc[0], c = rc[1];
     var cls = "sq " + sqClass(map,r,c);
-    var lastSeen = S.lastMove && !(S.lastMove.hid && isOpponent(S.lastMove.p,mySeat()));
-    if (lastSeen && ((S.lastMove.fr===r&&S.lastMove.fc===c)||(S.lastMove.tr===r&&S.lastMove.tc===c))) cls += " last";
+    if (S.lastMove && ((S.lastMove.fr===r&&S.lastMove.fc===c)||(S.lastMove.tr===r&&S.lastMove.tc===c))) cls += " last";
     if (ui.selected && ui.selected[0]===r && ui.selected[1]===c) cls += " sel";
     if (ui.hintMove && ui.hintMove.fr===r && ui.hintMove.fc===c) cls += " hint-from";
     if (ui.hintMove && ui.hintMove.tr===r && ui.hintMove.tc===c) cls += " hint-to";
     if (checkedKings[key(r,c)]) cls += " check";
     var pc = pieceAt(S.board,r,c);
-    var pcSeen = pc && canSeePiece(pc);
     var camp = campAt[key(r,c)];
     if (camp) cls += campClass(camp.kind);
     if (pc && pc.p===mySeat() && S.turn===mySeat() && !S.over && !ui.busy) cls += " movable";
@@ -2920,8 +2820,7 @@ function renderBoard(){
     var inner = "";
     if (legalTargets[key(r,c)]){
       var ltCap = legalTargets[key(r,c)].capture;
-      /* capturing a hidden knight looks like moving to an empty square */
-      inner += ltCap && canSeePiece(ltCap)
+      inner += ltCap
         ? "<span class='ring"+(isMonster(ltCap)?" ring-monster":"")+"'></span>"
         : "<span class='hint'></span>";
     }
@@ -2929,10 +2828,9 @@ function renderBoard(){
       inner += "<span class='camp-empty' title='"+L("水果刷新倒计时（轮）","Respawn countdown (rounds)")+"'>"+campCountdown(camp)+"</span>";
     if (isMonster(pc))
       inner += "<span class='piece monster-piece "+pc.kind+"' style='--pc:"+MONSTERS[pc.kind].color+"'>"+monsterSVG(pc.kind)+"</span>";
-    else if (pcSeen)
+    else if (pc)
       inner += "<span class='piece"+(pc.lv?" lv"+pc.lv:"")+(pc.ap?" ap":"")
         +(powerOf(pc.lv,pc.ap)?" pow"+powerOf(pc.lv,pc.ap):"")
-        +(isHidden(pc)?" stealth":"")
         +"' data-t='"+pc.t+"' style='--pc:"+PLAYERS[pc.p].color+"'>"+pieceSVG(pc.t,pc.lv,pc.ap)+"</span>";
     if (rI===rows-1 && map.mask[key(r,c)]) inner += "<span class='coord f'>"+"abcdefghijklmn"[c-b[2]]+"</span>";
     if (cI===0 && map.mask[key(r,c)]) inner += "<span class='coord r'>"+(b[1]-r+1)+"</span>";
@@ -2941,14 +2839,12 @@ function renderBoard(){
                     ? L("棋（吃掉得象步，象吃得车步）"," piece (eat it for bishop moves; bishops gain rook moves)")
                     : L("棋（吃掉变身+"+MONSTERS[pc.kind].lv+"级）",
                         " piece (eat it to transform +"+MONSTERS[pc.kind].lv+" Lv)"))
-                : pcSeen? " "+pShort(pc.p)+(ui.lang==="en"?" ":"")+cname(pc.t)
-                      +(pc.lv? " Lv"+pc.lv+(pc.t==="n"
-                          ? (isHidden(pc) ? L(" 隐身中，对手看不见"," stealthed, invisible to opponents")
-                                          : L(" 隐身马，已现身"," stealth knight, revealed"))
+                : pc? " "+pShort(pc.p)+(ui.lang==="en"?" ":"")+cname(pc.t)
+                      +(pc.lv? " Lv"+pc.lv+(pc.t==="n" ? L(" 王步"," king step")
                           : L(" 马步"," knight leap")) : "")
                       +(pc.ap? (pc.t==="b"? L(" 车步"," rook move") : L(" 象步"," bishop move")) : "")
                 : map.walls[key(r,c)]? L(" 障碍"," blocked") : L(" 空"," empty"));
-    var interactive = (pcSeen && pc.p===mySeat()) || legalTargets[key(r,c)];
+    var interactive = (pc && pc.p===mySeat()) || legalTargets[key(r,c)];
     html += "<div class='"+cls+"' data-r='"+r+"' data-c='"+c+"'"
       + (interactive? " role='button' tabindex='-1' aria-label='"+label+"'" : "")
       + ">"+inner+"</div>";
@@ -2993,10 +2889,9 @@ function renderPanel(){
   var nextRounds = pending.length
     ? Math.max(0, Math.ceil((Math.min.apply(null, pending.map(function(cp){ return cp.respawnAt; })) - S.ply)
         / activePlayers().length)) : 0;
-  var myBuffed = 0, myStealth = 0;
+  var myBuffed = 0;
   S.board.forEach(function(pc){
     if (pc && pc.p===mySeat() && (pc.lv>0 || pc.ap)) myBuffed++;
-    if (pc && pc.p===mySeat() && isHidden(pc)) myStealth++;
   });
   $("junglePanel").innerHTML = "<b>"+L("水果棋","Fruit pieces")+"</b>"
     + jungleChip("wolf",aliveW) + (totalD? jungleChip("dragon",aliveD) : "")
@@ -3009,8 +2904,6 @@ function renderPanel(){
     + "</span><span class='dim'>"
     + L("你已吃水果 "+S.jungleKills[mySeat()].length+" 颗 · 变身棋子 "+myBuffed,
         "Fruit eaten "+S.jungleKills[mySeat()].length+" · transformed pieces "+myBuffed)
-    + (myStealth ? L(" · 隐身马 ×"+myStealth+"（对手看不见）",
-                     " · stealth knight ×"+myStealth+" (invisible to opponents)") : "")
     + "</span>";
   $("moves").innerHTML = S.log.map(function(e,i){
     return "<div class='mv"+(i===S.log.length-1?" cur":"")+"'><span class='no'>"+(e.sys? "—" : e.no+".")+"</span><span>"
@@ -3055,21 +2948,15 @@ function logText(e){
   if (e.kind==="elim") return elimText(e.p,e.reason);
   if (e.kind==="respawn") return monsterName(e.monster) + L("已在营地刷新"," respawned at camp");
   if (e.castle) return L("王车易位","Castling");
-  if (e.hid && isOpponent(e.p,mySeat()))
-    return L("隐身马移动了（位置不明）","Stealth knight moved (position unknown)");
-  if (e.bumped)
-    return cname(e.piece) + (ui.lang==="en" ? " " : "") + sqName(e.fr,e.fc)
-      + "×" + sqName(e.tr,e.tc) + L(" 撞上隐身马！"," bumps into the stealth knight!");
   return cname(e.piece) + (ui.lang==="en" ? " " : "") + sqName(e.fr,e.fc)
     + (e.cap ? "×"+cname(e.cap) : "→") + sqName(e.tr,e.tc)
     + (e.monster ? (e.monster==="apple"
         ? (e.piece==="b" ? L(" 吃掉苹果 得车徽章"," eats the Apple, earns a rook badge")
                          : L(" 吃掉苹果 得象徽章"," eats the Apple, earns a bishop badge"))
-        : e.piece==="n" ? L(" 吃掉"+MONSTERS[e.monster].zh+" 隐身消失",
-                            " eats the "+MONSTERS[e.monster].en+" and vanishes")
+        : e.piece==="n" ? L(" 吃掉"+MONSTERS[e.monster].zh+" 得王徽章走王步",
+                            " eats the "+MONSTERS[e.monster].en+" and earns a king badge (king step)")
         : L(" 吃掉"+MONSTERS[e.monster].zh+" 变身Lv"+e.lv,
             " slays "+MONSTERS[e.monster].en+" Lv"+e.lv)) : "")
-    + (e.revealed ? L(" 现身将军"," reveals with check") : "")
     + (e.shieldBreak ? L(" 破盾"," breaks shield") : "")
     + (e.promo ? (ui.lang==="en" ? " ="+cname(e.promo) : " 升"+cname(e.promo)) : "");
 }
@@ -3089,11 +2976,11 @@ function chatHTML(m){
     if (m.piece==="n")
       return ui.lang==="en"
         ? pShort(m.p)+" Knight eats the "+MONSTERS[m.kind].en
-          + " and turns invisible to opponents (stealth badge"
-          + (m.lv>=2 ? " + shield bubble" : "")+")! It reveals when it captures or gives check."
+          + " and earns a king badge (king step: one square any direction"
+          + (m.lv>=2 ? " + shield bubble" : "")+")!"
         : PLAYERS[m.p].short+"马吃掉"+MONSTERS[m.kind].zh
-          + "，挂上隐身徽章——对手看不见它了"
-          + (m.lv>=2 ? "（还有透明护罩包住整枚棋子）" : "")+"！吃子或将军时会现身。";
+          + "，挂上王徽章——能像王一样一格八方走了"
+          + (m.lv>=2 ? "（还有透明护罩包住整枚棋子）" : "")+"！";
     return ui.lang==="en"
       ? pShort(m.p)+" eats the "+MONSTERS[m.kind].en+" and transforms to Lv"+m.lv
         + " (earns a knight badge"
@@ -3102,10 +2989,6 @@ function chatHTML(m){
         + "（挂上马徽章"
         + (m.lv>=2 ? "＋透明护罩" : "")+"，个头变大）！";
   }
-  if (m.sys==="bump")
-    return ui.lang==="en"
-      ? pShort(m.p)+" bumps into "+pShort(m.tp)+"'s stealth knight and captures it!"
-      : PLAYERS[m.p].short+"撞上了"+PLAYERS[m.tp].short+"的隐身马，把它吃掉了！";
   if (m.sys==="shield")
     return ui.lang==="en"
       ? pShort(m.p)+" pops the shield bubble of "+pShort(m.tp)+" "+CNAME_EN[m.tt]+"."
@@ -3253,9 +3136,7 @@ function updateToolButtons(){
 }
 function showHint(){
   if (net.active || !S || S.over || ui.busy || S.turn!==mySeat() || !S.alive[mySeat()]) return;
-  var moves = legalMoves(S.board,S.map,mySeat()).filter(function(m){
-    return !(m.capture && isHidden(m.capture) && isOpponent(m.capture.p,mySeat()));
-  });
+  var moves = legalMoves(S.board,S.map,mySeat());
   if (!moves.length) return;
   var best = null, bestScore = -Infinity;
   moves.forEach(function(m){
@@ -4326,8 +4207,7 @@ function cleanPiece(pc){
   }
   if (!validPieceType(pc.t)) return null;
   return { p:p, t:pc.t, moved:!!pc.moved,
-           lv:cleanInt(pc.lv,0,2,0), ap:!!pc.ap,
-           hid:!!pc.hid, rev:!!pc.rev };
+           lv:cleanInt(pc.lv,0,2,0), ap:!!pc.ap };
 }
 function cleanCoordPair(v){
   if (!Array.isArray(v) || v.length!==2) return null;
@@ -4379,7 +4259,6 @@ function sanitizeNetState(st){
       castle:!!e.castle,
       monster:["wolf","dragon","apple"].indexOf(e.monster)>=0 ? e.monster : null,
       shieldBreak:!!e.shieldBreak, lv:cleanInt(e.lv,0,2,0), ap:!!e.ap,
-      hid:!!e.hid, bumped:!!e.bumped, revealed:!!e.revealed,
       promo:["q","r","b","n"].indexOf(e.promo)>=0 ? e.promo : null });
   });
   var chat = [];
@@ -4392,8 +4271,6 @@ function sanitizeNetState(st){
     else if (m.sys==="shield")
       chat.push({ sys:"shield", p:cleanInt(m.p,0,3,0), tp:cleanInt(m.tp,0,3,0),
                   tt:validPieceType(m.tt) ? m.tt : "p" });
-    else if (m.sys==="bump")
-      chat.push({ sys:"bump", p:cleanInt(m.p,0,3,0), tp:cleanInt(m.tp,0,3,0) });
     else if (m.sys==="elim" && ["checkmate","stalemate","resign","timeout"].indexOf(m.reason)>=0)
       chat.push({ sys:"elim", p:cleanInt(m.p,0,3,0), reason:m.reason });
     else if (m.sys==="respawn" && ["wolf","dragon","apple"].indexOf(m.monster)>=0)
@@ -4418,7 +4295,7 @@ function sanitizeNetState(st){
   if (st.lastMove && typeof st.lastMove==="object")
     lm = { fr:cleanInt(st.lastMove.fr,0,N-1,0), fc:cleanInt(st.lastMove.fc,0,N-1,0),
            tr:cleanInt(st.lastMove.tr,0,N-1,0), tc:cleanInt(st.lastMove.tc,0,N-1,0),
-           hid:!!st.lastMove.hid, p:cleanInt(st.lastMove.p,0,3,0) };
+           p:cleanInt(st.lastMove.p,0,3,0) };
   return {
     board:board,
     turn:(st.turn===2 ? 2 : 0),
