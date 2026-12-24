@@ -1225,7 +1225,7 @@ var DUEL_MAPS = [
     throne:null, wallKind:null,
     plaza:(function(){ var t={}; rect(t,6,7,6,7); return t; })(),
     legend:[["plaza","中心广场 · 制高点"]] },
-  { id:"duel-river", camps:[[5,2,"wolf"],[8,11,"wolf"],[6,4,"dragon"],[7,9,"dragon"]], name:"双桥横江", tags:["卡桥","马最强","防守反击"],
+  { id:"duel-river", camps:[[5,2,"wolf"],[8,11,"wolf"],[6,4,"dragon"],[7,9,"dragon"]], name:"双桥横江", tags:["卡桥","马最强","防守反击","★ 推荐首选"], hot:true,
     trait:"一条河横断棋盘，只剩两座桥", pace:"中速", contact:"约第 2 轮",
     stats:{pace:2, open:2, terrain:5}, terrainLabel:"河流 + 双桥",
     desc:"一条河把棋盘横切成两半，只剩两座窄桥相连。守桥一夫当关；马能直接跳河，车和象只能在桥头排队。",
@@ -1242,7 +1242,7 @@ var DUEL_MAPS = [
     throne:(function(){ var t={}; rect(t,6,7,6,7); return t; })(),
     plaza:(function(){ var t={}; rect(t,5,8,5,8); return t; })(),
     legend:[["throne","王座 · 兵到此升变"],["plaza","广场"],["pillar","石柱 · 不可穿越"]] },
-  { id:"duel-fortress", camps:[[6,2,"wolf"],[7,11,"wolf"],[6,6,"dragon"],[7,7,"dragon"]], name:"双堡攻防", tags:["攻城","双门","★ 推荐首选","草莓营地"], hot:true,
+  { id:"duel-fortress", camps:[[6,2,"wolf"],[7,11,"wolf"],[6,6,"dragon"],[7,7,"dragon"]], name:"双堡攻防", tags:["攻城","双门","草莓营地"],
     trait:"双墙双门，中场草莓营地", pace:"慢节奏", contact:"约第 3 轮",
     stats:{pace:2, open:2, terrain:4}, terrainLabel:"城墙 + 城门",
     desc:"你和对手门前各有一道城墙、两座城门。先出城抢地盘，还是守门等他来攻？马能翻墙，是攻城的奇兵。",
@@ -1294,13 +1294,13 @@ function playableCount(map){
 
 /* ================= state ================= */
 var S = null; /* game state */
-var ui = { mapId:"duel-fortress", mode:"duel", diff:"normal", time:0,
+var ui = { mapId:"duel-river", mode:"duel", diff:"normal", time:0,
            lang:(function(){ try{ return new URLSearchParams(location.search).get("lang")==="en" ? "en" : "zh"; }catch(e){ return "zh"; } })(),
            overlayKind:null,
            selected:null, legalCache:[], busy:false, resignArm:false,
            rating:1200, wins:0, losses:0, sound:true, fastAI:false,
            hintMove:null, bubbles:{}, suppressClick:false,
-           selMap:{ quad:"throne", duel:"duel-fortress" } };
+           selMap:{ quad:"throne", duel:"duel-river" } };
 var audioCtx = null;
 
 /* ================= i18n ================= */
@@ -1346,7 +1346,7 @@ var MAP_EN = {
     trait:"10×10 board, an extra file on each flank", pace:"Medium", contact:"~Round 3",
     terrainLabel:"Centre plaza", legend:["Centre plaza · the high ground"],
     desc:"The standard duel board: 10×10, deeper than a normal board with an extra file on each flank. The golden centre plaza is the high ground — a knight or bishop planted there radiates across the whole board." },
-  "duel-river":{ name:"Twin Bridges", tags:["Hold the bridges","Knights shine","Counterattack"],
+  "duel-river":{ name:"Twin Bridges", tags:["Hold the bridges","Knights shine","Counterattack","★ Top pick"],
     trait:"A river splits the board — only two bridges", pace:"Medium", contact:"~Round 2",
     terrainLabel:"River + two bridges", legend:["River · impassable","Bridge · the only way across"],
     desc:"A river cuts the board in half, joined by just two narrow bridges. One defender can hold a bridge; knights leap straight over while rooks and bishops queue at the crossing." },
@@ -1355,7 +1355,7 @@ var MAP_EN = {
     terrainLabel:"Throne + pillars",
     legend:["Throne · pawns promote here","Plaza","Pillar · impassable"],
     desc:"At the centre of this deep board sits a golden throne: any pawn stepping onto it promotes instantly. Both sides race for this promotion express lane — first there gains a queen, if they can keep her." },
-  "duel-fortress":{ name:"Twin Fortresses", tags:["Siege","Two gates","★ Top pick","Strawberry camps"],
+  "duel-fortress":{ name:"Twin Fortresses", tags:["Siege","Two gates","Strawberry camps"],
     trait:"Twin walls, strawberries midfield", pace:"Slow", contact:"~Round 3",
     terrainLabel:"Walls + gates", legend:["Wall · impassable","Gate · the way out"],
     desc:"You and your opponent each start behind a wall with two gates. Sally out to grab ground, or hold the gates and let them come? Knights can jump the wall — the siege-breakers." },
