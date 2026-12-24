@@ -21,47 +21,88 @@
     -webkit-font-smoothing:antialiased;}
   body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
   button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;min-height:36px;}
-  .wrap{max-width:1240px;margin:0 auto;padding:18px 18px 40px;}
+  .wrap{max-width:1280px;margin:0 auto;padding:24px 24px 48px;}
 
-  /* ---------- lobby ---------- */
-  .lobby-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 22px;margin:6px 0 18px;}
-  .lobby-head h1{font-size:30px;margin:0;font-weight:800;letter-spacing:.5px;}
+
+  /* ---------- lobby / map select ---------- */
+  .lobby-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 22px;margin:10px 0 26px;}
+  .lobby-head h1{font-size:32px;margin:0;font-weight:800;letter-spacing:.5px;}
   .lobby-head h1 .accent{color:var(--green);}
-  .lobby-head p{margin:4px 0 0;color:var(--ink2);font-size:14px;}
+  .lobby-head p{margin:6px 0 0;color:var(--ink2);font-size:14px;}
   .me-chip{margin-left:auto;display:flex;align-items:center;gap:10px;background:var(--panel);
-    border-radius:999px;padding:7px 16px 7px 8px;font-size:13px;color:var(--ink2);}
+    border-radius:999px;padding:7px 16px 7px 8px;font-size:13px;color:var(--ink2);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 20px rgba(0,0,0,.28);}
   .me-chip .ava{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#e0483e,#a52a22);
     display:grid;place-items:center;font-size:16px;color:#fff;}
   .me-chip b{color:var(--ink);font-size:14px;}
   .me-chip .rating{color:var(--gold);font-weight:700;}
 
-  .lobby-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start;}
-  .section-label{font-size:13px;color:var(--ink3);letter-spacing:2px;margin:0 0 10px;font-weight:700;}
-  .map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px;}
-  .map-card{text-align:left;background:var(--panel);border-radius:var(--radius);padding:12px;
-    outline:2px solid transparent;transition:outline-color .15s,background .15s,transform .15s;width:100%;}
-  .map-card:hover{background:var(--panel2);}
-  .map-card.sel{outline-color:var(--green);background:var(--panel2);}
-  .map-card .mini{display:grid;grid-template-columns:repeat(14,1fr);aspect-ratio:1;border-radius:8px;
-    overflow:hidden;background:#1a1816;margin-bottom:10px;}
-  .map-card .mini i{display:block;}
-  .map-card .mini .void{background:transparent;}
-  .map-card .mini .l{background:var(--sq-l);} .map-card .mini .d{background:var(--sq-d);}
-  .map-card .mini .wall{background:#4a3b2c;box-shadow:inset 0 0 0 1px #2c2117;}
-  .map-card .mini .throne{background:#d9a92e;}
-  .map-card h3{margin:0 0 3px;font-size:17px;display:flex;align-items:center;gap:8px;}
-  .map-card h3 .pick{margin-left:auto;font-size:11px;color:#12240a;background:var(--green);
-    border-radius:999px;padding:2px 9px;font-weight:800;display:none;}
-  .map-card.sel h3 .pick{display:inline-block;}
-  .map-card .desc{margin:0 0 9px;font-size:12.5px;line-height:1.55;color:var(--ink2);min-height:38px;}
-  .tags{display:flex;flex-wrap:wrap;gap:6px;}
-  .tag{font-size:11px;color:var(--ink2);background:rgba(255,255,255,.07);border-radius:999px;padding:3px 9px;}
-  .tag.hot{color:#ffd98a;background:rgba(224,170,34,.16);}
+  .lobby-grid{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:30px;align-items:start;}
+  .section-label{font-size:12.5px;color:var(--ink3);letter-spacing:2px;margin:0 0 12px;font-weight:700;}
 
-  .side-box{background:var(--panel);border-radius:var(--radius);padding:16px;}
-  .side-box + .side-box{margin-top:14px;}
+  /* stage: big preview of the selected map */
+  .stage-frame{max-width:600px;width:100%;margin:0 auto;}
+  .lobby-grid>*,.game-grid>*{min-width:0;}
+  .stage-board{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));grid-template-rows:repeat(14,minmax(0,1fr));aspect-ratio:1;width:100%;}
+  .stage-random{position:absolute;inset:0;display:grid;place-items:center;z-index:5;pointer-events:none;}
+  .stage-random span{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;
+    font-size:52px;font-weight:800;color:#fff;background:rgba(24,21,18,.78);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 14px 34px rgba(0,0,0,.5);}
+  .stage-info{max-width:600px;margin:20px auto 0;}
+  .stage-info h2{margin:0;font-size:24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .stage-info .desc{margin:8px 0 0;color:var(--ink2);font-size:14.5px;line-height:1.7;}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;}
+  .tag{font-size:11.5px;color:var(--ink2);background:rgba(255,255,255,.07);border-radius:999px;padding:3px 10px;}
+  .tag.hot{color:#ffd98a;background:rgba(224,170,34,.16);}
+  .seats-legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:12.5px;color:var(--ink2);}
+  .seats-legend span{display:inline-flex;align-items:center;gap:6px;}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none;}
+  .terrain-legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:9px;font-size:12.5px;color:var(--ink3);}
+  .terrain-legend span{display:inline-flex;align-items:center;gap:7px;}
+  .sw{width:16px;height:16px;border-radius:4px;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 0 0 1px rgba(0,0,0,.3);}
+  .sw.water{background:linear-gradient(160deg,#4788ae,#2b5f84);}
+  .sw.stone{background:linear-gradient(145deg,#5f574c,#3f3a33);}
+  .sw.pillar{background:radial-gradient(circle at 50% 45%,#d8cfbc 0 30%,#8d8271 32% 55%,#575046 57%);}
+  .sw.fort{background:repeating-linear-gradient(0deg,#6f5d45 0 4px,#54452f 4px 5px);}
+  .sw.bridge{background:repeating-linear-gradient(90deg,#9a7448 0 4px,#7d5c36 4px 6px);}
+  .sw.gate{background:#e3ded2;box-shadow:inset 0 0 0 2px rgba(90,70,40,.55);}
+  .sw.throne{background:linear-gradient(135deg,#f0c44e,#c9961d);}
+  .sw.plaza{background:#e8d29a;}
+  .stage-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px 34px;margin-top:20px;}
+  .stat{display:grid;grid-template-columns:58px 1fr 30px;align-items:center;gap:10px;font-size:12.5px;color:var(--ink3);}
+  .stat .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;}
+  .stat .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6a9c3e,#93c65a);}
+  .stat .v{color:var(--ink2);font-weight:700;text-align:right;font-variant-numeric:tabular-nums;}
+  .fact{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--ink3);
+    padding:5px 0;}
+  .fact b{color:var(--ink);font-weight:700;text-align:right;}
+
+  /* map list */
+  .map-list{display:flex;flex-direction:column;gap:4px;}
+  .map-row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+    padding:10px 12px;border-radius:14px;transition:background .15s,box-shadow .15s;}
+  .map-row:hover{background:rgba(255,255,255,.045);}
+  .map-row.sel{background:var(--panel2);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 10px 24px rgba(0,0,0,.32);}
+  .map-row .thumb{position:relative;width:66px;height:66px;flex:none;border-radius:10px;overflow:hidden;
+    background:#171512;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);}
+  .map-row .mini{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));width:100%;height:100%;}
+  .map-row .mini i{display:grid;place-items:center;}
+  .map-row .mini b{width:62%;height:62%;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.35);}
+  .map-row .thumb .q{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;
+    font-weight:800;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7);}
+  .map-row .meta{min-width:0;flex:1;}
+  .map-row .nm{font-size:15.5px;font-weight:800;display:flex;align-items:center;gap:8px;}
+  .map-row .trait{display:block;font-size:12px;color:var(--ink3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .map-row .pick{font-size:11px;color:#12240a;background:var(--green);border-radius:999px;
+    padding:2px 9px;font-weight:800;display:none;flex:none;}
+  .map-row.sel .pick{display:inline-block;}
+  .map-row .pace{font-size:11.5px;color:var(--ink3);flex:none;}
+
+  .side-box{background:var(--panel);border-radius:16px;padding:18px;margin-top:20px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 32px rgba(0,0,0,.3);}
   .seg{display:flex;background:rgba(0,0,0,.32);border-radius:10px;padding:3px;gap:3px;}
-  .seg button{flex:1;border-radius:8px;padding:8px 4px;font-size:13.5px;color:var(--ink2);font-weight:600;}
+  .seg button{flex:1;border-radius:8px;padding:8px 4px;font-size:13.5px;color:var(--ink2);font-weight:600;min-height:40px;}
   .seg button.on{background:var(--panel2);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.4);}
   .seg button.on.team{color:#bfe39a;}
   .opt-row{margin-bottom:14px;}
@@ -72,9 +113,65 @@
     box-shadow:0 4px 0 #527a2c,0 10px 22px rgba(0,0,0,.35);letter-spacing:2px;}
   .start-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #527a2c;}
   .lobby-note{font-size:12.5px;color:var(--ink3);line-height:1.7;margin:12px 2px 0;}
-  .howto{font-size:13px;color:var(--ink2);line-height:1.85;}
+
+  .howto{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:600px;margin:26px auto 0;}
+  .howto .blk{background:var(--panel);border-radius:14px;padding:14px 16px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06);}
+  .howto h3{margin:0 0 5px;font-size:13.5px;}
+  .howto p{margin:0;font-size:12.5px;color:var(--ink2);line-height:1.7;}
   .howto b{color:var(--ink);}
-  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:baseline;margin:0 2px;}
+
+  /* ---------- board + terrain (shared by preview and game) ---------- */
+  .board-frame{position:relative;container-type:inline-size;border-radius:18px;
+    padding:clamp(8px,1.6vw,14px);
+    background:radial-gradient(120% 120% at 50% 38%,#37312a 0%,#26221e 55%,#1a1714 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(0,0,0,.45),
+      0 26px 54px rgba(0,0,0,.5);}
+  .theme-classic,.theme-random{--sq-l:#e9e7e1;--sq-d:#9a978f;}
+  .theme-arena{--sq-l:#ead9b8;--sq-d:#bfa075;}
+  .theme-canyon{--sq-l:#e7e4d2;--sq-d:#8fa184;}
+  .theme-throne{--sq-l:#ece7dc;--sq-d:#a79c8d;}
+  .theme-fortress{--sq-l:#e3ded2;--sq-d:#8f8a7d;}
+  .sq{position:relative;display:grid;place-items:center;user-select:none;-webkit-user-select:none;}
+  .sq.l{background:var(--sq-l);} .sq.d{background:var(--sq-d);}
+  .sq.void{background:transparent;}
+  .sq.water{background:linear-gradient(160deg,#4788ae,#2b5f84);
+    box-shadow:inset 0 0 0 1px rgba(16,48,72,.35);}
+  .sq.water::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(0deg,transparent 0 7px,rgba(255,255,255,.1) 7px 8px);}
+  .sq.stone{background:linear-gradient(145deg,#5f574c,#3d3831);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -3px 5px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.35);}
+  .sq.pillar{background:
+    radial-gradient(circle at 50% 44%,#ddd3bf 0 25%,#948871 26% 41%,#575046 42% 57%,rgba(0,0,0,.28) 58% 62%,transparent 63%),
+    var(--sq-d);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.22);}
+  .sq.fort{background:
+    repeating-linear-gradient(90deg,transparent 0 11px,rgba(0,0,0,.28) 11px 12px),
+    repeating-linear-gradient(0deg,#71604a 0 8px,#54452f 8px 9px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -3px 5px rgba(0,0,0,.4);}
+  .sq.bridge{background:repeating-linear-gradient(90deg,#a07a4c 0 9px,#7d5c36 9px 11px);
+    box-shadow:inset 0 0 0 2px rgba(60,40,20,.4),inset 0 1px 0 rgba(255,255,255,.25);}
+  .sq.gate{box-shadow:inset 0 0 0 2px rgba(90,70,40,.4);}
+  .sq.gate::after{content:"";position:absolute;left:24%;right:24%;top:14%;bottom:0;pointer-events:none;
+    border:2px solid rgba(90,70,40,.55);border-bottom:none;border-radius:999px 999px 0 0;}
+  .sq.plaza.l{background:#f2e3ba;} .sq.plaza.d{background:#dcbf82;}
+  .sq.throne{background:linear-gradient(135deg,#f2c94f,#c9961d);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(120,84,10,.45);}
+  .sq.throne::after{content:"♛";position:absolute;inset:0;display:grid;place-items:center;
+    font-size:4.6cqw;color:rgba(110,76,8,.4);pointer-events:none;}
+  .piece{position:relative;z-index:3;font-size:6.5cqw;line-height:1;pointer-events:none;
+    transform:translateY(-3%);
+    font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",sans-serif;
+    -webkit-text-stroke:.09cqw rgba(24,16,8,.6);
+    text-shadow:0 .12cqw 0 rgba(0,0,0,.55),0 .38cqw .5cqw rgba(0,0,0,.45);}
+  /* mini thumbnails reuse terrain colours */
+  .mini .void{background:transparent;}
+  .mini .l{background:var(--sq-l,#e9e7e1);} .mini .d{background:var(--sq-d,#9a978f);}
+  .mini .water{background:#35719c;} .mini .stone{background:#4c463e;}
+  .mini .pillar{background:#6d6353;} .mini .fort{background:#62513a;}
+  .mini .bridge{background:#96703f;} .mini .throne{background:#d9a92e;}
+  .mini .plaza{background:#e0c88d;}
+
 
   /* ---------- game ---------- */
   .game-grid{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px;align-items:start;}
@@ -99,30 +196,20 @@
   .bubble.show{opacity:1;transform:translateX(-50%) scale(1);}
   .seat-bottom{margin-top:14px;}
 
-  .board-wrap{position:relative;container-type:inline-size;background:#1a1816;border-radius:10px;
-    padding:0;box-shadow:0 18px 44px rgba(0,0,0,.5);}
-  .board{display:grid;grid-template-columns:repeat(14,1fr);aspect-ratio:1;}
-  .sq{position:relative;display:grid;place-items:center;user-select:none;-webkit-user-select:none;}
-  .sq.l{background:var(--sq-l);} .sq.d{background:var(--sq-d);}
-  .sq.void{background:transparent;}
-  .sq.wall{background:repeating-linear-gradient(45deg,#54432f 0 6px,#463724 6px 12px);
-    box-shadow:inset 0 0 0 1px rgba(0,0,0,.35);}
-  .sq.throne{background:linear-gradient(135deg,#f0c44e,#c9961d);}
+  .board{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));grid-template-rows:repeat(14,minmax(0,1fr));aspect-ratio:1;width:100%;}
   .sq.last::before{content:"";position:absolute;inset:0;background:rgba(246,214,92,.55);}
   .sq.sel::before{content:"";position:absolute;inset:0;background:rgba(129,182,76,.55);}
   .sq.check::before{content:"";position:absolute;inset:0;
     background:radial-gradient(circle,rgba(255,60,40,.95) 18%,rgba(255,60,40,.35) 62%,transparent 78%);}
   .sq .hint{position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(20,60,20,.34);z-index:2;pointer-events:none;}
   .sq .ring{position:absolute;inset:3%;border-radius:50%;border:.55cqw solid rgba(20,60,20,.4);z-index:2;pointer-events:none;}
-  .piece{position:relative;z-index:3;font-size:5.9cqw;line-height:1;pointer-events:none;
-    -webkit-text-stroke:.14cqw rgba(30,20,10,.65);text-shadow:0 .35cqw .5cqw rgba(0,0,0,.45);}
   .sq.movable{cursor:pointer;}
   .coord{position:absolute;font-size:1.55cqw;font-weight:700;opacity:.75;z-index:2;pointer-events:none;}
   .coord.f{right:4%;bottom:2%;} .coord.r{left:4%;top:2%;}
   .sq.l .coord{color:#8a8880;} .sq.d .coord{color:#e9e7e2;}
 
-  .overlay{position:absolute;inset:0;z-index:40;display:none;place-items:center;
-    background:rgba(18,16,14,.72);border-radius:10px;backdrop-filter:blur(2px);}
+  .overlay{position:absolute;inset:0;z-index:40;border-radius:18px;display:none;place-items:center;
+    background:rgba(18,16,14,.72);backdrop-filter:blur(2px);}
   .overlay.show{display:grid;}
   .overlay .card{background:var(--panel);border-radius:18px;padding:28px 34px;text-align:center;
     box-shadow:0 24px 60px rgba(0,0,0,.6);max-width:88%;}
@@ -161,13 +248,18 @@
 
   @media (max-width:900px){
     .wrap{padding:12px 12px 34px;}
-    .lobby-grid,.game-grid{grid-template-columns:1fr;}
-    .lobby-head h1{font-size:24px;}
+    .lobby-grid,.game-grid{grid-template-columns:minmax(0,1fr);}
+    .lobby-grid{gap:22px;}
+    .lobby-head h1{font-size:25px;}
     .me-chip{margin-left:0;}
-    .map-grid{grid-template-columns:repeat(2,1fr);gap:10px;}
-    .map-card{padding:9px;}
-    .map-card .desc{display:none;}
-    .map-card h3{font-size:15px;}
+    .stage-info h2{font-size:20px;}
+    .stage-meta{grid-template-columns:1fr;gap:2px;}
+    .map-list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;}
+    .map-row{padding:8px;gap:9px;}
+    .map-row .thumb{width:46px;height:46px;border-radius:8px;}
+    .map-row .nm{font-size:13.5px;}
+    .map-row .trait,.map-row .pace{display:none;}
+    .howto{grid-template-columns:1fr;}
     .seats-top{gap:6px;}
     .seat{padding:6px 8px;gap:6px;}
     .seat .ava{width:27px;height:27px;font-size:15px;border-radius:7px;}
@@ -198,10 +290,29 @@
 
     <div class="lobby-grid">
       <div>
-        <p class="section-label">地图池 · MAP POOL</p>
-        <div class="map-grid" id="mapGrid"></div>
+        <div class="board-frame stage-frame" id="stageFrame">
+          <div class="stage-board" id="stageBoard"></div>
+          <div class="stage-random hidden" id="stageRandom"><span>?</span></div>
+        </div>
+        <div class="stage-info">
+          <h2><span id="stageName"></span><span class="tags" id="stageTags"></span></h2>
+          <p class="desc" id="stageDesc"></p>
+          <div class="seats-legend" id="seatsLegend"></div>
+          <div class="terrain-legend" id="terrainLegend"></div>
+          <div class="stage-meta">
+            <div id="stageStats"></div>
+            <div id="stageFacts"></div>
+          </div>
+        </div>
+        <div class="howto">
+          <div class="blk"><h3>四家轮流走</h3><p>你执<span class="dot" style="background:var(--red)"></span><b>红方</b>在下，队友<span class="dot" style="background:var(--gold)"></span><b>金方</b>在上，蓝、绿在左右。顺序 红→蓝→金→绿。</p></div>
+          <div class="blk"><h3>将死即出局</h3><p><b>将死一家，其全军出局</b>，队友继续打；两家都出局，另一队获胜。混战则活到最后。</p></div>
+          <div class="blk"><h3>升变与计分</h3><p>兵推进到对面两行升变；吃子计分，将死 +20。连续 40 轮无吃子无进兵，按得分判胜负。</p></div>
+        </div>
       </div>
       <div>
+        <p class="section-label">地图池 · MAP POOL</p>
+        <div class="map-list" id="mapList"></div>
         <div class="side-box">
           <div class="opt-row">
             <div class="lab">模式</div>
@@ -227,12 +338,7 @@
             </div>
           </div>
           <button class="start-btn" id="startBtn">开始对局</button>
-          <p class="lobby-note">MVP 先用 AI 补齐四家验证玩法：走法、将军、将死出局、升变、王车易位都是真规则。联机匹配、房间码开黑、观战和段位结算在下一阶段接上。</p>
-        </div>
-        <div class="side-box howto">
-          <p class="section-label" style="margin-bottom:6px">怎么玩</p>
-          你执<span class="dot" style="background:var(--red)"></span><b>红方</b>在下，队友<span class="dot" style="background:var(--gold)"></span><b>金方</b>在上，对手<span class="dot" style="background:var(--blue)"></span>蓝、<span class="dot" style="background:var(--grn)"></span>绿在左右。四家轮流走一步，顺序 红→蓝→金→绿。<br>
-          <b>将死一家，其全军出局</b>，队友继续打；两家都出局，另一队获胜。混战则活到最后。兵推进到对面两行升变；吃子计分，将死 +20 分。连续 40 轮无吃子无进兵，按得分判胜负。
+          <p class="lobby-note">其余三家由 AI 补位，走法、将军、将死出局、升变、王车易位都是真规则。联机匹配、房间码开黑下一步接上。</p>
         </div>
       </div>
     </div>
@@ -243,7 +349,7 @@
     <div class="game-grid">
       <div class="board-col">
         <div class="seats-top" id="seatsTop"></div>
-        <div class="board-wrap" id="boardWrap">
+        <div class="board-wrap board-frame" id="boardWrap">
           <div class="board" id="board"></div>
           <div class="overlay" id="overlay">
             <div class="card">
@@ -317,38 +423,73 @@ function rect(set,r0,r1,c0,c1,except){
   }
   return set;
 }
+function cellSet(list){ var o={}; list.forEach(function(q){ o[key(q[0],q[1])]=true; }); return o; }
 var MAPS = [
   { id:"classic", name:"经典十字", tags:["标准","中速","2v2 首选"], hot:true,
-    desc:"chess.com 式十字棋盘，四军隔空对峙，中路宽阔，适合练配合与包抄。",
-    mask:maskCut(3), walls:{}, inset:0, throne:null },
+    trait:"中路宽阔，练配合与包抄", pace:"中速", contact:"约第 3 轮",
+    stats:{pace:3, open:5, terrain:1}, terrainLabel:"无障碍",
+    desc:"四国棋的标准十字棋盘：四军隔空对峙，中路完全敞开。没有地形帮你挡刀，胜负全看队友配合和包抄时机。",
+    mask:maskCut(3), walls:{}, inset:0, throne:null, wallKind:null, legend:[] },
   { id:"arena", name:"环形竞技场", tags:["快攻","绕行","近身肉搏"],
-    desc:"中央石台堵死中路，四军提前一线集结，只能绕环厮杀，开局即接触。",
-    mask:maskCut(2), walls:rect({},5,8,5,8), inset:1, throne:null },
+    trait:"中央石台堵死中路，绕环厮杀", pace:"快攻", contact:"第 1 轮",
+    stats:{pace:5, open:2, terrain:4}, terrainLabel:"中央石台",
+    desc:"一块石台堵死正中央，四军还提前一线集结。直线冲锋无路可走，只能沿环形通道绕行，开局第一步就可能见血。",
+    mask:maskCut(2), walls:rect({},5,8,5,8), inset:1, throne:null, wallKind:"stone",
+    legend:[["stone","石台 · 不可进入、不可穿越"]] },
   { id:"canyon", name:"双河峡谷", tags:["卡桥","防守反击","马最强"],
-    desc:"两条河十字交叉，只剩四座窄桥。守桥一夫当关，马能跳河、象车望河兴叹。",
-    mask:maskCut(3), inset:0, throne:null,
+    trait:"两条河十字交叉，只剩四座桥", pace:"中速", contact:"约第 2 轮",
+    stats:{pace:3, open:2, terrain:5}, terrainLabel:"河流 + 四座桥",
+    desc:"两条河十字交叉，把棋盘切成四块陆地，只剩四座窄桥相连。守桥一夫当关；马能跳河，车和象只能望河兴叹。",
+    mask:maskCut(3), inset:0, throne:null, wallKind:"water",
     walls:(function(){ var w={};
       rect(w,6,7,3,10,function(r,c){ return c===4||c===9; });
       rect(w,3,10,6,7,function(r,c){ return r===4||r===9; });
-      return w; })() },
+      return w; })(),
+    bridges:cellSet([[6,4],[7,4],[6,9],[7,9],[4,6],[4,7],[9,6],[9,7]]),
+    legend:[["water","河水 · 不可进入"],["bridge","桥 · 唯一通道"]] },
   { id:"throne", name:"中心王座", tags:["抢中心","混战","兵升变快"],
-    desc:"四根石柱环绕金色王座。兵踏上王座立刻升变，中心就是全场最烫手的位置。",
-    mask:maskCut(2), inset:0,
-    walls:(function(){ var w={}; [[4,4],[4,9],[9,4],[9,9]].forEach(function(p){ w[key(p[0],p[1])]=true; }); return w; })(),
-    throne:(function(){ var t={}; rect(t,6,7,6,7); return t; })() },
+    trait:"兵踏上王座立刻升变", pace:"快攻", contact:"约第 2 轮",
+    stats:{pace:4, open:4, terrain:3}, terrainLabel:"王座 + 石柱",
+    desc:"四根石柱环绕金色王座广场。任何兵踏上王座立刻升变——中心是全场最烫手的位置，抢到的人立刻多一个后。",
+    mask:maskCut(2), inset:0, wallKind:"pillar",
+    walls:cellSet([[4,4],[4,9],[9,4],[9,9]]),
+    throne:(function(){ var t={}; rect(t,6,7,6,7); return t; })(),
+    plaza:(function(){ var t={}; rect(t,5,8,5,8); return t; })(),
+    legend:[["throne","王座 · 兵到此升变"],["plaza","广场"],["pillar","石柱 · 不可穿越"]] },
   { id:"fortress", name:"四角要塞", tags:["慢节奏","攻城","双门"],
-    desc:"每家门前一道城墙、两座城门。先出城还是先守门，队友之间得商量好。",
-    mask:maskCut(3), inset:0, throne:null,
+    trait:"每家一道城墙、两座城门", pace:"慢节奏", contact:"约第 3 轮",
+    stats:{pace:2, open:3, terrain:4}, terrainLabel:"城墙 + 城门",
+    desc:"每家门前一道城墙、两座城门。先出城抢地盘，还是先守门等队友？攻城的一方得先想好从哪座门进。",
+    mask:maskCut(3), inset:0, throne:null, wallKind:"fort",
     walls:(function(){ var w={};
       rect(w,10,10,4,9,function(r,c){ return c===5||c===8; });
       rect(w,3,3,4,9,function(r,c){ return c===5||c===8; });
       rect(w,4,9,3,3,function(r,c){ return r===5||r===8; });
       rect(w,4,9,10,10,function(r,c){ return r===5||r===8; });
-      return w; })() },
+      return w; })(),
+    gates:cellSet([[10,5],[10,8],[3,5],[3,8],[5,3],[8,3],[5,10],[8,10]]),
+    legend:[["fort","城墙 · 不可穿越"],["gate","城门 · 出城通道"]] },
   { id:"random", name:"随机地图", tags:["惊喜","全图池"],
-    desc:"从上面五张图里随机抽一张开局，专治只会一张图。",
-    mask:maskCut(3), walls:{}, inset:0, throne:null, random:true }
+    trait:"从五张图里随机抽一张", pace:"看运气", contact:"看抽中",
+    stats:{pace:3, open:3, terrain:3}, terrainLabel:"随机",
+    desc:"从上面五张图里随机抽一张开局，专治只会一张图。抽到哪张，临场再想打法。",
+    mask:maskCut(3), walls:{}, inset:0, throne:null, wallKind:null, legend:[], random:true }
 ];
+function sqClass(map,r,c){
+  if (!map.mask[key(r,c)]) return "void";
+  if (map.walls[key(r,c)]) return map.wallKind || "stone";
+  if (map.throne && map.throne[key(r,c)]) return "throne";
+  var base = (r+c)%2? "d":"l";
+  if (map.bridges && map.bridges[key(r,c)]) return "bridge";
+  if (map.gates && map.gates[key(r,c)]) return base+" gate";
+  if (map.plaza && map.plaza[key(r,c)]) return base+" plaza";
+  return base;
+}
+function playableCount(map){
+  var n=0;
+  for (var r=0;r<N;r++) for (var c=0;c<N;c++) if (playable(map,r,c)) n++;
+  return n;
+}
 
 /* ================= state ================= */
 var S = null; /* game state */
@@ -839,37 +980,71 @@ function playSound(kind){
 var $ = function(id){ return document.getElementById(id); };
 
 function miniPreview(map){
-  var html = "";
+  var src = map.random ? MAPS[0] : map;
   var spawns = {};
-  if (!map.random){
-    var b = startPos(map);
-    for (var i=0;i<N*N;i++) if (b[i]) spawns[i] = b[i].p;
-  }
+  var b = startPos(src);
+  for (var i=0;i<N*N;i++) if (b[i]) spawns[i] = b[i].p;
+  var html = "";
   for (var r=0;r<N;r++) for (var c=0;c<N;c++){
-    var cls;
-    if (!map.mask[key(r,c)]) cls = "void";
-    else if (map.walls[key(r,c)]) cls = "wall";
-    else if (map.throne && map.throne[key(r,c)]) cls = "throne";
-    else cls = (r+c)%2? "d":"l";
-    var style = "";
-    if (spawns[r*N+c]!==undefined) style = " style='background:"+PLAYERS[spawns[r*N+c]].color+"'";
-    html += "<i class='"+cls+"'"+style+"></i>";
+    var cls = sqClass(src,r,c).split(" ")[0];
+    var dot = spawns[r*N+c]!==undefined
+      ? "<b style='background:"+PLAYERS[spawns[r*N+c]].color+"'></b>" : "";
+    html += "<i class='"+cls+"'"+(map.random?" style='opacity:.55'":"")+">"+dot+"</i>";
   }
   return html;
 }
+function renderStage(map){
+  var src = map.random ? MAPS[0] : map;
+  $("stageFrame").className = "board-frame stage-frame theme-"+src.id;
+  var board = startPos(src), html = "";
+  for (var r=0;r<N;r++) for (var c=0;c<N;c++){
+    var pc = board[r*N+c];
+    html += "<div class='sq "+sqClass(src,r,c)+"'>"
+      + (pc? "<span class='piece' style='color:"+PLAYERS[pc.p].color
+              +(map.random?";opacity:.5":"")+"'>"+GLYPH[pc.t]+"</span>" : "")
+      + "</div>";
+  }
+  $("stageBoard").innerHTML = html;
+  $("stageRandom").classList.toggle("hidden", !map.random);
+  $("stageName").textContent = map.name;
+  $("stageDesc").textContent = map.desc;
+  $("stageTags").innerHTML = map.tags.map(function(t,i){
+    return "<span class='tag"+(map.hot&&i===2?" hot":"")+"'>"+t+"</span>"; }).join("");
+  var seats = [[0,"你 · 下"],[1,"左"],[2,(ui.mode==="teams"?"队友 · 上":"上")],[3,"右"]];
+  $("seatsLegend").innerHTML = seats.map(function(x){
+    var pl = PLAYERS[x[0]];
+    return "<span><span class='dot' style='background:"+pl.color+"'></span>"
+      + pl.short+" "+pl.name+"（"+x[1]+"）</span>"; }).join("");
+  $("terrainLegend").innerHTML = map.legend.map(function(x){
+    return "<span><span class='sw "+x[0]+"'></span>"+x[1]+"</span>"; }).join("");
+  var st = map.stats;
+  $("stageStats").innerHTML = [["节奏",st.pace],["开放度",st.open],["地形影响",st.terrain]]
+    .map(function(x){
+      return "<div class='stat'><span>"+x[0]+"</span><span class='bar'><i style='width:"
+        +(x[1]*20)+"%'></i></span><span class='v'>"+x[1]+"/5</span></div>"; }).join("");
+  $("stageFacts").innerHTML =
+      "<div class='fact'><span>可走格</span><b>"+(map.random? "—" : playableCount(map)+" 格")+"</b></div>"
+    + "<div class='fact'><span>首次接触</span><b>"+map.contact+"</b></div>"
+    + "<div class='fact'><span>特殊地形</span><b>"+map.terrainLabel+"</b></div>";
+}
 function renderLobby(){
-  $("mapGrid").innerHTML = MAPS.map(function(m){
-    return "<button class='map-card"+(ui.mapId===m.id?" sel":"")+"' data-map='"+m.id+"'>"
-      + "<span class='mini'>"+miniPreview(m)+"</span>"
-      + "<h3>"+m.name+"<span class='pick'>已选</span></h3>"
-      + "<p class='desc'>"+m.desc+"</p>"
-      + "<span class='tags'>"+m.tags.map(function(t,i){
-          return "<span class='tag"+(m.hot&&i===2?" hot":"")+"'>"+t+"</span>"; }).join("")+"</span>"
+  $("mapList").innerHTML = MAPS.map(function(m){
+    return "<button class='map-row"+(ui.mapId===m.id?" sel":"")+"' data-map='"+m.id+"'>"
+      + "<span class='thumb theme-"+(m.random?MAPS[0].id:m.id)+"'><span class='mini'>"+miniPreview(m)+"</span>"
+      + (m.random? "<span class='q'>?</span>" : "") + "</span>"
+      + "<span class='meta'><span class='nm'>"+m.name+"</span>"
+      + "<span class='trait'>"+m.trait+"</span></span>"
+      + "<span class='pace'>"+m.pace+"</span>"
+      + "<span class='pick'>已选</span>"
       + "</button>";
   }).join("");
-  Array.prototype.forEach.call(document.querySelectorAll(".map-card"),function(el){
-    el.addEventListener("click",function(){ ui.mapId = el.getAttribute("data-map"); renderLobby(); });
+  Array.prototype.forEach.call(document.querySelectorAll(".map-row"),function(el){
+    el.addEventListener("click",function(){
+      ui.mapId = el.getAttribute("data-map");
+      renderLobby();
+    });
   });
+  renderStage(mapById(ui.mapId));
 }
 function segWire(id,fn){
   Array.prototype.forEach.call($(id).querySelectorAll("button"),function(b){
@@ -923,6 +1098,7 @@ function bubble(p,text){
 
 function renderBoard(){
   var map = S.map, html = "";
+  $("boardWrap").className = "board-wrap board-frame theme-"+map.id;
   var legalTargets = {};
   if (ui.selected){
     ui.legalCache.forEach(function(m){
@@ -936,11 +1112,7 @@ function renderBoard(){
     }
   });
   for (var r=0;r<N;r++) for (var c=0;c<N;c++){
-    var cls = "sq ";
-    if (!map.mask[key(r,c)]) cls += "void";
-    else if (map.walls[key(r,c)]) cls += "wall";
-    else if (map.throne && map.throne[key(r,c)]) cls += "throne";
-    else cls += (r+c)%2? "d":"l";
+    var cls = "sq " + sqClass(map,r,c);
     if (S.lastMove && ((S.lastMove.fr===r&&S.lastMove.fc===c)||(S.lastMove.tr===r&&S.lastMove.tc===c))) cls += " last";
     if (ui.selected && ui.selected[0]===r && ui.selected[1]===c) cls += " sel";
     if (checkedKings[key(r,c)]) cls += " check";
@@ -1072,7 +1244,7 @@ function toLobby(){
 $("seatsTop").innerHTML = "<div class='seat'></div><div class='seat'></div><div class='seat'></div>";
 renderLobby();
 updateMeChip();
-segWire("modeSeg", function(v){ ui.mode = v; });
+segWire("modeSeg", function(v){ ui.mode = v; renderLobby(); });
 segWire("diffSeg", function(v){ ui.diff = v; });
 segWire("timeSeg", function(v){ ui.time = +v; });
 $("startBtn").addEventListener("click", enterGame);
