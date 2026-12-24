@@ -1328,6 +1328,37 @@
   .hall-table.idle.open:hover .ht-board,
   .hall-table.idle.open:focus-within .ht-board{opacity:.8;}
   .hall-table.playing{opacity:1;}
+  /* your name in the hall head: flush input, saved on this device */
+  .name-box{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none;
+    background:rgba(0,0,0,.32);border-radius:999px;padding:4px 6px 4px 14px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08);}
+  .name-box span{font-size:12.5px;font-weight:700;color:var(--ink3);white-space:nowrap;}
+  .name-box input{width:128px;min-width:0;background:rgba(255,255,255,.07);border:none;
+    border-radius:999px;padding:7px 12px;font-size:14.5px;font-weight:700;color:var(--ink);
+    font-family:inherit;outline:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.1);}
+  .name-box input::placeholder{color:var(--ink3);font-weight:600;}
+  .name-box input:focus{background:rgba(255,255,255,.12);
+    box-shadow:inset 0 0 0 2px rgba(129,182,76,.85);}
+  .lobby-head .me-mini{margin-left:0;}
+  .hall-newtable:disabled{opacity:.45;cursor:default;transform:none;}
+  /* a live table: tap a player's avatar to spectate (or resume your game) */
+  .ht-seat.spectate,.ht-seat.resume{cursor:pointer;width:100%;}
+  .ht-seat.spectate .hall-ava,.ht-seat.resume .hall-ava{transition:transform .16s,box-shadow .16s;}
+  .ht-seat.spectate:hover .hall-ava,.ht-seat.resume:hover .hall-ava{transform:translateY(-2px) scale(1.06);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 0 3px rgba(129,182,76,.95),
+      0 0 0 7px rgba(129,182,76,.18),0 10px 20px rgba(0,0,0,.45);}
+  .ht-seat.spectate:hover .ht-name,.ht-seat.resume:hover .ht-name{color:#d8f0b8;}
+  .ht-seat.spectate .ht-sub{color:#bfe39a;font-weight:700;}
+  .watch-tag{position:absolute;top:-7px;right:-16px;z-index:2;background:var(--green);
+    color:#fff;font-size:10px;font-weight:900;line-height:1;border-radius:999px;
+    padding:3px 7px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.45);}
+  @media (max-width:900px){
+    .lobby-head .me-mini{display:none;}
+    .name-box{padding:3px 4px 3px 11px;gap:6px;}
+    .name-box span{font-size:11.5px;}
+    .name-box input{width:104px;font-size:16px;padding:6px 10px;}
+    .watch-tag{right:-13px;font-size:9px;padding:2px 6px;}
+  }
   .hall-table.live .ht-center{filter:none;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(0,0,0,.4),
       inset 0 0 26px rgba(0,0,0,.32),0 12px 28px rgba(0,0,0,.46),
@@ -1341,6 +1372,7 @@
   <section id="lobby">
     <div class="lobby-head">
       <h1 id="lobbyTitle">Tap an empty seat, <span class="accent">or start your own table</span></h1>
+      <label class="name-box"><span id="nameLab">名字</span><input id="myNameInput" maxlength="14" autocomplete="nickname" placeholder="输入你的名字" aria-label="你的名字" /></label>
       <div class="me-mini">
         <span class="rating" id="ratingVal">1200</span>
         <span id="recordVal">0W 0L</span>
@@ -1817,6 +1849,7 @@ var ui = { mapId:"duel-river", mode:"duel", diff:"normal", time:0,
            rating:1200, wins:0, losses:0, sound:true, fastAI:false,
            hintMove:null, bubbles:{}, suppressClick:false,
            seat:0, names:[null,null,null,null], ratings:[null,null,null,null],
+           myName:loadSavedName(),
            fromHall:false,
            selMap:{ quad:"throne", duel:"duel-river" } };
 var audioCtx = null;
@@ -1825,8 +1858,37 @@ var audioCtx = null;
    flipped so their own army is at the bottom. */
 var net = { active:false, role:null, seat:0, tableNo:0, peer:null, conn:null,
             connected:false, started:false, status:"idle", lastSeen:0,
-            restartArm:false, joinTimer:null };
+            restartArm:false, joinTimer:null,
+            names:[null,null,null,null], spectators:[], spectatorCount:0,
+            playerConnected:true };
 function mySeat(){ return net.active ? net.seat : ui.seat; }
+function isSpectator(){ return net.active && net.role==="spectator"; }
+/* display names: typed in the hall, kept on this device, shared with the
+   table so seats / game / spectate all show who is who. Names arriving
+   from a peer are untrusted — strip markup characters and cap length. */
+function cleanName(v){
+  if (typeof v!=="string") return "";
+  v = v.replace(/[<>&"'`\\]/g,"").replace(/[\u0000-\u001f\u007f]/g," ")
+       .replace(/\s+/g," ").trim();
+  return Array.from(v).slice(0,14).join("");
+}
+function loadSavedName(){
+  try{ return cleanName(localStorage.getItem("siguo-chess-my-name")||""); }
+  catch(e){ return ""; }
+}
+function saveMyName(){
+  try{
+    if (ui.myName) localStorage.setItem("siguo-chess-my-name", ui.myName);
+    else localStorage.removeItem("siguo-chess-my-name");
+  }catch(e){}
+}
+function applyNetNames(names){
+  if (!Array.isArray(names)) return;
+  [0,2].forEach(function(p){
+    var n = cleanName(names[p]);
+    if (n) net.names[p] = n;
+  });
+}
 function oppSeat(){ return mySeat()===0 ? 2 : 0; }
 /* board orientation: your army always sits at the bottom, whichever chair
    you took. viewRC maps a board square to display [row,col] indices;
@@ -1875,9 +1937,13 @@ var FACTION_AI = [
   { zh:"青山", en:"Qingshan", rating:1195 }
 ];
 function pName(p){
-  if (net.active && (p===0||p===2))
-    return p===mySeat() ? L("你","You") : L("朋友","Friend");
-  if (p===mySeat()) return L("你","You");
+  if (net.active && (p===0||p===2)){
+    if (isSpectator())
+      return net.names[p] || (p===0 ? L("红方玩家","Red player") : L("金方玩家","Gold player"));
+    if (p===mySeat()) return ui.myName || L("你","You");
+    return net.names[p] || L("朋友","Friend");
+  }
+  if (p===mySeat()) return ui.myName || L("你","You");
   if (ui.names[p]) return ui.lang==="en" ? ui.names[p].en : ui.names[p].zh;
   return ui.lang==="en" ? FACTION_AI[p].en : FACTION_AI[p].zh;
 }
@@ -2363,6 +2429,7 @@ function sqName(r,c){ var b=(S&&S.map)?boundsOf(S.map):[0,13,0,13];
   return "abcdefghijklmn"[c-b[2]] + (b[1]-r+1); }
 
 function doMove(m,promoType,remote){
+  if (isSpectator()) return;
   var p = S.turn;
   if (net.active && !remote && p===mySeat() && !net.connected){ netNotice(); return; }
   var pc = pieceAt(S.board,m.fr,m.fc);
@@ -2450,6 +2517,7 @@ function doMove(m,promoType,remote){
     netSend({ t:"move", fr:m.fr, fc:m.fc, tr:m.tr, tc:m.tc,
               promo:m.promote ? (promoType||"q") : null,
               clocks:S.clocks, think:S.think });
+  broadcastSpectators();
   maybeAI();
 }
 function respawnCamps(){
@@ -2499,7 +2567,7 @@ function eliminate(p,reason,byWhom){
   S.log.push({ p:p, sys:true, kind:"elim", reason:reason });
   addChat({ sys:"elim", p:p, reason:reason });
   playSound("mate");
-  if (p===mySeat()) S.userDead = true;
+  if (p===mySeat() && !isSpectator()) S.userDead = true;
   /* win check */
   var aliveTeams = {};
   [0,1,2,3].forEach(function(q){ if (S.alive[q]) aliveTeams[teamOf(q)] = true; });
@@ -2546,10 +2614,14 @@ function finishGame(silent){
                        : L("对方队笑到最后。再开一局，把场子找回来。","The other team has the last laugh. Run it back and settle the score.");
     if (S.userDead && userTeamWon) text = L("你先出局，但队友"+pName((mySeat()+2)%4)+"替你把这桌赢了下来！",
       "You went out first, but your teammate "+pName((mySeat()+2)%4)+" won the table for you!");
+  } else if (ui.mode==="duel" && isSpectator()) {
+    title = L(pShort(S.result)+" "+pName(S.result)+" 获胜", pShort(S.result)+" "+pName(S.result)+" wins");
+    text = L("观战结束。回大厅看看别的桌子，或者等他们再来一局——你还在这桌看着。",
+             "Spectating over. Head back to the hall, or stay — if they rematch, you keep watching.");
   } else if (ui.mode==="duel" && net.active) {
-    title = S.result===mySeat() ? L("你赢了！","You win!") : L("朋友获胜","Your friend wins");
+    title = S.result===mySeat() ? L("你赢了！","You win!") : L(pName(oppSeat())+" 获胜",pName(oppSeat())+" wins");
     text = S.result===mySeat() ? L("真人单挑拿下！点「再来一局」，同图再战。","You take the human duel! Tap Play again for a rematch on this map.")
-                        : L("这一局输给朋友了。点「再来一局」，同图复仇。","Your friend takes this one. Tap Play again for a rematch.");
+                        : L("这一局输给"+pName(oppSeat())+"了。点「再来一局」，同图复仇。","That one went to "+pName(oppSeat())+". Tap Play again for a rematch.");
   } else if (ui.mode==="duel") {
     title = S.result===mySeat() ? L("你赢了！","You win!") : L(pShort(oppSeat())+" AI 获胜",pShort(oppSeat())+" AI wins");
     text = S.result===mySeat() ? L("单挑拿下，段位分 +"+gain+"。换张图再打一局？","Duel won. Rating +"+gain+". Another map, another duel?")
@@ -2568,22 +2640,29 @@ function finishGame(silent){
   var stats = L("本局得分 ","Final score ")
     + activePlayers().map(function(i){ return pShort(i)+" "+S.scores[i]; }).join(" · ")
     + "<br><span style='color:var(--ink3);font-size:12.5px'>"
-    + L("用时 "+dur+" · 共 "+plies+" 手 · 你吃掉 "+S.capturedBy[mySeat()].length+" 子"
-        + (S.jungleKills[mySeat()].length? " · 水果 "+S.jungleKills[mySeat()].length+" 颗" : "")
-        + (S.hintsUsed? " · 用了 "+S.hintsUsed+" 次提示" : ""),
-        "Time "+dur+" · "+plies+" moves · you captured "+S.capturedBy[mySeat()].length+" pieces"
-        + (S.jungleKills[mySeat()].length? " · "+S.jungleKills[mySeat()].length+" fruit eaten" : "")
-        + (S.hintsUsed? " · "+S.hintsUsed+" hint(s) used" : ""))
+    + (isSpectator()
+        ? L("用时 "+dur+" · 共 "+plies+" 手",
+            "Time "+dur+" · "+plies+" moves")
+        : L("用时 "+dur+" · 共 "+plies+" 手 · 你吃掉 "+S.capturedBy[mySeat()].length+" 子"
+            + (S.jungleKills[mySeat()].length? " · 水果 "+S.jungleKills[mySeat()].length+" 颗" : "")
+            + (S.hintsUsed? " · 用了 "+S.hintsUsed+" 次提示" : ""),
+            "Time "+dur+" · "+plies+" moves · you captured "+S.capturedBy[mySeat()].length+" pieces"
+            + (S.jungleKills[mySeat()].length? " · "+S.jungleKills[mySeat()].length+" fruit eaten" : "")
+            + (S.hintsUsed? " · "+S.hintsUsed+" hint(s) used" : "")))
     + "</span>";
   setStatus("<b>"+title+"</b>");
+  $("ovAgain").style.display = isSpectator() ? "none" : "";
   showOverlay(title, text + "<br>" + stats);
-  if (!silent) playSound(userTeamWon? "win":"lose");
+  if (!silent) playSound(isSpectator() ? "mate" : userTeamWon? "win":"lose");
 }
 function turnStatus(lastM){
   var p = S.turn, pl = PLAYERS[p];
   var check = inCheck(S.board,S.map,p);
   var dots = "<span class='thinking'><i></i><i></i><i></i></span>";
-  var head = p===mySeat()
+  var head = isSpectator()
+           ? L("<b>观战中</b> · 轮到"+pShort(p)+" "+pName(p)+"走",
+               "<b>Spectating</b> · "+pShort(p)+" "+pName(p)+" to move") + dots
+           : p===mySeat()
            ? L("<b>轮到你走</b>（"+pShort(p)+"）","<b>Your move</b> ("+pShort(p)+")")
            : "<b>"+pShort(p)+" "+pName(p)+"</b> " + L("思考中","is thinking") + dots;
   if (ui.mode==="teams" && p===(mySeat()+2)%4)
@@ -2593,8 +2672,11 @@ function turnStatus(lastM){
   if (net.active && !net.connected && !S.over)
     head += "　<span style='color:#ff8a7a;font-weight:800'>"
       + L("连接已断开","Disconnected") + "</span>";
+  else if (isSpectator() && !net.playerConnected && !S.over)
+    head += "　<span style='color:#ff8a7a;font-weight:800'>"
+      + L("有一方断线了","A player disconnected") + "</span>";
   if (check) head += "　<span style='color:#ff8a7a;font-weight:800'>"
-    + (p===mySeat() ? L("将军！必须解将","Check! Get your king out") : L("将军！","Check!")) + "</span>";
+    + (!isSpectator() && p===mySeat() ? L("将军！必须解将","Check! Get your king out") : L("将军！","Check!")) + "</span>";
   var flash = S.flash
     ? "<b style='color:#ffd98a'>" + (ui.lang==="en" ? S.flash.en : S.flash.zh) + "</b> · " : "";
   return flash + head;
@@ -3001,7 +3083,7 @@ function renderBoard(){
     var pc = pieceAt(S.board,r,c);
     var camp = campAt[key(r,c)];
     if (camp) cls += campClass(camp.kind);
-    if (pc && pc.p===mySeat() && S.turn===mySeat() && !S.over && !ui.busy) cls += " movable";
+    if (!isSpectator() && pc && pc.p===mySeat() && S.turn===mySeat() && !S.over && !ui.busy) cls += " movable";
     if (legalTargets[key(r,c)]) cls += " movable";
     var inner = "";
     if (legalTargets[key(r,c)]){
@@ -3030,7 +3112,7 @@ function renderBoard(){
                           : L(" 马步"," knight leap")) : "")
                       +(pc.ap? (pc.t==="b"? L(" 车步"," rook move") : L(" 象步"," bishop move")) : "")
                 : map.walls[key(r,c)]? L(" 障碍"," blocked") : L(" 空"," empty"));
-    var interactive = (pc && pc.p===mySeat()) || legalTargets[key(r,c)];
+    var interactive = !isSpectator() && ((pc && pc.p===mySeat()) || legalTargets[key(r,c)]);
     html += "<div class='"+cls+"' data-r='"+r+"' data-c='"+c+"'"
       + (interactive? " role='button' tabindex='-1' aria-label='"+label+"'" : "")
       + ">"+inner+"</div>";
@@ -3047,9 +3129,12 @@ function renderPanel(){
     : ui.mode==="teams"? L("2v2 组队","2v2 Teams") : L("四人混战","Free-for-all");
   $("panelMap").textContent = "· " + mf(S.map,"name");
   var boxes;
-  if (ui.mode==="duel" && net.active){
-    boxes = [ {k:L("你（"+pShort(mySeat())+"）","You ("+pShort(mySeat())+")"), v:S.scores[mySeat()]},
-              {k:L("朋友（"+pShort(oppSeat())+"）","Friend ("+pShort(oppSeat())+")"), v:S.scores[oppSeat()]} ];
+  if (ui.mode==="duel" && isSpectator()){
+    boxes = [ {k:pShort(0)+" "+pName(0), v:S.scores[0]},
+              {k:pShort(2)+" "+pName(2), v:S.scores[2]} ];
+  } else if (ui.mode==="duel" && net.active){
+    boxes = [ {k:(ui.myName || L("你","You"))+"（"+pShort(mySeat())+"）", v:S.scores[mySeat()]},
+              {k:pName(oppSeat())+"（"+pShort(oppSeat())+"）", v:S.scores[oppSeat()]} ];
   } else if (ui.mode==="duel"){
     boxes = [ {k:L("你（"+pShort(mySeat())+"）","You ("+pShort(mySeat())+")"), v:S.scores[mySeat()]},
               {k:pShort(oppSeat())+" "+pName(oppSeat()), v:S.scores[oppSeat()]} ];
@@ -3088,8 +3173,11 @@ function renderPanel(){
                         : L("水果等待空位刷新","fruit waiting for a free camp"))
         : L("营地全满","all camps up"))
     + "</span><span class='dim'>"
-    + L("你已吃水果 "+S.jungleKills[mySeat()].length+" 颗 · 变身棋子 "+myBuffed,
-        "Fruit eaten "+S.jungleKills[mySeat()].length+" · transformed pieces "+myBuffed)
+    + (isSpectator()
+        ? L(pShort(mySeat())+"已吃水果 "+S.jungleKills[mySeat()].length+" 颗 · 变身棋子 "+myBuffed,
+            pShort(mySeat())+" fruit eaten "+S.jungleKills[mySeat()].length+" · transformed "+myBuffed)
+        : L("你已吃水果 "+S.jungleKills[mySeat()].length+" 颗 · 变身棋子 "+myBuffed,
+            "Fruit eaten "+S.jungleKills[mySeat()].length+" · transformed pieces "+myBuffed))
     + "</span>";
   $("moves").innerHTML = S.log.map(function(e,i){
     return "<div class='mv"+(i===S.log.length-1?" cur":"")+"'><span class='no'>"+(e.sys? "—" : e.no+".")+"</span><span>"
@@ -3100,16 +3188,20 @@ function renderPanel(){
   $("chat").innerHTML = S.chat.map(function(m){ return "<div>"+chatHTML(m)+"</div>"; }).join("");
   $("chat").scrollTop = $("chat").scrollHeight;
   $("undoBtn").disabled = net.active || S.history.length===0 || ui.busy;
-  $("restartBtn").textContent = net.active
+  $("restartBtn").disabled = isSpectator();
+  $("restartBtn").textContent = isSpectator() ? L("观战中","Watching")
+    : net.active
     ? (net.restartArm ? L("确认重开？","Confirm restart?") : L("重开","Restart"))
     : L("重开","Restart");
+  $("phrases").style.display = isSpectator() ? "none" : "";
   renderNetBar();
   $("barUndo").disabled = $("undoBtn").disabled;
   updateToolButtons();
   $("resignBtn").textContent = ui.resignArm? L("确认认输？","Confirm resign?") : L("认输","Resign");
   $("barResignLab").textContent = ui.resignArm? L("确认认输？","Confirm?") : L("认输","Resign");
   $("barResign").classList.toggle("armed", !!ui.resignArm);
-  $("barResign").disabled = S.over;
+  $("resignBtn").disabled = isSpectator() || S.over;
+  $("barResign").disabled = isSpectator() || S.over;
 }
 function renderAll(){ renderSeats(); renderBoard(); renderPanel(); }
 function setStatus(html){ $("status").innerHTML = html; }
@@ -3191,7 +3283,9 @@ function chatHTML(m){
              "40 rounds with no capture or pawn move — decided on points.");
   if (m.sys==="open"){
     var map = mapById(m.mapId);
-    var modeTxt = m.mode==="duel" && net.active ? L("真人 1v1，你执"+pShort(mySeat()),"human 1v1, you play "+pShort(mySeat()))
+    var modeTxt = m.mode==="duel" && isSpectator() ? L("真人 1v1 观战，"+pName(0)+"（红） vs "+pName(2)+"（金），你在看"+pShort(mySeat())+"视角",
+          "human 1v1 spectating, "+pName(0)+" (Red) vs "+pName(2)+" (Gold), viewing from "+pShort(mySeat()))
+      : m.mode==="duel" && net.active ? L("真人 1v1，你执"+pShort(mySeat()),"human 1v1, you play "+pShort(mySeat()))
       : m.mode==="duel" ? L("1v1 单挑，你执"+pShort(mySeat())+" vs "+pName(oppSeat()),
                             "1v1 duel, you play "+pShort(mySeat())+" vs "+pName(oppSeat()))
       : m.mode==="teams" ? L("2v2 组队，你执"+pShort(mySeat())+"，对家"+pName((mySeat()+2)%4)+"是队友",
@@ -3200,7 +3294,7 @@ function chatHTML(m){
     return ui.lang==="en" ? "Game on! Map: "+mf(map,"name")+" — "+modeTxt+"."
                           : "开桌！地图「"+mf(map,"name")+"」，"+modeTxt+"。";
   }
-  var who = m.who===mySeat() ? L("你","You") : pName(m.who);
+  var who = !isSpectator() && m.who===mySeat() ? (ui.myName || L("你","You")) : pName(m.who);
   var esc = function(t){ return String(t).replace(/[&<>"']/g, function(ch){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]; }); };
   var text = m.replyIdx!==undefined ? aiReplies()[m.replyIdx]
@@ -3316,7 +3410,8 @@ function updateToolButtons(){
       ? L("音效开，点按关闭","Sound on, tap to mute")
       : L("音效关，点按开启","Sound off, tap to unmute"));
   }
-  $("speedBtn").textContent = net.active ? L("真人对战","Human vs human")
+  $("speedBtn").textContent = isSpectator() ? L("观战中","Spectating")
+    : net.active ? L("真人对战","Human vs human")
     : ui.fastAI ? L("AI 速度 快速","AI speed fast") : L("AI 速度 正常","AI speed normal");
   $("speedBtn").disabled = net.active;
 }
@@ -3355,6 +3450,7 @@ function showHint(){
 
 /* ================= interaction ================= */
 function onSquare(r,c){
+  if (isSpectator()) return;
   if (!S || S.over || ui.busy || S.turn!==mySeat() || !S.alive[mySeat()]) return;
   if (net.active && !net.connected){ netNotice(); return; }
   var pc = pieceAt(S.board,r,c);
@@ -3478,6 +3574,9 @@ function applyLang(){
   renderLobbyHeads();
   segLabels("timeSeg", en ? {"0":"No clock","300":"5 min","600":"10 min"}
                           : {"0":"不限时","300":"5 分钟","600":"10 分钟"});
+  $("nameLab").textContent = en ? "Name" : "名字";
+  $("myNameInput").placeholder = en ? "Your name" : "输入你的名字";
+  $("myNameInput").setAttribute("aria-label", en ? "Your name" : "你的名字");
   $("undoBtn").textContent = en ? "Undo" : "悔棋";
   $("barOptLab").textContent = en ? "Options" : "选项";
   $("barUndoLab").textContent = en ? "Undo" : "悔棋";
@@ -3627,8 +3726,9 @@ function hallOpenSeats(t){
   if (r) return r.started ? 0 : 1;
   return hallEmptyCount(t);
 }
-function remoteSeatHTML(pos, faction, joinNo){
+function remoteSeatHTML(pos, faction, joinNo, spectateNo, displayName){
   var fac = PLAYERS[faction];
+  var who = displayName || L("真人玩家","Human player");
   if (joinNo){
     return "<button class='ht-seat pos-"+pos+" empty' data-join='"+joinNo+"'"
       + " aria-label='"+L("空位，执"+fac.short+"，点我加入真人对战","Empty seat, play "+pShort(faction)+", tap to join the human game")+"'>"
@@ -3637,10 +3737,23 @@ function remoteSeatHTML(pos, faction, joinNo){
       + "<span class='ht-sub'>"+pShort(faction)+" · "+L("点我加入","Tap to join")+"</span>"
       + "</button>";
   }
+  if (spectateNo){
+    /* game already started: tap either player's avatar to spectate,
+       from that player's side of the board */
+    return "<button class='ht-seat pos-"+pos+" spectate' data-spectate='"+spectateNo
+      + "' data-view='"+faction+"'"
+      + " aria-label='"+L(who+"，"+fac.short+"，点头像进入观战",who+", "+pShort(faction)+", tap avatar to spectate")+"'>"
+      + "<span class='hall-ava' style='background:linear-gradient(150deg,#f0a04e,#b8641a);--pc:#fff'>"
+      + pieceSVG("k") + "<span class='fac' style='background:"+fac.color+"'></span>"
+      + "<span class='watch-tag'>"+L("观战","Watch")+"</span></span>"
+      + "<span class='ht-name'>"+who+"</span>"
+      + "<span class='ht-sub'>"+pShort(faction)+" · "+L("点头像观战","Tap avatar to watch")+"</span>"
+      + "</button>";
+  }
   return "<div class='ht-seat pos-"+pos+"'>"
     + "<span class='hall-ava' style='background:linear-gradient(150deg,#f0a04e,#b8641a);--pc:#fff'>"
     + pieceSVG("k") + "<span class='fac' style='background:"+fac.color+"'></span></span>"
-    + "<span class='ht-name'>"+L("真人玩家","Human player")+"</span>"
+    + "<span class='ht-name'>"+who+"</span>"
     + "<span class='ht-sub'>"+pShort(faction)+" · "+L("真人","Human")+"</span></div>";
 }
 function hallSeatHTML(t,seat,ix){
@@ -3649,7 +3762,8 @@ function hallSeatHTML(t,seat,ix){
   var ready = t.status==="ready" && seat.occ
     ? "<span class='ready-check'>✓</span>" : "";
   if (!seat.occ){
-    var canSit = hallSeatedId===null && t.status!=="playing";
+    var canSit = t.status!=="playing" && hallSeatedId!==t.id
+              && hallCanLeaveCurrent();
     return "<button class='ht-seat pos-"+seat.pos+" empty"+just+"' data-table='"+t.id
       + "' data-seat='"+ix+"'" + (canSit?"":" disabled")
       + " aria-label='"+L("空位，执"+fac.short+"，点我坐下","Empty seat, play "+pShort(seat.faction)+", tap to sit")+"'>"
@@ -3658,20 +3772,46 @@ function hallSeatHTML(t,seat,ix){
       + "<span class='ht-sub'>"+pShort(seat.faction)+" · "+L("点我坐下","Tap to sit")+"</span>"
       + "</button>";
   }
+  var resume = t.status==="playing" && hallSeatedId===t.id;
+  var openTag = resume ? "<button class='ht-seat pos-"+seat.pos+" resume"+just
+        + (seat.occ.me?" me":"")+"' data-resume='1' aria-label='"
+        + L("点头像回到对局","Tap avatar to return to the game")+"'>"
+      : "<div class='ht-seat pos-"+seat.pos+just+(seat.occ.me?" me":"")+"'>";
+  var closeTag = resume ? "</button>" : "</div>";
+  var watchTag = resume
+    ? "<span class='watch-tag'>"+L("回对局","Resume")+"</span>" : "";
   if (seat.occ.me){
-    return "<div class='ht-seat pos-"+seat.pos+" me"+just+"'>" + ready
+    return openTag + ready
       + "<span class='hall-ava' style='background:linear-gradient(150deg,#f06a5e,#b02a20);--pc:#fff'>"
-      + pieceSVG("k") + "<span class='fac' style='background:"+fac.color+"'></span></span>"
-      + "<span class='ht-name'>"+L("你","You")+"</span>"
-      + "<span class='ht-sub'>★"+ui.rating+" · "+pShort(seat.faction)+"</span></div>";
+      + pieceSVG("k") + "<span class='fac' style='background:"+fac.color+"'></span>"
+      + watchTag + "</span>"
+      + "<span class='ht-name'>"+(ui.myName || L("你","You"))+"</span>"
+      + "<span class='ht-sub'>★"+ui.rating+" · "+pShort(seat.faction)
+      + (resume ? " · "+L("点头像回对局","Tap avatar to resume") : "")+"</span>" + closeTag;
   }
   var o = seat.occ;
-  return "<div class='ht-seat pos-"+seat.pos+just+"'>" + ready
+  return openTag + ready
     + "<span class='hall-ava' style='background:linear-gradient(150deg,"+o.c1+","+o.c2+");--pc:#fff'>"
-    + pieceSVG(o.piece) + "<span class='fac' style='background:"+fac.color+"'></span></span>"
+    + pieceSVG(o.piece) + "<span class='fac' style='background:"+fac.color+"'></span>"
+    + watchTag + "</span>"
     + "<span class='ht-name'>"+(ui.lang==="en"?o.en:o.zh)+"</span>"
     + "<span class='ht-sub'>★"+o.rating+" · "+pShort(seat.faction)
-    + " <span class='ai-tag'>AI</span></span></div>";
+    + " <span class='ai-tag'>AI</span>"
+    + (resume ? " · "+L("点头像回对局","Tap avatar to resume") : "")+"</span>" + closeTag;
+}
+/* No Stand up button: before your game starts, tapping another table
+   (empty seat, join, spectate, quick seat) leaves your current table
+   automatically. A game in progress keeps you seated. */
+function hallCanLeaveCurrent(){
+  if (hallSeatedId===null) return true;
+  var t = hallTableById(hallSeatedId);
+  return !t || t.status!=="playing";
+}
+function leaveCurrentTableIfNotStarted(){
+  if (hallSeatedId===null) return true;
+  if (!hallCanLeaveCurrent()) return false;
+  standUp();
+  return true;
 }
 function hallFilterMatch(t){
   if (hallFilter==="4") return t.size===4;
@@ -3680,6 +3820,7 @@ function hallFilterMatch(t){
 }
 function renderHall(){
   var grid = $("hallGrid"); if (!grid) return;
+  var gridScroll = grid.scrollTop;
   Array.prototype.forEach.call($("hallFilter").querySelectorAll("button"),function(b){
     var f = b.getAttribute("data-f");
     b.textContent = f==="2" ? L("2 人桌","2-player")
@@ -3690,11 +3831,12 @@ function renderHall(){
   $("hallQuick").textContent = L("快速入座","Quick seat");
   $("hallRefresh").textContent = probing ? L("刷新中…","Refreshing…")
                                           : L("刷新大厅","Refresh");
-  $("hallQuick").disabled = hallSeatedId!==null || joiningNo!==0;
+  $("hallQuick").disabled = joiningNo!==0 || !hallCanLeaveCurrent();
   $("hallRefresh").disabled = hallSeatedId!==null || probing;
+  $("hallNewTable").disabled = joiningNo!==0 || !hallCanLeaveCurrent();
   $("hallNote").innerHTML = (hallMsg ? "<b>"+hallMsg+"</b> " : "") + L(
-    "有人坐着等的桌子，点对面<b>空位</b>直接加入真人对战，不用邀请码。想自己开桌点 <a href='#newTable' class='hall-to-map'><b>＋ New table</b></a>：选地图、时间，开桌后你<b>直接进桌坐下等来人</b>。空桌点空位坐下后，也可以叫 AI 陪打。",
-    "See someone waiting at a table? Tap the <b>empty seat</b> opposite to join their human game — no invite code. Or tap <a href='#newTable' class='hall-to-map'><b>＋ New table</b></a>, pick a map and clock, and you <b>sit down at your own table and wait</b> for someone to join. At an empty table you can also sit and invite AI.");
+    "有人坐着等的桌子，点对面<b>空位</b>直接加入真人对战，不用邀请码。<b>已经开局</b>的彩色桌子，点任意玩家<b>头像</b>进去观战。想自己开桌点 <a href='#newTable' class='hall-to-map'><b>＋ New table</b></a>：选地图、时间，开桌后你<b>直接进桌坐下等来人</b>。还没开局时点其他桌子，会自动离开当前桌。",
+    "See someone waiting at a table? Tap the <b>empty seat</b> opposite to join their human game — no invite code. On a coloured table where the <b>game has started</b>, tap any player's <b>avatar</b> to spectate. Or tap <a href='#newTable' class='hall-to-map'><b>＋ New table</b></a>, pick a map and clock, and you <b>sit down at your own table and wait</b>. Before your game starts, tapping another table leaves your current one automatically.");
   var shown = hallTables.filter(hallFilterMatch);
   var openTables = shown.filter(function(t){ return hallOpenSeats(t)>0 && t.status!=="playing"; });
   var openSeats = openTables.reduce(function(a,t){ return a+hallOpenSeats(t); },0);
@@ -3713,7 +3855,9 @@ function renderHall(){
     var statusCls = (t.status==="playing" || (remote && remote.started)) ? "playing"
                   : t.status==="ready" || t.status==="finished" ? "ready"
                   : empty===t.size && !seatedHere && !remote ? "empty" : "";
-    var statusTxt = joiningNo===t.no && t.size===2 ? L("加入中…","Joining…")
+    var statusTxt = joiningNo===t.no && t.size===2
+                  ? (net.role==="spectator" ? L("进入观战…","Entering spectate…")
+                                            : L("加入中…","Joining…"))
                   : hosting ? L("等真人加入","Waiting for a human")
                   : remote && remote.started ? L("对局中","In game")
                   : remote ? L("等真人加入","Waiting for a human")
@@ -3727,8 +3871,11 @@ function renderHall(){
     if (remote){
       /* the host sits at the bottom (Red); the empty Gold seat on top
          is the one you tap to join — no code needed */
-      seats.bottom = remoteSeatHTML("bottom", 0, 0);
-      seats.top = remote.started ? remoteSeatHTML("top", 2, 0)
+      var rNames = remote.names || [];
+      seats.bottom = remote.started
+        ? remoteSeatHTML("bottom", 0, 0, t.no, rNames[0])
+        : remoteSeatHTML("bottom", 0, 0, 0, rNames[0]);
+      seats.top = remote.started ? remoteSeatHTML("top", 2, 0, t.no, rNames[2])
                                  : remoteSeatHTML("top", 2, t.no);
     } else {
       t.seats.forEach(function(seat,ix){ seats[seat.pos] = hallSeatHTML(t,seat,ix); });
@@ -3739,37 +3886,34 @@ function renderHall(){
       + (seats.right||"<span></span>") + (seats.bottom||"");
     var foot;
     if (hosting)
-      foot = "<span>"+L("已进桌，坐等真人点空位加入","Seated — waiting for a human to tap the empty seat")+"</span>"
-           + "<button class='ht-stand' id='hallStand'>"+L("起来","Stand up")+"</button>";
+      foot = "<span>"+L("已进桌，坐等真人点空位加入 · 点其他桌子自动离开","Seated — waiting for a human · tap another table to leave")+"</span>";
     else if (seatedHere && t.status==="seated")
-      foot = "<span>"+L("还没给你配机器人","No robot assigned yet")+"</span>"
+      foot = "<span>"+L("还没给你配机器人 · 点其他桌子自动离开","No robot assigned yet · tap another table to leave")+"</span>"
            + "<span class='ht-actions'>"
-           + "<button class='ht-invite' id='hallInviteAI'>"+L("叫 AI 陪打","Invite AI")+"</button>"
-           + "<button class='ht-stand' id='hallStand'>"+L("起来","Stand up")+"</button></span>";
+           + "<button class='ht-invite' id='hallInviteAI'>"+L("叫 AI 陪打","Invite AI")+"</button></span>";
     else if (seatedHere && t.status==="finished")
-      foot = "<span>"+L("还坐在 "+t.no+" 号桌","Still at Table "+t.no)+"</span>"
+      foot = "<span>"+L("还坐在 "+t.no+" 号桌 · 点其他桌子自动离开","Still at Table "+t.no+" · tap another table to leave")+"</span>"
            + "<span class='ht-actions'>"
-           + "<button class='ht-invite' id='hallRematch'>"+L("再来一局","Play again")+"</button>"
-           + "<button class='ht-stand' id='hallStand'>"+L("起来","Stand up")+"</button></span>";
+           + "<button class='ht-invite' id='hallRematch'>"+L("再来一局","Play again")+"</button></span>";
     else if (seatedHere && t.status==="playing")
-      foot = "<span>"+L("这局还没下完","This game is not finished")+"</span>"
+      foot = "<span>"+L("这局还没下完 · 点头像回对局","Game in progress · tap an avatar to resume")+"</span>"
            + "<span class='ht-actions'>"
-           + "<button class='ht-invite' id='hallResume'>"+L("继续对局","Resume game")+"</button>"
-           + "<button class='ht-stand' id='hallStand'>"+L("起来","Stand up")+"</button></span>";
+           + "<button class='ht-invite' id='hallResume'>"+L("继续对局","Resume game")+"</button></span>";
     else if (seatedHere && t.status!=="ready")
-      foot = "<span>"+L("AI 入座中…","AI players are taking their seats…")+"</span>"
-           + "<button class='ht-stand' id='hallStand'>"+L("起来","Stand up")+"</button>";
+      foot = "<span>"+L("AI 入座中… · 点其他桌子自动离开","AI players are taking their seats… · tap another table to leave")+"</span>";
     else if (remote && !remote.started)
       foot = "<span>"+hallModeLabel(t)+" · "+clockTxt+"</span>"
            + "<span class='need'>"+L("点空位加入","Tap empty seat to join")+"</span>";
     else if (remote && remote.started)
-      foot = "<span>"+hallModeLabel(t)+" · "+clockTxt+"</span>"
-           + "<span class='need dim'>"+L("满座","Full")+"</span>";
+      foot = "<span>"+hallModeLabel(t)+" · "+clockTxt
+           + (remote.spectators ? " · "+L(remote.spectators+" 人观战",remote.spectators+" watching") : "")
+           + "</span>"
+           + "<span class='need'>"+L("点头像观战","Tap avatar to watch")+"</span>";
     else if (t.status==="ready")
       foot = "<span>"+hallModeLabel(t)+"</span><span class='need'>"+L("准备开局","Get ready")+"</span>";
     else if (t.status==="playing")
       foot = "<span>"+hallModeLabel(t)+" · "+hallClockLabel(t)+"</span>"
-           + "<span class='need dim'>"+L("满座","Full")+"</span>";
+           + "<span class='need'>"+L("点头像回对局","Tap avatar to resume")+"</span>";
     else
       foot = "<span>"+hallModeLabel(t)+" · "+hallClockLabel(t)+" · "+hallDiffLabel(t)+"</span>"
            + "<span class='need'>"+(empty===t.size
@@ -3791,6 +3935,11 @@ function renderHall(){
       + "<div class='ht-arena'>"+arena+"</div>"
       + "<div class='ht-foot'>"+foot+"</div></article>";
   }).join("");
+  if (!hallCanLeaveCurrent()){
+    Array.prototype.forEach.call(
+      grid.querySelectorAll(".ht-seat.spectate,.ht-seat.empty[data-join]"),
+      function(el){ el.disabled = true; el.style.opacity = ".45"; });
+  }
   Array.prototype.forEach.call(grid.querySelectorAll(".ht-seat.empty"),function(el){
     el.addEventListener("click",function(){
       var joinNo = el.getAttribute("data-join");
@@ -3811,18 +3960,27 @@ function renderHall(){
   });
   var resume = $("hallResume");
   if (resume) resume.addEventListener("click", resumeHallGame);
-  var stand = $("hallStand");
-  if (stand) stand.addEventListener("click", standUp);
+  Array.prototype.forEach.call(grid.querySelectorAll(".ht-seat.spectate"),function(el){
+    el.addEventListener("click",function(){
+      spectateTable(+el.getAttribute("data-spectate"),
+                    +el.getAttribute("data-view"));
+    });
+  });
+  Array.prototype.forEach.call(grid.querySelectorAll(".ht-seat.resume"),function(el){
+    el.addEventListener("click", resumeHallGame);
+  });
   hallJustSat = null;
+  if (gridScroll) grid.scrollTop = gridScroll;
 }
 function hallClearTimers(){
   hallTimers.forEach(function(id){ clearTimeout(id); });
   hallTimers = [];
 }
 function sitAt(tableId, seatIx){
-  if (hallSeatedId!==null) return;
   var t = hallTableById(tableId);
   if (!t || t.status==="playing" || t.seats[seatIx].occ) return;
+  if (hallSeatedId===t.id) return;
+  if (!leaveCurrentTableIfNotStarted()) return;
   if (hallRemote(t)){ joinPublicTable(t.no); return; }
   if (net.active && !net.started) leaveRoom(true);
   unlockAudio();
@@ -3940,7 +4098,8 @@ function startHallGame(t){
   enterGame(mapById(t.mapId));
 }
 function quickSeat(){
-  if (hallSeatedId!==null || joiningNo!==0) return;
+  if (joiningNo!==0 || !hallCanLeaveCurrent()) return;
+  if (!leaveCurrentTableIfNotStarted()) return;
   var waiting = hallTables.filter(function(t){
     var r = hallRemote(t); return r && !r.started;
   });
@@ -4002,7 +4161,7 @@ function renderOpenTable(){
   var hosting = net.active && net.role==="host" && !net.started && !!net.tableNo;
   var claiming = net.active && net.role==="host" && !net.started && !net.tableNo;
   btn.disabled = claiming || (net.active && !hosting);
-  btn.textContent = hosting ? L("取消这桌，起来","Cancel table & stand up")
+  btn.textContent = hosting ? L("取消这桌","Cancel table")
                   : claiming ? L("开桌中…","Opening table…")
                   : L("开桌，进桌等真人","Open table & sit down");
   $("tableStatus").innerHTML = tableStatusHTML();
@@ -4040,6 +4199,19 @@ $("hallRefresh").addEventListener("click", function(){
   probeTables();
 });
 genHall();
+(function(){
+  var inp = $("myNameInput");
+  inp.value = ui.myName;
+  inp.addEventListener("input", function(){
+    ui.myName = cleanName(inp.value);
+    saveMyName();
+    renderHall();
+  });
+  inp.addEventListener("change", function(){ inp.value = ui.myName; });
+  inp.addEventListener("keydown", function(e){
+    if (e.key==="Enter") inp.blur();
+  });
+})();
 
 /* ================= wiring ================= */
 $("seatsTop").innerHTML = "<div class='seat'></div><div class='seat'></div><div class='seat'></div>";
@@ -4052,10 +4224,12 @@ $("openTableBtn").addEventListener("click", openOrCancelTable);
 $("lobbyBtn").addEventListener("click", toLobby);
 $("ovLobby").addEventListener("click", toLobby);
 $("ovAgain").addEventListener("click", function(){
+  if (isSpectator()) return;
   hideOverlay();
   if (net.active){ netRematch(); } else enterGame();
 });
 $("restartBtn").addEventListener("click", function(){
+  if (isSpectator()) return;
   if (net.active){
     if (!net.connected){ netNotice(); return; }
     if (!S.over && !net.restartArm){
@@ -4090,7 +4264,7 @@ $("undoBtn").addEventListener("click", function(){
   maybeAI(); /* undoing before your first move hands the turn back to the AI */
 });
 $("resignBtn").addEventListener("click", function(){
-  if (S.over) return;
+  if (isSpectator() || S.over) return;
   if (!ui.resignArm){
     ui.resignArm = true; renderPanel();
     setTimeout(function(){ if (ui.resignArm){ ui.resignArm = false; if (S) renderPanel(); } }, 3200);
@@ -4101,6 +4275,7 @@ $("resignBtn").addEventListener("click", function(){
   snapshot();
   eliminate(mySeat(),"resign",null);
   if (net.active) netSend({ t:"resign" });
+  broadcastSpectators();
   if (!S.over){
     /* teammate / others play on; user spectates */
     if (S.turn===mySeat()) advanceTurn(mySeat(),null);
@@ -4121,11 +4296,15 @@ function renderPhrases(){
   $("phrases").innerHTML = list.map(function(t){ return "<button>"+t+"</button>"; }).join("");
   Array.prototype.forEach.call($("phrases").querySelectorAll("button"),function(b,idx){
   b.addEventListener("click",function(){
-    if (!S) return;
+    if (!S || isSpectator()) return;
     bubble(mySeat(), phraseList()[idx]);
     addChat({ who:mySeat(), phraseIdx:idx });
     renderPanel();
-    if (net.active){ netSend({ t:"phrase", idx:idx }); return; }
+    if (net.active){
+      netSend({ t:"phrase", idx:idx });
+      sendSpectators({ t:"phrase", who:mySeat(), idx:idx });
+      return;
+    }
     if (Math.random()<0.55){
       var others = activePlayers().filter(function(q){ return q!==mySeat(); });
       var who = ui.mode==="duel" ? oppSeat()
@@ -4196,6 +4375,7 @@ document.addEventListener("keydown", function(e){
     if (ui.suppressClick){ ui.suppressClick = false; e.stopPropagation(); e.preventDefault(); }
   }, true);
   bd.addEventListener("pointerdown", function(e){
+    if (isSpectator()) return;
     if (!S || S.over || ui.busy || S.turn!==mySeat() || !S.alive[mySeat()]) return;
     if (net.active && !net.connected){ netNotice(); return; }
     var cell = e.target.closest ? e.target.closest(".sq") : null;
@@ -4311,8 +4491,8 @@ function tableStatusHTML(){
   switch(net.status){
     case "loading": return L("正在连接信令服务器…","Connecting to the signalling server…");
     case "creating": return L("正在开桌…","Opening your table…");
-    case "waiting": return L("你已坐在 <b>"+net.tableNo+" 号桌</b> 等真人加入——别人进大厅就能看到你这桌，点对面空位直接开局，不用邀请码。你执<b>红方</b>，来人执<b>金方</b>。<br>本桌设置："+setting+"（等待时可改地图/用时，关掉弹窗你还坐在桌上等）",
-      "You are seated at <b>Table "+net.tableNo+"</b> waiting for a human — anyone entering the hall sees your table and taps the empty seat to start, no invite code. You play <b>Red</b>, they play <b>Gold</b>.<br>Table settings: "+setting+" (map/clock can still change while waiting; closing the popup keeps you seated)");
+    case "waiting": return L("你已坐在 <b>"+net.tableNo+" 号桌</b> 等真人加入——别人进大厅就能看到你这桌"+(ui.myName?"（显示你的名字「"+ui.myName+"」）":"")+"，点对面空位直接开局，不用邀请码。你执<b>红方</b>，来人执<b>金方</b>。<br>本桌设置："+setting+"（等待时可改地图/用时，关掉弹窗你还坐在桌上等；还没开局时点其他桌子会自动离开这桌）",
+      "You are seated at <b>Table "+net.tableNo+"</b> waiting for a human — anyone entering the hall sees your table"+(ui.myName?" (showing your name \u201c"+ui.myName+"\u201d)":"")+" and taps the empty seat to start, no invite code. You play <b>Red</b>, they play <b>Gold</b>.<br>Table settings: "+setting+" (map/clock can still change while waiting; closing the popup keeps you seated; tapping another table before the game starts leaves this one automatically)");
     case "joining": return L("正在加入 "+net.tableNo+" 号桌 …","Joining Table "+net.tableNo+" …");
     case "notfound": return "<span class='err'>"+L("这桌的人已经走了。刷新大厅，看看还有谁在等，或者自己开一桌等人。",
       "That player has left. Refresh the hall to see who is waiting, or open your own table.")+"</span>";
@@ -4332,11 +4512,20 @@ function renderNetBar(){
   if (!net.active){ bar.classList.add("hidden"); bar.innerHTML = ""; return; }
   bar.classList.remove("hidden");
   bar.classList.toggle("off", !net.connected);
+  var watchers = net.spectatorCount>0
+    ? " · " + L(net.spectatorCount+" 人观战",net.spectatorCount+" watching") : "";
   bar.innerHTML = "<span class='dot'></span><span>"
     + L(net.tableNo+" 号桌","Table "+net.tableNo) + " · "
-    + (net.connected ? L("真人对战 · 已连接","Human game · Connected")
-                     : L("连接已断开","Disconnected"))
-    + " · " + L("你执"+pShort(mySeat()),"You play "+pShort(mySeat()))
+    + (isSpectator()
+        ? L("观战中","Spectating") + " · "
+          + (net.connected ? L("已连接","Connected") : L("连接已断开","Disconnected"))
+          + " · " + L(pShort(mySeat())+" "+pName(mySeat())+"视角",
+                      "Viewing "+pShort(mySeat())+" "+pName(mySeat()))
+          + watchers
+        : (net.connected ? L("真人对战 · 已连接","Human game · Connected")
+                         : L("连接已断开","Disconnected"))
+          + " · " + L("你执"+pShort(mySeat()),"You play "+pShort(mySeat()))
+          + watchers)
     + "</span>";
 }
 function netSend(msg){
@@ -4357,6 +4546,8 @@ function resetNet(status){
   net.active = false; net.role = null; net.seat = 0; net.tableNo = 0;
   net.peer = null; net.conn = null; net.connected = false;
   net.started = false; net.restartArm = false;
+  net.names = [null,null,null,null]; net.spectators = [];
+  net.spectatorCount = 0; net.playerConnected = true;
   joiningNo = 0;
   net.status = status || "idle";
   renderOpenTable(); renderNetBar();
@@ -4376,6 +4567,11 @@ function leaveRoom(cancelled){
   var wasStarted = net.started;
   if (net.connected) netSend({ t:"leave" });
   var conn = net.conn, peer = net.peer;
+  var specs = net.spectators.slice();
+  specs.forEach(function(c){
+    try { if (c.open) c.send({ t:"spectate-end" }); } catch(e){}
+    setTimeout(function(){ try { c.close(); } catch(e){} }, 300);
+  });
   if (net.role==="guest" && net.tableNo) delete remoteTables[net.tableNo];
   clearHostedSeat();
   resetNet(cancelled && !wasStarted ? "cancelled" : "idle");
@@ -4385,12 +4581,16 @@ function leaveRoom(cancelled){
 function netFail(status){
   var peer = net.peer;
   var no = net.tableNo;
+  var wasSpectator = net.role==="spectator";
   resetNet(status);
   try { if (peer) peer.destroy(); } catch(e){}
-  if (status==="notfound" && no){
+  if ((status==="notfound" || status==="spectate-gone") && no){
     delete remoteTables[no];
-    hallMsg = L("这桌的人已经走了，刷新大厅看看。",
-                "That player left — refresh the hall.");
+    hallMsg = wasSpectator
+      ? L("这桌暂时进不去观战——对局可能已结束，或对方还是旧版本。刷新大厅看看别的桌子。",
+          "Could not spectate that table — the game may have ended, or the host is on an old version. Refresh the hall.")
+      : L("这桌的人已经走了，刷新大厅看看。",
+          "That player left — refresh the hall.");
   }
   if (status==="full")
     hallMsg = L("这桌已经有人加入了，看看别的桌子。",
@@ -4404,12 +4604,14 @@ function openOrCancelTable(){
     standUp(); closeNewTable(); return;
   }
   if (net.active) return;
+  if (!hallCanLeaveCurrent()) return;
   stopProbe();
   if (hallSeatedId!==null) standUp();
   forceDuelMode();
   hallMsg = "";
   net.active = true; net.role = "host"; net.seat = 0;
   net.tableNo = 0; net.started = false;
+  net.names[0] = ui.myName || null;
   setNetStatus("loading");
   loadPeer(function(ok){
     if (!net.active || net.role!=="host") return;
@@ -4482,19 +4684,90 @@ function seatHostInHall(no){
   resetSeatIdentity();
   renderHall();
 }
+/* spectators: extra connections to the host. The host is the source of
+   truth — it sends a snapshot on entry and pushes the full state after
+   every move / resign / timeout / rematch (plus a periodic refresh). */
+function sendSpectators(msg){
+  if (net.role!=="host" || !net.spectators.length) return;
+  net.spectators = net.spectators.filter(function(c){
+    if (!c.open) return false;
+    try { c.send(msg); return true; } catch(e){ return false; }
+  });
+  if (net.spectatorCount!==net.spectators.length){
+    net.spectatorCount = net.spectators.length;
+    renderNetBar();
+  }
+}
+function broadcastSpectators(){
+  if (net.role!=="host" || !net.started || !S || !net.spectators.length) return;
+  sendSpectators({ t:"state", mapId:S.map.id, time:ui.time,
+                   names:[ui.myName||net.names[0],null,net.names[2],null],
+                   spectators:net.spectators.length,
+                   playerConnected:!!net.connected,
+                   state:serializeNetState() });
+}
+function notifySpectatorCount(){
+  net.spectatorCount = net.spectators.length;
+  if (net.conn && net.conn.open){
+    try { net.conn.send({ t:"spectators", count:net.spectatorCount }); } catch(e){}
+  }
+  renderNetBar();
+  broadcastSpectators();
+}
 /* incoming connections to your table: hall probes just ask who is
-   sitting here; a real player says hello and the game starts */
+   sitting here; a real player says hello and the game starts; once the
+   game has started, tapping a player's avatar in the hall sends
+   "spectate" and that connection stays open as a watcher */
 function hostIncoming(conn){
   var answered = false;
   conn.on("data", function(msg){
-    if (answered || !msg || !msg.t) return;
+    if (!msg || !msg.t) return;
     if (msg.t==="probe"){
+      if (answered) return;
       answered = true;
       try {
         conn.send({ t:"table-info", no:net.tableNo, mapId:ui.mapId,
-                    time:ui.time, started:net.started });
+                    time:ui.time, started:net.started,
+                    names:[ui.myName||net.names[0],null,net.names[2],null],
+                    spectators:net.spectators.length });
       } catch(e){}
       setTimeout(function(){ try { conn.close(); } catch(e){} }, 350);
+      return;
+    }
+    if (msg.t==="spectate"){
+      if (answered) return;
+      answered = true;
+      if (!net.started || !S){
+        try { conn.send({ t:"spectate-unavailable" }); } catch(e){}
+        setTimeout(function(){ try { conn.close(); } catch(e){} }, 350);
+        return;
+      }
+      net.spectators.push(conn);
+      try {
+        conn.send({ t:"spectate-start", mapId:S.map.id, time:ui.time,
+                    names:[ui.myName||net.names[0],null,net.names[2],null],
+                    spectators:net.spectators.length,
+                    playerConnected:!!net.connected,
+                    state:serializeNetState() });
+      } catch(e){}
+      notifySpectatorCount();
+      return;
+    }
+    if (answered){
+      /* an established spectator connection: keep-alive / resync / leave */
+      if (net.spectators.indexOf(conn)>=0){
+        if (msg.t==="ping"){ try { conn.send({ t:"pong" }); } catch(e){} }
+        else if (msg.t==="spectate-sync" && S){
+          try {
+            conn.send({ t:"state", mapId:S.map.id, time:ui.time,
+                        names:[ui.myName||net.names[0],null,net.names[2],null],
+                        spectators:net.spectators.length,
+                        playerConnected:!!net.connected,
+                        state:serializeNetState() });
+          } catch(e){}
+        }
+        else if (msg.t==="leave"){ try { conn.close(); } catch(e){} }
+      }
       return;
     }
     if (msg.t==="hello"){
@@ -4504,15 +4777,27 @@ function hostIncoming(conn){
         setTimeout(function(){ try { conn.close(); } catch(e){} }, 350);
         return;
       }
+      var guestName = cleanName(msg.name);
+      if (guestName) net.names[2] = guestName;
       setupConn(conn, true);
       hostStartOrSync();
     }
   });
+  var dropSpectator = function(){
+    var ix = net.spectators.indexOf(conn);
+    if (ix>=0){
+      net.spectators.splice(ix,1);
+      notifySpectatorCount();
+    }
+  };
+  conn.on("close", dropSpectator);
+  conn.on("error", dropSpectator);
 }
 /* ---- join a waiting human by tapping their empty seat ---- */
 function joinPublicTable(no){
   unlockAudio();
-  if (net.active || hallSeatedId!==null || joiningNo!==0) return;
+  if (net.active || joiningNo!==0) return;
+  if (!leaveCurrentTableIfNotStarted()) return;
   stopProbe();
   forceDuelMode();
   hallMsg = "";
@@ -4528,13 +4813,34 @@ function joinPublicTable(no){
     guestConnect(no);
   });
 }
+/* tap a started table's avatar: watch from that player's side.
+   net.seat is only the viewing side — spectators cannot move. */
+function spectateTable(no, viewSeat){
+  unlockAudio();
+  if (net.active || joiningNo!==0) return;
+  if (!leaveCurrentTableIfNotStarted()) return;
+  stopProbe();
+  forceDuelMode();
+  hallMsg = "";
+  net.active = true; net.role = "spectator";
+  net.seat = viewSeat===2 ? 2 : 0;
+  net.tableNo = no; net.started = false;
+  joiningNo = no;
+  ui.fromHall = true;
+  renderHall();
+  loadPeer(function(ok){
+    if (!net.active || net.role!=="spectator") return;
+    if (!ok){ netFail("loadfail"); return; }
+    guestConnect(no);
+  });
+}
 function guestConnect(no){
   var peer;
   try { peer = new Peer(undefined, { debug:0, config:iceConfig() }); }
   catch(e){ netFail("error"); return; }
   net.peer = peer;
   net.joinTimer = setTimeout(function(){
-    if (net.active && !net.connected) netFail("notfound");
+    if (net.active && !net.started) netFail("notfound");
   }, 16000);
   peer.on("open", function(){
     if (net.peer!==peer) return;
@@ -4555,8 +4861,8 @@ function setupConn(conn, alreadyOpen){
     if (net.conn!==conn) return;
     net.connected = true;
     net.lastSeen = Date.now();
-    if (net.joinTimer){ clearTimeout(net.joinTimer); net.joinTimer = null; }
-    if (net.role==="guest") netSend({ t:"hello" });
+    if (net.role==="guest") netSend({ t:"hello", name:ui.myName });
+    if (net.role==="spectator") netSend({ t:"spectate", name:ui.myName });
     renderOpenTable(); renderNetBar();
     if (S && net.started && !$("game").classList.contains("hidden")){
       renderAll(); setStatus(turnStatus());
@@ -4578,8 +4884,17 @@ function setupConn(conn, alreadyOpen){
     if (net.conn!==conn) return;
     var wasConnected = net.connected;
     net.connected = false;
-    if (!net.started && net.role==="guest"){
+    if (!net.started && (net.role==="guest" || net.role==="spectator")){
       netFail("notfound");
+      return;
+    }
+    if (net.started && net.role==="spectator"){
+      if (S && !$("game").classList.contains("hidden")){
+        setStatus(L("<b>观战连接已断开</b>。回大厅刷新，再点头像进来。",
+                    "<b>Spectate connection lost.</b> Back to the hall, refresh, and tap an avatar again."));
+        playSound("mate");
+      }
+      renderOpenTable(); renderNetBar();
       return;
     }
     if (!net.started && net.role==="host"){
@@ -4594,6 +4909,7 @@ function setupConn(conn, alreadyOpen){
       netNotice();
       playSound("mate");
     }
+    broadcastSpectators();
     renderOpenTable(); renderNetBar();
   };
   conn.on("close", onGone);
@@ -4635,7 +4951,11 @@ function probeTables(){
         remoteTables[n] = {
           mapId: validMap ? info.mapId : "duel-classic",
           time: [0,300,600].indexOf(info.time)>=0 ? info.time : 0,
-          started: !!info.started
+          started: !!info.started,
+          names: Array.isArray(info.names)
+            ? [cleanName(info.names[0])||null,null,cleanName(info.names[2])||null,null]
+            : [null,null,null,null],
+          spectators: cleanInt(info.spectators,0,999,0)
         };
       } else {
         delete remoteTables[n];
@@ -4673,9 +4993,13 @@ function probeTables(){
 }
 function hostStartOrSync(){
   if (net.started && S){
-    netSend({ t:"start", mapId:S.map.id, time:ui.time, state:serializeNetState() });
+    netSend({ t:"start", mapId:S.map.id, time:ui.time,
+              names:[ui.myName||net.names[0],null,net.names[2],null],
+              spectators:net.spectators.length,
+              state:serializeNetState() });
     addChat({ sys:"netback" });
     renderAll(); setStatus(turnStatus());
+    broadcastSpectators();
     return;
   }
   var map = mapById(ui.mapId);
@@ -4684,9 +5008,12 @@ function hostStartOrSync(){
     map = pool[Math.floor(Math.random()*pool.length)];
   }
   net.started = true;
-  netSend({ t:"start", mapId:map.id, time:ui.time, state:null });
+  netSend({ t:"start", mapId:map.id, time:ui.time,
+            names:[ui.myName||net.names[0],null,net.names[2],null],
+            spectators:net.spectators.length, state:null });
   hallTables.forEach(function(t){ if (t.hosting) t.status = "playing"; });
   enterGame(map);
+  broadcastSpectators();
 }
 function serializeNetState(){
   return {
@@ -4826,6 +5153,7 @@ function sanitizeNetState(st){
 function applyNetState(raw){
   var st = sanitizeNetState(raw);
   if (!st) return;
+  var prevPly = S ? S.ply : 0;
   S.board=st.board; S.turn=st.turn; S.alive=st.alive; S.scores=st.scores;
   S.capturedBy=st.capturedBy; S.log=st.log; S.chat=st.chat||[];
   S.lastMove=st.lastMove; S.over=st.over; S.result=st.result;
@@ -4834,13 +5162,16 @@ function applyNetState(raw){
   S.quietPlies=st.quietPlies||0; S.ply=st.ply||0;
   S.camps=st.camps||S.camps; S.jungleKills=st.jungleKills||[[],[],[],[]];
   S.flash=st.flash||null; S.history=[]; S.counted=true;
-  S.userDead = !S.alive[mySeat()];
+  S.userDead = isSpectator() ? false : !S.alive[mySeat()];
+  if (isSpectator() && !net._justEntered && st.ply>prevPly && !st.over) playSound("move");
+  net._justEntered = false;
   ui.selected = null; ui.hintMove = null; ui.busy = false;
   renderAll();
   if (S.over) finishGame(true);
   else { hideOverlay(); setStatus(turnStatus()); }
 }
 function netRematch(){
+  if (isSpectator()) return;
   if (!net.connected){ netNotice(); return; }
   netSend({ t:"rematch" });
   startNetRematch();
@@ -4852,6 +5183,7 @@ function startNetRematch(){
   addChat({ sys:"open", mapId:S.map.id, mode:"duel" });
   renderPanel();
   playSound("start");
+  broadcastSpectators();
 }
 function handleNetMsg(msg){
   switch(msg.t){
@@ -4859,12 +5191,54 @@ function handleNetMsg(msg){
     case "pong": return;
     case "hello": return;
     case "full": netFail("full"); return;
+    case "spectate-unavailable":
+      if (net.role==="spectator") netFail("spectate-gone");
+      return;
+    case "spectate-end":
+      if (net.role!=="spectator") return;
+      net.connected = false;
+      renderNetBar();
+      if (S && !$("game").classList.contains("hidden") && !S.over)
+        setStatus(L("<b>观战结束</b>：这桌的人已经离开。回大厅看看别的桌子。",
+                    "<b>Spectating ended</b> — the players left this table. Back to the hall for other tables."));
+      return;
+    case "spectators":
+      net.spectatorCount = cleanInt(msg.count,0,999,0);
+      renderNetBar();
+      return;
+    case "spectate-start": {
+      if (net.role!=="spectator") return;
+      if (!DUEL_MAPS.some(function(m){ return m.id===msg.mapId && !m.random; })){
+        netFail("spectate-gone"); return;
+      }
+      ui.mode = "duel";
+      ui.time = [0,300,600].indexOf(msg.time)>=0 ? msg.time : 0;
+      syncSeg("timeSeg", ui.time);
+      ui.mapId = msg.mapId;
+      applyNetNames(msg.names);
+      net.spectatorCount = cleanInt(msg.spectators,0,999,0);
+      net.playerConnected = msg.playerConnected!==false;
+      if (net.tableNo)
+        remoteTables[net.tableNo] = { mapId:msg.mapId, time:ui.time, started:true,
+          names:net.names.slice(), spectators:net.spectatorCount };
+      joiningNo = 0;
+      if (net.joinTimer){ clearTimeout(net.joinTimer); net.joinTimer = null; }
+      net._justEntered = true;
+      if (!net.started){
+        net.started = true;
+        enterGame(mapById(msg.mapId));
+      }
+      if (msg.state) applyNetState(msg.state);
+      renderNetBar();
+      return;
+    }
     case "leave":
       net.connected = false;
       if (net.started && S && !$("game").classList.contains("hidden")){
         addChat({ sys:"netleave" }); renderAll(); netNotice();
       }
       renderOpenTable(); renderNetBar();
+      broadcastSpectators();
       return;
     case "start": {
       if (net.role!=="guest") return;
@@ -4873,8 +5247,13 @@ function handleNetMsg(msg){
       ui.time = [0,300,600].indexOf(msg.time)>=0 ? msg.time : 0;
       syncSeg("timeSeg", ui.time);
       ui.mapId = msg.mapId;
+      applyNetNames(msg.names);
+      net.spectatorCount = cleanInt(msg.spectators,0,999,0);
       if (net.tableNo)
-        remoteTables[net.tableNo] = { mapId:msg.mapId, time:ui.time, started:true };
+        remoteTables[net.tableNo] = { mapId:msg.mapId, time:ui.time, started:true,
+          names:net.names.slice(), spectators:net.spectatorCount };
+      if (net.joinTimer){ clearTimeout(net.joinTimer); net.joinTimer = null; }
+      joiningNo = 0;
       if (!net.started){
         net.started = true;
         enterGame(mapById(msg.mapId));
@@ -4884,7 +5263,13 @@ function handleNetMsg(msg){
       return;
     }
     case "state":
+      applyNetNames(msg.names);
+      if (msg.spectators!==undefined)
+        net.spectatorCount = cleanInt(msg.spectators,0,999,0);
+      if (msg.playerConnected!==undefined)
+        net.playerConnected = msg.playerConnected!==false;
       if (S && msg.state) applyNetState(msg.state);
+      renderNetBar();
       return;
     case "sync-request":
       if (net.role==="host" && S)
@@ -4910,10 +5295,11 @@ function handleNetMsg(msg){
       return;
     }
     case "resign":
-      if (!S || S.over) return;
+      if (!S || S.over || isSpectator()) return;
       snapshot();
       eliminate(oppSeat(),"resign",null);
       renderAll();
+      broadcastSpectators();
       return;
     case "timeout":
       if (!S || S.over || net.role!=="guest") return;
@@ -4923,13 +5309,17 @@ function handleNetMsg(msg){
       if (!S.over){ advanceTurn(msg.p,null); }
       renderAll();
       return;
-    case "phrase":
+    case "phrase": {
       if (!S) return;
       var pIdx = cleanInt(msg.idx,0,phraseList().length-1,0);
-      bubble(oppSeat(), phraseList()[pIdx]||"");
-      addChat({ who:oppSeat(), phraseIdx:pIdx });
+      var who = (msg.who===0 || msg.who===2) ? msg.who : oppSeat();
+      bubble(who, phraseList()[pIdx]||"");
+      addChat({ who:who, phraseIdx:pIdx });
       renderPanel();
+      if (net.role==="host")
+        sendSpectators({ t:"phrase", who:who, idx:pIdx });
       return;
+    }
     case "rematch":
       if (!S) return;
       startNetRematch();
@@ -4937,7 +5327,9 @@ function handleNetMsg(msg){
   }
 }
 setInterval(function(){
-  if (!net.active || !net.conn || !net.conn.open) return;
+  if (!net.active) return;
+  broadcastSpectators();
+  if (!net.conn || !net.conn.open) return;
   netSend({ t:"ping" });
   if (net.started && net.connected && Date.now()-net.lastSeen>22000){
     net.connected = false;
@@ -4957,6 +5349,7 @@ setInterval(function(){
 /* clocks */
 setInterval(function(){
   if (!S || S.over) return;
+  if (isSpectator() && !net.connected) return;
   if ($("game").classList.contains("hidden")) return;
   if (ui.time<=0){
     S.think[S.turn] += 0.25;
@@ -4976,6 +5369,7 @@ setInterval(function(){
     if (net.active) netSend({ t:"timeout", p:p });
     if (!S.over){ advanceTurn(p,null); renderAll(); maybeAI(); }
     else renderAll();
+    broadcastSpectators();
     return;
   }
   renderSeats();
