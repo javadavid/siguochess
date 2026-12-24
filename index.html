@@ -898,20 +898,32 @@
     .map-row .thumb{width:42px;height:42px;}
     .side-box{margin-top:18px;}
   }
-  /* ===== skill heads + growth: the head of the piece whose move was gained
-     sits on top of the original piece (knight head = knight leap, bishop
-     head = bishop slide, rook head on a bishop, king head on a knight),
-     and the whole piece grows with every fruit eaten. ===== */
-  .hb{fill:color-mix(in srgb,var(--pc,#e0483e) 30%,#fff);
-    stroke:rgba(20,14,8,.9);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;}
-  .hd{fill:none;stroke:rgba(20,14,8,.68);stroke-width:2.3;
+  /* ===== skill badges + growth: a gained move shows as a small medallion
+     pinned to the piece's shoulder corner — never covering the piece
+     itself. Strawberry badge top-left (pink rim), apple badge top-right
+     (green rim); inside, the gained piece in cream on charcoal
+     (knight = knight leap, bishop = bishop slide, rook on a bishop,
+     king on a knight). Lv2 adds a gold shield ring around the strawberry
+     badge. The whole piece still grows with every fruit eaten. ===== */
+  .badge{filter:drop-shadow(0 .9px .9px rgba(0,0,0,.45));}
+  .badge-disc{fill:#2e2a26;stroke-width:1.7;}
+  .badge-berry .badge-disc{stroke:#f26d8d;}
+  .badge-apple .badge-disc{stroke:#6abe48;}
+  .badge-shield{fill:none;stroke:#e8b93e;stroke-width:1.15;}
+  .bi{fill:#fff6e8;stroke:rgba(20,14,8,.85);stroke-width:2.4;
+    stroke-linejoin:round;stroke-linecap:round;}
+  .bd{fill:none;stroke:rgba(20,14,8,.55);stroke-width:2.1;
     stroke-linecap:round;stroke-linejoin:round;}
-  .skill-head{filter:drop-shadow(0 1.6px 1.6px rgba(0,0,0,.5));}
-  .shield-halo{fill:rgba(255,205,70,.26);stroke:rgba(224,170,34,.95);stroke-width:1.9;}
+  .berry-ic{display:inline-block;width:36px;vertical-align:-10px;margin:0 2px;}
+  .berry-ic svg{display:block;width:100%;height:auto;overflow:visible;}
+  .promo-row button span svg,.cap-ic svg{overflow:visible;}
+  .piece.lv1{filter:drop-shadow(0 .16cqw .16cqw rgba(0,0,0,.38)) drop-shadow(0 0 .32cqw rgba(242,109,141,.7));}
+  .piece.lv2{filter:drop-shadow(0 .16cqw .16cqw rgba(0,0,0,.38)) drop-shadow(0 0 .5cqw rgba(216,27,58,.75));}
+  .piece.ap{filter:drop-shadow(0 .16cqw .16cqw rgba(0,0,0,.38)) drop-shadow(0 0 .38cqw rgba(106,190,72,.8));}
   .piece{--grow:1;transform:scale(var(--grow));transform-origin:50% 94%;}
-  .piece.pow1{--grow:1.13;z-index:4;}
-  .piece.pow2{--grow:1.24;z-index:5;}
-  .piece.pow3{--grow:1.35;z-index:6;}
+  .piece.pow1{--grow:1.09;z-index:4;}
+  .piece.pow2{--grow:1.17;z-index:5;}
+  .piece.pow3{--grow:1.25;z-index:6;}
   .sq.movable:hover .piece{transform:translateY(-2%) scale(calc(var(--grow)*1.04));}
   .sq.sel .piece{transform:translateY(-4%) scale(calc(var(--grow)*1.08));}
   /* ===== human-vs-human room (PeerJS / WebRTC, no server) ===== */
@@ -1145,58 +1157,57 @@ var PIECE_PATHS = {
   k:{ body:"M21 4.5h3v3h3v3h-3v3.5h-3V10.5h-3v-3h3zM11 37.2c5.8 3.4 17.2 3.4 23 0l-1.1-7.2s9.2-4.6 6.1-10.8c-4.1-6.7-13.9-3.6-16.5 4.1-2.6-7.7-12.4-10.8-16.5-4.1-3.1 6.2 6.1 10.8 6.1 10.8z",
       detail:"M22.5 26.8s4.6-7.7 3.1-10.8c0 0-1-2.6-3.1-2.6s-3.1 2.6-3.1 2.6c-1.5 3.1 3.1 10.8 3.1 10.8M13.2 34.6h18.6" }
 };
-/* Skill heads: a piece that gains another piece's move grows that piece's
-   head on top of its own body, so the new move reads at a glance —
-   strawberry = knight head (a knight itself gains a king step, so it grows
-   a king head); apple = bishop head (a bishop gains rook moves, so it grows
-   a rook head). With both buffs the two heads sit side by side, strawberry
-   head left, apple head right. Lv2 adds a gold shield halo behind the
-   strawberry head. Heads are drawn in the original 45-unit piece coords,
-   cropped to the head, in a pale tint of the army colour with a dark
-   outline so they stand out from the body underneath. */
-var HEAD_PATHS = {
-  n:{ cx:17.5, cy:21.5, s:.78,
+/* Skill badges: a piece that gains another piece's move wears a small
+   medallion pinned to its shoulder corner, so the new move reads at a
+   glance without covering the piece — strawberry badge top-left with a
+   pink rim (knight inside = knight leap; a knight itself gains a king
+   step, so its badge shows a king), apple badge top-right with a green
+   rim (bishop inside = bishop slide; a bishop gains rook moves, so its
+   badge shows a rook). Fixed corners: position alone tells the source.
+   Lv2 adds a gold shield ring around the strawberry badge. Icons reuse
+   the piece silhouettes, shrunk into the disc in cream on charcoal. */
+var BADGE_PATHS = {
+  n:{ cx:17, cy:24, s:.47,
       body:"M24 17.5c.4 3-5.6 7.5-8.2 9.2-3 2-2.8 4.4-5.1 4.1-1-.9 1.4-3.1 0-3.1"
         + "-1 0 .2 1.3-1 2.1-1 0-4.1 1-4.1-4.1 0-2 6.2-12.2 6.2-12.2s1.9-1.9 2-3.6"
         + "c-.7-1-.5-2-.5-3 1-1 3.1 2.5 3.1 2.5h2s.8-2 2.6-3c1 0 1 3 1 3"
         + "c3 .8 5 3.8 5.4 8.5l.6 13h-12c.8-6 3.2-11 7.4-14.5z",
       detail:"M21.5 14.5c2.6 2.4 4 6 4.2 10.5", eye:[15.2,24.6] },
-  b:{ cx:22.5, cy:22, s:.66,
+  b:{ cx:22.5, cy:23, s:.47,
       body:"M22.5 11.5c1.2 2.6 3.2 4.6 5.4 6.4 3 2.5 5.1 5.4 5.1 8.6 0 3-2.4 5.2-5.4 5.7"
         + ".4 1.2.3 2.6-.6 4.1h-9c-.9-1.5-1-2.9-.6-4.1-3-.5-5.4-2.7-5.4-5.7"
-        + "0-3.2 2.1-6.1 5.1-8.6 2.2-1.8 4.2-3.8 5.4-6.4zM16.5 36.3h12l1.4 2.8H15.1z",
+        + " 0-3.2 2.1-6.1 5.1-8.6 2.2-1.8 4.2-3.8 5.4-6.4zM16.5 36.3h12l1.4 2.8H15.1z",
       detail:"M18.9 16.9l7.2 7.2", ball:[22.5,8.8,2.8] },
-  r:{ cx:22.5, cy:16, s:.84,
+  r:{ cx:22.5, cy:16, s:.52,
       body:"M10.7 15.8V8.5h5v3h3.6v-3h6.4v3h3.6v-3h5v7.3z"
         + "M12.5 19l-1.8-3.2h23.6L32.5 19l-1.2 4.5H13.7z",
       detail:"M13.7 20.8h17.6" },
-  k:{ cx:22.5, cy:18, s:.70,
+  k:{ cx:22.5, cy:18.5, s:.47,
       body:"M21 4.5h3v3h3v3h-3v3.5h-3V10.5h-3v-3h3z"
         + "M12.5 31c-1.8-1.8-2.6-4.2-1.8-6.8C12 20 16.5 18.4 19.6 21c1.1.9 2 2.2 2.9 3.8"
         + ".9-1.6 1.8-2.9 2.9-3.8 3.1-2.6 7.6-1 8.9 3.2.8 2.6 0 5-1.8 6.8"
         + ".6.6-1.4 1-2.4 1.2H14.9c-1-.2-1.8-.6-2.4-1.2z",
       detail:"M22.5 27.5s3.2-5 2.3-7.3M22.5 27.5s-3.2-5-2.3-7.3" }
 };
-function skillHead(kind, cx, cy, shrink, shield){
-  var d = HEAD_PATHS[kind], s = d.s * shrink;
-  var h = "";
-  if (shield) h += "<circle class='shield-halo' cx='"+cx+"' cy='"+cy
-    + "' r='"+(12.5*shrink).toFixed(1)+"'/>";
-  h += "<g class='skill-head' transform='translate("+cx+" "+cy+") scale("+s.toFixed(3)
+function skillBadge(kind, cx, cy, source, shield){
+  var d = BADGE_PATHS[kind];
+  var h = "<g class='badge badge-"+source+"'>";
+  if (shield) h += "<circle class='badge-shield' cx='"+cx+"' cy='"+cy+"' r='9.6'/>";
+  h += "<circle class='badge-disc' cx='"+cx+"' cy='"+cy+"' r='8.2'/>";
+  h += "<g transform='translate("+cx+" "+cy+") scale("+d.s
     + ") translate("+(-d.cx)+" "+(-d.cy)+")'>";
-  h += "<path class='hb' d='"+d.body+"'/>";
-  if (d.ball) h += "<circle class='hb' cx='"+d.ball[0]+"' cy='"+d.ball[1]+"' r='"+d.ball[2]+"'/>";
-  if (d.detail) h += "<path class='hd' d='"+d.detail+"'/>";
-  if (d.eye) h += "<circle class='pf' cx='"+d.eye[0]+"' cy='"+d.eye[1]+"' r='1.35'/>";
-  return h + "</g>";
+  h += "<path class='bi' d='"+d.body+"'/>";
+  if (d.ball) h += "<circle class='bi' cx='"+d.ball[0]+"' cy='"+d.ball[1]+"' r='"+d.ball[2]+"'/>";
+  if (d.detail) h += "<path class='bd' d='"+d.detail+"'/>";
+  if (d.eye) h += "<circle class='pf' cx='"+d.eye[0]+"' cy='"+d.eye[1]+"' r='1.7'/>";
+  return h + "</g></g>";
 }
 /* fruit eaten = power: Lv1/Lv2 strawberry counts 1/2, apple counts 1.
    The piece grows one step per point (see .pow1-.pow3). */
 function powerOf(lv, ap){ return Math.min(3, (lv||0) + (ap?1:0)); }
-function growScale(lv, ap){ return [1,1.13,1.24,1.35][powerOf(lv,ap)]; }
+function growScale(lv, ap){ return [1,1.09,1.17,1.25][powerOf(lv,ap)]; }
 function pieceSVG(t, lv, ap){
   var d = PIECE_PATHS[t], h = "<svg viewBox='3 2 39 40' aria-hidden='true'>";
-  if (lv>=2) h += "<ellipse class='aura' cx='22.5' cy='39.6' rx='15.5' ry='3.1'/>";
   h += "<path class='pb' d='"+d.body+"'/>";
   if (d.body2) h += "<path class='pb' d='"+d.body2+"'/>";
   if (d.balls) d.balls.forEach(function(b){
@@ -1204,23 +1215,10 @@ function pieceSVG(t, lv, ap){
   });
   if (d.detail) h += "<path class='pd' d='"+d.detail+"'/>";
   if (d.eye) h += "<circle class='pf' cx='"+d.eye[0]+"' cy='"+d.eye[1]+"' r='.95'/>";
-  if (lv>=2){
-    /* strawberry seeds speckled over the body */
-    [[17.5,24],[22.5,26.5],[27.5,24],[20,30],[25,30]].forEach(function(sd){
-      h += "<ellipse class='seed' cx='"+sd[0]+"' cy='"+sd[1]+"' rx='1' ry='1.5'/>";
-    });
-  }
-  /* grown skill heads on top of the original piece */
-  var lvHead = lv>=1 ? (t==="n" ? "k" : "n") : null;
-  var apHead = ap ? (t==="b" ? "r" : "b") : null;
-  if (lvHead && apHead){
-    h += skillHead(lvHead, 13, lvHead==="r"?8:6, .78, lv>=2);
-    h += skillHead(apHead, 32, apHead==="r"?8:6, .78, false);
-  } else if (lvHead){
-    h += skillHead(lvHead, 22.5, lvHead==="r"?9:7, 1, lv>=2);
-  } else if (apHead){
-    h += skillHead(apHead, 22.5, apHead==="r"?9:7, 1, false);
-  }
+  /* skill badges pinned to the shoulder corners: strawberry left,
+     apple right — the piece itself stays fully visible */
+  if (lv>=1) h += skillBadge(t==="n" ? "k" : "n", 9.8, 9.8, "berry", lv>=2);
+  if (ap) h += skillBadge(t==="b" ? "r" : "b", 35.2, 9.8, "apple", false);
   return h + "</svg>";
 }
 /* camp fruit are pieces too: fruit + leaves on the same collar and base
@@ -1969,20 +1967,20 @@ function doMove(m,promoType,remote){
     addChat({ sys:"monster", p:p, kind:monsterKill, piece:pc.t, lv:lvAfter, ap:apAfter });
     if (monsterKill==="apple"){
       S.flash = pc.t==="b" ? {
-        zh: PLAYERS[p].short+"象吃掉苹果，头顶长出车头——能像车一样横竖走了，象+车=后！个头也变大了。",
-        en: PLAYER_EN[p].short+" Bishop eats the Apple and grows a rook's head — now also moves like a rook, straight lines! Bishop + rook = queen, and bigger too!"
+        zh: PLAYERS[p].short+"象吃掉苹果，挂上车徽章——能像车一样横竖走了，象+车=后！个头也变大了。",
+        en: PLAYER_EN[p].short+" Bishop eats the Apple and earns a rook badge — now also moves like a rook, straight lines! Bishop + rook = queen, and bigger too!"
       } : {
-        zh: PLAYERS[p].short+CNAME[pc.t]+"吃掉苹果，头顶长出象头——能像象一样斜线走了！个头也变大了。",
-        en: PLAYER_EN[p].short+" "+CNAME_EN[pc.t]+" eats the Apple and grows a bishop's head — now moves like a bishop, and bigger too!"
+        zh: PLAYERS[p].short+CNAME[pc.t]+"吃掉苹果，挂上象徽章——能像象一样斜线走了！个头也变大了。",
+        en: PLAYER_EN[p].short+" "+CNAME_EN[pc.t]+" eats the Apple and earns a bishop badge — now moves like a bishop, and bigger too!"
       };
       if (p===mySeat()) bubble(p, pc.t==="b" ? L("车步到手！","Rook moves!") : L("象步到手！","Bishop moves!"));
     } else {
       S.flash = {
         zh: PLAYERS[p].short+CNAME[pc.t]+"吃掉"+MONSTERS[monsterKill].zh+"，变身 Lv"+lvAfter
-          + "（头顶长出"+(pc.t==="n"?"王头，得王步":"马头，马步跳跃")
+          + "（挂上"+(pc.t==="n"?"王徽章，得王步":"马徽章，马步跳跃")
           + (lvAfter>=2 ? "+霸体护盾" : "")+"，个头变大）！",
         en: PLAYER_EN[p].short+" "+CNAME_EN[pc.t]+" eats the "+MONSTERS[monsterKill].en
-          + " — Lv"+lvAfter + " (grows a "+(pc.t==="n"?"king's head, king step":"knight's head, knight leap")
+          + " — Lv"+lvAfter + " (earns a "+(pc.t==="n"?"king badge, king step":"knight badge, knight leap")
           + (lvAfter>=2 ? " + shield" : "")+", and gets bigger)!"
       };
       if (p===mySeat()) bubble(p, lvAfter>=2 ? L("变身 Lv2 霸体！","Transformed Lv2!") : L("变身 Lv1！","Transformed Lv1!"));
@@ -2384,10 +2382,13 @@ function updateLobbyMode(){
   $("poolLabel").textContent = L("地图","Maps");
   $("aiLab").textContent = L("AI 强度","AI strength");
   $("timeLab").textContent = duel ? L("每方用时","Clock per side") : L("每家用时","Clock per army");
-  $("berryLine").innerHTML = L("<b>吃草莓变身</b> · 头顶长出马头，能走马步（马吃草莓长王头，得王步），个头变大；大草莓再加护盾挡一次吃子。"
-                               + "<b class='apple-b'>吃苹果长象头</b> · 像象一样斜线走；象吃苹果长车头，能像车一样横竖走（象+车=后）。吃得越多，个头越大。王不能吃水果",
-                               "<b>Eat a strawberry to transform</b> · grows a knight's head on top and gains a knight leap (a knight grows a king's head and gains a king step), and gets bigger; a big one adds a shield that blocks one capture. "
-                               + "<b class='apple-b'>Eat an apple, grow a bishop's head</b> · slide diagonally like a bishop; a bishop that eats one grows a rook's head instead — straight lines like a rook (bishop + rook = queen). The more it eats, the bigger it gets. Kings cannot eat fruit");
+  var exKnight = "<span class='berry-ic' style='--pc:#e0483e'>"+pieceSVG("p",1,false)+"</span>";
+  var exBishop = "<span class='berry-ic' style='--pc:#e0483e'>"+pieceSVG("p",0,true)+"</span>";
+  var exRook = "<span class='berry-ic' style='--pc:#e0aa22'>"+pieceSVG("b",0,true)+"</span>";
+  $("berryLine").innerHTML = L(exKnight+"<b>吃草莓</b>挂马徽章走马步（马挂王徽章得王步），个头变大；大草莓徽章加金圈护盾挡一次吃子。"
+                               + exBishop+"<b class='apple-b'>吃苹果</b>挂象徽章斜线走；"+exRook+"象吃苹果挂车徽章横竖走（象+车=后）。吃得越多越大，王不能吃水果",
+                               exKnight+"<b>Eat a strawberry</b> for a knight badge and a knight leap (knights get a king badge), and grow bigger; a big one adds a gold shield ring that blocks one capture. "
+                               + exBishop+"<b class='apple-b'>Eat an apple</b> for a bishop badge and diagonal slides; "+exRook+"a bishop gets a rook badge instead — straight lines (bishop + rook = queen). More fruit, bigger piece. Kings cannot eat fruit");
 }
 function modeLabel(){
   return ui.mode==="duel" ? L("1v1 单挑","1v1 Duel")
@@ -2684,8 +2685,8 @@ function logText(e){
   return cname(e.piece) + (ui.lang==="en" ? " " : "") + sqName(e.fr,e.fc)
     + (e.cap ? "×"+cname(e.cap) : "→") + sqName(e.tr,e.tc)
     + (e.monster ? (e.monster==="apple"
-        ? (e.piece==="b" ? L(" 吃掉苹果 长车头"," eats the Apple, grows a rook's head")
-                         : L(" 吃掉苹果 长象头"," eats the Apple, grows a bishop's head"))
+        ? (e.piece==="b" ? L(" 吃掉苹果 得车徽章"," eats the Apple, earns a rook badge")
+                         : L(" 吃掉苹果 得象徽章"," eats the Apple, earns a bishop badge"))
         : L(" 吃掉"+MONSTERS[e.monster].zh+" 变身Lv"+e.lv,
             " slays "+MONSTERS[e.monster].en+" Lv"+e.lv)) : "")
     + (e.shieldBreak ? L(" 破盾"," breaks shield") : "")
@@ -2699,17 +2700,17 @@ function chatHTML(m){
     if (m.kind==="apple")
       return m.piece==="b"
         ? (ui.lang==="en"
-            ? pShort(m.p)+" Bishop eats the Apple, grows a rook's head and gains rook moves!"
-            : PLAYERS[m.p].short+"象吃掉苹果，头顶长出车头——能像车一样横竖走，个头变大！")
+            ? pShort(m.p)+" Bishop eats the Apple, earns a rook badge and gains rook moves!"
+            : PLAYERS[m.p].short+"象吃掉苹果，挂上车徽章——能像车一样横竖走，个头变大！")
         : (ui.lang==="en"
-            ? pShort(m.p)+" eats the Apple, grows a bishop's head and gains bishop moves!"
-            : PLAYERS[m.p].short+"吃掉苹果，头顶长出象头，个头变大！");
+            ? pShort(m.p)+" eats the Apple, earns a bishop badge and gains bishop moves!"
+            : PLAYERS[m.p].short+"吃掉苹果，挂上象徽章，个头变大！");
     return ui.lang==="en"
       ? pShort(m.p)+" eats the "+MONSTERS[m.kind].en+" and transforms to Lv"+m.lv
-        + " (grows a "+(m.piece==="n"?"king's head":"knight's head")
+        + " (earns a "+(m.piece==="n"?"king badge":"knight badge")
         + (m.lv>=2 ? " + shield" : "")+", gets bigger)!"
       : PLAYERS[m.p].short+"吃掉"+MONSTERS[m.kind].zh+"，棋子变身 Lv"+m.lv
-        + "（头顶长出"+(m.piece==="n"?"王头":"马头")
+        + "（挂上"+(m.piece==="n"?"王徽章":"马徽章")
         + (m.lv>=2 ? "+霸体护盾" : "")+"，个头变大）！";
   }
   if (m.sys==="shield")
