@@ -903,7 +903,7 @@
      itself. Strawberry badge top-left (pink rim), apple badge top-right
      (green rim); inside, the gained piece in cream on charcoal
      (knight = knight leap, bishop = bishop slide, rook on a bishop,
-     king on a knight). Lv2 adds a gold shield ring around the strawberry
+     king on a knight). Lv2 wraps the whole piece in a transparent shield bubble;
      badge. The whole piece still grows with every fruit eaten. ===== */
   .badge{filter:drop-shadow(0 .9px .9px rgba(0,0,0,.45));}
   .badge-disc{fill:#2e2a26;stroke-width:1.7;}
@@ -919,6 +919,17 @@
   .promo-row button span svg,.cap-ic svg{overflow:visible;}
   .piece.lv1{filter:drop-shadow(0 .16cqw .16cqw rgba(0,0,0,.38)) drop-shadow(0 0 .32cqw rgba(242,109,141,.7));}
   .piece.lv2{filter:drop-shadow(0 .16cqw .16cqw rgba(0,0,0,.38)) drop-shadow(0 0 .5cqw rgba(216,27,58,.75));}
+  /* stealth knight as its own side sees it: a translucent ghost.
+     Opponents do not get the piece rendered at all. */
+  .piece.stealth{opacity:.52;}
+  .badge-eye-line{fill:none;stroke:#fff6e8;stroke-width:2.2;stroke-linecap:round;}
+  .badge-eye-pupil{fill:#fff6e8;}
+  .badge-eye-slash{stroke:#f26d8d;stroke-width:2.6;stroke-linecap:round;}
+  /* Lv2 shield: a transparent bubble dome wrapping the whole piece */
+  .shield-bubble{fill:rgba(255,222,130,.10);stroke:rgba(240,196,80,.9);stroke-width:1.7;}
+  .shield-bubble-inner{fill:none;stroke:rgba(255,244,205,.55);stroke-width:1.1;}
+  .shield-shine{fill:none;stroke:rgba(255,255,255,.85);stroke-width:2.4;stroke-linecap:round;}
+  .shield-spark{fill:rgba(255,240,195,.95);}
   .piece.ap{filter:drop-shadow(0 .16cqw .16cqw rgba(0,0,0,.38)) drop-shadow(0 0 .38cqw rgba(106,190,72,.8));}
   .piece{--grow:1;transform:scale(var(--grow));transform-origin:50% 94%;}
   .piece.pow1{--grow:1.09;z-index:4;}
@@ -961,6 +972,153 @@
   .net-bar b{color:#ffd98a;letter-spacing:2px;}
   .net-bar button{margin-left:auto;background:rgba(255,255,255,.08);border-radius:7px;
     padding:5px 11px;font-size:12px;font-weight:700;color:var(--ink);min-height:30px;}
+
+  /* ================= QQ-style game hall: a floor full of tables =================
+     Every table is a room: 2 seats (duel) or 4 seats (teams / free-for-all)
+     around a mini board. Empty seats are dashed chairs — tap one to sit,
+     the other chairs fill up and the game starts. */
+  body.hall-open .wrap{max-width:1280px;}
+  body.hall-open .sticky-start{display:none !important;}
+  @media (max-width:900px){ body.hall-open:not(.in-game) .wrap{padding-bottom:40px;} }
+  .view-tabs{display:flex;align-items:center;gap:6px;margin:0 0 20px;flex-wrap:wrap;}
+  .view-tabs .vt{background:rgba(255,255,255,.055);border-radius:999px;padding:10px 22px;
+    font-size:15px;font-weight:800;color:var(--ink2);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08);}
+  .view-tabs .vt:hover{color:var(--ink);background:rgba(255,255,255,.09);}
+  .view-tabs .vt.on{background:linear-gradient(180deg,#a3d16a,#6a9c3e);color:#fff;
+    box-shadow:0 3px 0 #527a2c,inset 0 1px 0 rgba(255,255,255,.35),0 10px 22px rgba(106,156,62,.25);}
+  .view-tabs .vt-note{margin-left:auto;font-size:12.5px;color:var(--ink3);}
+  .hall-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;}
+  .hall-filter{flex:none;}
+  .hall-filter button{flex:none;padding:8px 18px;}
+  .hall-count{font-size:13px;color:var(--ink3);font-variant-numeric:tabular-nums;}
+  .hall-count b{color:var(--ink2);}
+  .hall-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;}
+  .hall-quick{background:linear-gradient(180deg,#a3d16a,#6a9c3e);color:#fff;font-weight:800;
+    font-size:15px;border-radius:11px;padding:11px 24px;letter-spacing:1px;
+    box-shadow:0 3px 0 #527a2c,inset 0 1px 0 rgba(255,255,255,.35),0 10px 22px rgba(106,156,62,.25);}
+  .hall-quick:hover{filter:brightness(1.07);transform:translateY(-1px);}
+  .hall-refresh{background:rgba(255,255,255,.06);border-radius:11px;padding:11px 18px;
+    font-size:14px;font-weight:700;color:var(--ink2);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.09);}
+  .hall-refresh:hover{color:var(--ink);background:rgba(255,255,255,.1);}
+  .hall-quick:disabled,.hall-refresh:disabled{opacity:.45;cursor:default;transform:none;}
+  .hall-note{margin:4px 2px 18px;font-size:13px;color:var(--ink3);line-height:1.65;}
+  .hall-note b{color:#bfe39a;}
+  .hall-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(302px,1fr));gap:16px;}
+  .hall-grid.swap{animation:stageIn .34s ease-out;}
+  .hall-table{position:relative;border-radius:18px;padding:14px 16px 12px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 16px 36px rgba(0,0,0,.34);
+    transition:box-shadow .18s,transform .18s;}
+  .hall-table.open:hover{transform:translateY(-2px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 22px 44px rgba(0,0,0,.42);}
+  .hall-table.seated{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),
+    0 0 0 2px rgba(129,182,76,.75),0 22px 48px rgba(0,0,0,.45);}
+  .hall-table.playing{opacity:.72;}
+  .ht-head{display:flex;align-items:center;gap:8px;min-width:0;}
+  .ht-no{font-size:16px;font-weight:800;white-space:nowrap;}
+  .ht-map{font-size:12.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ht-size{flex:none;font-size:11px;font-weight:800;color:#12240a;background:var(--green);
+    border-radius:999px;padding:2px 9px;}
+  .ht-size.quad{background:#e0aa22;}
+  .ht-status{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;
+    font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap;}
+  .ht-status i{width:8px;height:8px;border-radius:50%;background:#81b64c;
+    box-shadow:0 0 8px rgba(129,182,76,.85);animation:hallBlink 1.6s ease-in-out infinite;}
+  .ht-status.empty{color:var(--ink3);}
+  .ht-status.empty i{background:#8f887c;box-shadow:none;animation:none;}
+  .ht-status.playing{color:#ffb59a;}
+  .ht-status.playing i{background:#e07840;box-shadow:0 0 8px rgba(224,120,64,.8);animation:none;}
+  .ht-status.ready{color:#bfe39a;}
+  @keyframes hallBlink{50%{opacity:.35}}
+  .ht-arena{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;
+    grid-template-areas:". top ." "left center right" ". bottom .";
+    row-gap:2px;margin-top:6px;}
+  .ht-seat{grid-area:bottom;display:flex;flex-direction:column;align-items:center;gap:2px;
+    padding:5px 2px;border-radius:14px;min-width:0;position:relative;}
+  .ht-seat.pos-top{grid-area:top;} .ht-seat.pos-left{grid-area:left;}
+  .ht-seat.pos-right{grid-area:right;} .ht-seat.pos-bottom{grid-area:bottom;}
+  .hall-ava{position:relative;width:48px;height:48px;border-radius:50%;flex:none;
+    display:grid;place-items:center;color:#fff;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 6px rgba(0,0,0,.28),
+      0 5px 12px rgba(0,0,0,.4);}
+  .hall-ava svg{display:block;width:35px;height:35px;overflow:visible;}
+  .hall-ava .fac{position:absolute;right:-1px;bottom:-1px;width:14px;height:14px;border-radius:50%;
+    box-shadow:0 0 0 2.5px #2c2925;}
+  .ht-name{font-size:13px;font-weight:700;color:var(--ink);max-width:min(118px,100%);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;line-height:1.25;}
+  .ht-sub{font-size:11px;color:var(--ink3);white-space:nowrap;line-height:1.25;
+    font-variant-numeric:tabular-nums;}
+  .ht-sub .ai-tag{color:#ffd98a;font-weight:800;}
+  .ht-seat.empty{cursor:pointer;}
+  .ht-seat.empty .hall-ava{background:rgba(255,255,255,.03);color:var(--ink3);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.22);
+    background-image:none;}
+  .ht-seat.empty .hall-ava::before{content:"";position:absolute;inset:3px;border-radius:50%;
+    border:2px dashed rgba(255,255,255,.3);}
+  .ht-seat.empty .plus{font-size:24px;font-weight:300;line-height:1;transform:translateY(-1px);}
+  .ht-seat.empty .ht-name{color:var(--ink2);}
+  .ht-seat.empty:hover .hall-ava{color:#d8f0b8;
+    box-shadow:inset 0 0 0 2px rgba(129,182,76,.9),0 0 0 5px rgba(129,182,76,.16),
+      0 8px 18px rgba(0,0,0,.4);}
+  .ht-seat.empty:hover .hall-ava::before{border-color:rgba(129,182,76,.75);}
+  .ht-seat.empty:hover .ht-name{color:#d8f0b8;}
+  .ht-seat.me .hall-ava{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),
+    0 0 0 3px rgba(129,182,76,.95),0 0 0 6px rgba(129,182,76,.2),0 8px 18px rgba(0,0,0,.45);}
+  .ht-seat .ready-check{position:absolute;top:0;right:calc(50% - 32px);width:19px;height:19px;
+    border-radius:50%;background:var(--green);color:#fff;font-size:12px;font-weight:900;
+    display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.45);z-index:2;}
+  .ht-seat.just-sat{animation:seatIn .38s cubic-bezier(.3,1.4,.5,1);}
+  @keyframes seatIn{from{transform:translateY(-10px) scale(.82);opacity:0}to{transform:none;opacity:1}}
+  .ht-center{grid-area:center;width:104px;height:104px;border-radius:14px;padding:7px;
+    display:grid;place-items:center;position:relative;
+    background:radial-gradient(120% 120% at 50% 32%,#4a5d3a 0%,#37482c 58%,#28351f 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(0,0,0,.4),
+      inset 0 0 26px rgba(0,0,0,.35),0 12px 26px rgba(0,0,0,.42);}
+  .hall-table.quad .ht-center{background:radial-gradient(120% 120% at 50% 32%,#5d4a34 0%,#473824 58%,#33271a 100%);}
+  .ht-board{width:100%;height:100%;border-radius:7px;overflow:hidden;display:grid;
+    box-shadow:0 3px 10px rgba(0,0,0,.45),inset 0 0 0 1px rgba(40,30,18,.4);}
+  .ht-board .mini{display:grid;width:100%;height:100%;}
+  .ht-board .mini i{display:grid;place-items:center;min-width:0;min-height:0;}
+  .ht-board .mini b{width:64%;height:64%;border-radius:50%;
+    box-shadow:0 0 0 1px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.55);}
+  .ht-center .ht-vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:30px;height:30px;border-radius:50%;display:grid;place-items:center;z-index:2;
+    background:rgba(24,21,18,.82);color:#ffd98a;font-size:11px;font-weight:900;letter-spacing:.5px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 14px rgba(0,0,0,.5);}
+  .ht-foot{display:flex;align-items:center;gap:8px;margin-top:8px;min-height:32px;
+    font-size:12.5px;color:var(--ink3);}
+  .ht-foot .need{margin-left:auto;color:#bfe39a;font-weight:800;white-space:nowrap;}
+  .ht-foot .need.dim{color:var(--ink3);font-weight:600;}
+  .ht-stand{margin-left:auto;flex:none;background:rgba(255,255,255,.08);border-radius:9px;
+    padding:7px 16px;font-size:13px;font-weight:800;color:#ff9a8f;min-height:32px;}
+  .ht-stand:hover{background:rgba(255,255,255,.14);}
+  @media (max-width:680px){
+    .view-tabs .vt{padding:9px 16px;font-size:14px;}
+    .view-tabs .vt-note{display:none;}
+    .hall-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;}
+    .hall-table{padding:10px 6px 8px;border-radius:15px;}
+    .ht-head{gap:5px;}
+    .ht-no{font-size:13px;}
+    .ht-size{font-size:10px;padding:2px 6px;}
+    .ht-status{font-size:11px;gap:4px;}
+    .ht-map{display:none;}
+    .ht-center{width:58px;height:58px;padding:4px;border-radius:10px;}
+    .ht-center .ht-vs{width:22px;height:22px;font-size:9px;}
+    .hall-ava{width:34px;height:34px;}
+    .hall-ava svg{width:25px;height:25px;}
+    .hall-ava .fac{width:11px;height:11px;}
+    .ht-name{font-size:10.5px;max-width:100%;}
+    .ht-sub{font-size:9.5px;}
+    .ht-seat.pos-left .ht-sub,.ht-seat.pos-right .ht-sub{display:none;}
+    .ht-seat{padding:4px 0;}
+    .ht-seat .ready-check{right:calc(50% - 27px);}
+    .ht-foot{font-size:11px;flex-wrap:wrap;}
+    .hall-filter button{padding:8px 12px;}
+    .hall-actions{margin-left:0;}
+    .hall-quick{padding:10px 18px;}
+  }
 </style>
 </head>
 <body>
@@ -979,6 +1137,31 @@
       </div>
     </div>
 
+    <div class="view-tabs" role="tablist" aria-label="Lobby views">
+      <button class="vt on" id="tabHall" role="tab" aria-selected="true">游戏大厅</button>
+      <button class="vt" id="tabMap" role="tab" aria-selected="false">选地图 / 真人房间</button>
+      <span class="vt-note" id="tabNote"></span>
+    </div>
+
+    <section id="hallView">
+      <div class="hall-bar">
+        <div class="seg hall-filter" id="hallFilter" role="group" aria-label="Table filter">
+          <button data-f="all" class="on">全部桌</button>
+          <button data-f="2">2 人桌</button>
+          <button data-f="4">4 人桌</button>
+          <button data-f="open">有空位</button>
+        </div>
+        <span class="hall-count" id="hallCount"></span>
+        <div class="hall-actions">
+          <button class="hall-quick" id="hallQuick">快速入座</button>
+          <button class="hall-refresh" id="hallRefresh">换一批桌子</button>
+        </div>
+      </div>
+      <p class="hall-note" id="hallNote"></p>
+      <div class="hall-grid" id="hallGrid"></div>
+    </section>
+
+    <div id="mapView" class="hidden">
     <div class="lobby-grid">
       <div>
         <div class="board-frame stage-frame" id="stageFrame">
@@ -1036,6 +1219,7 @@
           </div>
         </div>
       </div>
+    </div>
     </div>
   </section>
 
@@ -1120,9 +1304,16 @@ var GLYPH = { k:"♚", q:"♛", r:"♜", b:"♝", n:"♞", p:"♟" };
 var CNAME = { k:"王", q:"后", r:"车", b:"象", n:"马", p:"兵" };
 var VALUE = { p:100, n:320, b:330, r:500, q:900, k:0, m:0 };
 /* jungle fruit: neutral pieces guarding camps. Eating a strawberry levels
-   up the capturing piece: Lv1 = extra knight leap (knights gain a king
-   step), Lv2 = shield that blocks one capture (the attacker stays put and
-   the shield breaks). Eating an apple grants bishop movement instead:
+   up the capturing piece: Lv1 = extra knight leap — except a knight,
+   which gains STEALTH instead of a king step: it turns invisible to
+   opponents (its own side, teammate included, sees a translucent ghost).
+   A stealth knight reveals itself when it captures or gives check, stays
+   visible through the opponents' turns, then fades again at the start of
+   its owner's next turn. It still physically occupies its square: an
+   opponent piece that moves onto it bumps into it and captures it, and
+   sliders cannot pass through it. Lv2 = shield that blocks one capture
+   (the attacker stays put and the shield breaks; being attacked also
+   reveals a stealth knight). Eating an apple grants bishop movement instead:
    the piece also slides diagonally, for good — except a bishop, which
    already slides diagonally, so it gains rook movement (straight lines)
    instead, making it move like a queen. Kings cannot eat fruit. */
@@ -1132,9 +1323,25 @@ var MONSTERS = {
   apple: { lv:0, score:3, respawn:8,  zh:"苹果",   en:"Apple",            color:"#e23a2e", bishop:true }
 };
 function isMonster(pc){ return !!pc && pc.p===4; }
+function isStealthKnight(pc){ return !!pc && pc.t==="n" && pc.lv>0; }
+function isHidden(pc){ return isStealthKnight(pc) && !!pc.hid; }
+/* you see your own (and your teammate's) stealth knight as a ghost;
+   opponents do not see it at all */
+function canSeePiece(pc){
+  if (!isHidden(pc)) return true;
+  return !isOpponent(pc.p, mySeat());
+}
+function knightAttacksSquare(r,c,tr,tc){
+  var dr = Math.abs(tr-r), dc = Math.abs(tc-c);
+  return (dr===2&&dc===1) || (dr===1&&dc===2);
+}
 function monsterName(kind){ return ui.lang==="en" ? MONSTERS[kind].en : MONSTERS[kind].zh; }
 function campClass(kind){ return " camp" + (kind==="dragon" ? " camp-dragon" : kind==="apple" ? " camp-apple" : ""); }
-function lvBonus(pc){ return pc && pc.lv ? (pc.lv>=2 ? 240 : 150) : 0; }
+function lvBonus(pc){
+  if (!pc || !pc.lv) return 0;
+  if (pc.t==="n") return pc.lv>=2 ? 280 : 190; /* stealth (+ shield at Lv2) */
+  return pc.lv>=2 ? 240 : 150;
+}
 /* apple buff value: bishop+apple and rook+apple both move like a queen */
 function apBonus(pc){ return pc && pc.ap ? (pc.t==="q" ? 40 : pc.t==="b" ? 380 : 190) : 0; }
 function powerBonus(pc){ return lvBonus(pc) + apBonus(pc); }
@@ -1160,11 +1367,12 @@ var PIECE_PATHS = {
 /* Skill badges: a piece that gains another piece's move wears a small
    medallion pinned to its shoulder corner, so the new move reads at a
    glance without covering the piece — strawberry badge top-left with a
-   pink rim (knight inside = knight leap; a knight itself gains a king
-   step, so its badge shows a king), apple badge top-right with a green
+   pink rim (knight inside = knight leap; a knight itself gains stealth,
+   so its badge shows a crossed-out eye), apple badge top-right with a green
    rim (bishop inside = bishop slide; a bishop gains rook moves, so its
    badge shows a rook). Fixed corners: position alone tells the source.
-   Lv2 adds a gold shield ring around the strawberry badge. Icons reuse
+   Lv2 wraps the whole piece in a transparent shield bubble (drawn in
+   pieceSVG, under the badges). Icons reuse
    the piece silhouettes, shrunk into the disc in cream on charcoal. */
 var BADGE_PATHS = {
   n:{ cx:17, cy:24, s:.47,
@@ -1190,10 +1398,19 @@ var BADGE_PATHS = {
       detail:"M22.5 27.5s3.2-5 2.3-7.3M22.5 27.5s-3.2-5-2.3-7.3" }
 };
 function skillBadge(kind, cx, cy, source, shield){
-  var d = BADGE_PATHS[kind];
   var h = "<g class='badge badge-"+source+"'>";
   if (shield) h += "<circle class='badge-shield' cx='"+cx+"' cy='"+cy+"' r='9.6'/>";
   h += "<circle class='badge-disc' cx='"+cx+"' cy='"+cy+"' r='8.2'/>";
+  if (kind==="eye"){ /* stealth: an eye with a slash through it */
+    h += "<path class='badge-eye-line' d='M"+(cx-5.2)+" "+cy
+       + " Q"+cx+" "+(cy-4.6)+" "+(cx+5.2)+" "+cy
+       + " Q"+cx+" "+(cy+4.6)+" "+(cx-5.2)+" "+cy+" Z'/>";
+    h += "<circle class='badge-eye-pupil' cx='"+cx+"' cy='"+cy+"' r='1.9'/>";
+    h += "<line class='badge-eye-slash' x1='"+(cx-4.6)+"' y1='"+(cy+4.6)
+       + "' x2='"+(cx+4.6)+"' y2='"+(cy-4.6)+"'/>";
+    return h + "</g>";
+  }
+  var d = BADGE_PATHS[kind];
   h += "<g transform='translate("+cx+" "+cy+") scale("+d.s
     + ") translate("+(-d.cx)+" "+(-d.cy)+")'>";
   h += "<path class='bi' d='"+d.body+"'/>";
@@ -1215,9 +1432,17 @@ function pieceSVG(t, lv, ap){
   });
   if (d.detail) h += "<path class='pd' d='"+d.detail+"'/>";
   if (d.eye) h += "<circle class='pf' cx='"+d.eye[0]+"' cy='"+d.eye[1]+"' r='.95'/>";
+  /* Lv2: a transparent shield bubble wraps the whole piece */
+  if (lv>=2){
+    h += "<ellipse class='shield-bubble' cx='22.5' cy='22' rx='19.6' ry='20.4'/>";
+    h += "<ellipse class='shield-bubble-inner' cx='22.5' cy='22' rx='17.4' ry='18.2'/>";
+    h += "<path class='shield-shine' d='M10.5 13.5 Q13 7.5 19.5 5.2'/>";
+    h += "<circle class='shield-spark' cx='34.5' cy='10.5' r='1.5'/>";
+    h += "<circle class='shield-spark' cx='37' cy='16' r='.9'/>";
+  }
   /* skill badges pinned to the shoulder corners: strawberry left,
      apple right — the piece itself stays fully visible */
-  if (lv>=1) h += skillBadge(t==="n" ? "k" : "n", 9.8, 9.8, "berry", lv>=2);
+  if (lv>=1) h += skillBadge(t==="n" ? "eye" : "n", 9.8, 9.8, "berry", false);
   if (ap) h += skillBadge(t==="b" ? "r" : "b", 35.2, 9.8, "apple", false);
   return h + "</svg>";
 }
@@ -1433,6 +1658,8 @@ var ui = { mapId:"duel-river", mode:"duel", diff:"normal", time:0,
            selected:null, legalCache:[], busy:false, resignArm:false,
            rating:1200, wins:0, losses:0, sound:true, fastAI:false,
            hintMove:null, bubbles:{}, suppressClick:false,
+           seat:0, names:[null,null,null,null], ratings:[null,null,null,null],
+           view:"hall", fromHall:false,
            selMap:{ quad:"throne", duel:"duel-river" } };
 var audioCtx = null;
 /* human-vs-human room over PeerJS/WebRTC (public signalling, no server).
@@ -1441,9 +1668,39 @@ var audioCtx = null;
 var net = { active:false, role:null, seat:0, code:"", peer:null, conn:null,
             connected:false, started:false, status:"idle", lastSeen:0,
             restartArm:false, joinTimer:null };
-function mySeat(){ return net.active ? net.seat : 0; }
+function mySeat(){ return net.active ? net.seat : ui.seat; }
 function oppSeat(){ return mySeat()===0 ? 2 : 0; }
-function viewFlip(){ return net.active && net.seat===2; }
+/* board orientation: your army always sits at the bottom, whichever chair
+   you took. viewRC maps a board square to display [row,col] indices;
+   viewInv maps display indices back to a board square. Seat 1 (Blue, left
+   army) and seat 3 (Green, right army) rotate the 14x14 board 90 degrees;
+   duel seats 0/2 keep the classic identity / 180-degree flip. */
+function viewDims(map){
+  var b = boundsOf(map), rows = b[1]-b[0]+1, cols = b[3]-b[2]+1;
+  return (mySeat()===1 || mySeat()===3) ? [cols,rows] : [rows,cols];
+}
+function viewRC(map,r,c){
+  var b = boundsOf(map);
+  switch(mySeat()){
+    case 2: return [b[1]-r, b[3]-c];
+    case 1: return [b[3]-c, r-b[0]];
+    case 3: return [c-b[2], b[1]-r];
+    default: return [r-b[0], c-b[2]];
+  }
+}
+function viewInv(map,dr,dc){
+  var b = boundsOf(map);
+  switch(mySeat()){
+    case 2: return [b[1]-dr, b[3]-dc];
+    case 1: return [b[0]+dc, b[3]-dr];
+    case 3: return [b[1]-dc, b[2]+dr];
+    default: return [b[0]+dr, b[2]+dc];
+  }
+}
+function isAITurn(){ return !net.active && S && S.turn!==mySeat(); }
+function resetSeatIdentity(){
+  ui.seat = 0; ui.names = [null,null,null,null]; ui.ratings = [null,null,null,null];
+}
 
 /* ================= i18n ================= */
 function L(zh,en){ return ui.lang==="en" ? en : zh; }
@@ -1453,10 +1710,18 @@ var PLAYER_EN = [
   { name:"Xiaojin", short:"Gold",  title:"AI · 1210" },
   { name:"Qingshan",short:"Green", title:"AI · 1195" }
 ];
+var FACTION_AI = [
+  { zh:"赤霄", en:"Chixiao",  rating:1225 },
+  { zh:"海蓝", en:"Hailan",   rating:1180 },
+  { zh:"小金", en:"Xiaojin",  rating:1210 },
+  { zh:"青山", en:"Qingshan", rating:1195 }
+];
 function pName(p){
   if (net.active && (p===0||p===2))
     return p===mySeat() ? L("你","You") : L("朋友","Friend");
-  return ui.lang==="en" ? PLAYER_EN[p].name : PLAYERS[p].name;
+  if (p===mySeat()) return L("你","You");
+  if (ui.names[p]) return ui.lang==="en" ? ui.names[p].en : ui.names[p].zh;
+  return ui.lang==="en" ? FACTION_AI[p].en : FACTION_AI[p].zh;
 }
 function pShort(p){ return ui.lang==="en" ? PLAYER_EN[p].short : PLAYERS[p].short; }
 function pTitle(p){ return ui.lang==="en" ? PLAYER_EN[p].title : PLAYERS[p].title; }
@@ -1630,12 +1895,11 @@ function pseudoMoves(board,map,r,c,forAttack){
       while (true){ rr2+=d[0]; cc2+=d[1]; if (!tryAdd(rr2,cc2)) break; }
     });
   }
-  /* Lv1+ buff: extra knight leap (a buffed knight gains a king step) */
-  if (pc.lv>0 && pc.t!=="k" && !forAttack){
-    var extra = pc.t==="n"
-      ? [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]]
-      : [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
-    extra.forEach(function(o){ tryAdd(r+o[0],c+o[1]); });
+  /* Lv1+ buff: extra knight leap. A buffed knight gets stealth instead
+     of any extra step, so it gains no moves here. */
+  if (pc.lv>0 && pc.t!=="k" && pc.t!=="n" && !forAttack){
+    [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]
+      .forEach(function(o){ tryAdd(r+o[0],c+o[1]); });
   }
   /* apple buff: also slides diagonally, like a bishop — but a bishop
      already does, so an apple-fed bishop slides straight, like a rook */
@@ -1731,13 +1995,13 @@ function squareAttacked(board,map,r,c,byFn){
       }
     }
   }
-  /* buffed pieces also attack with their extra leap / step */
+  /* buffed pieces also attack with their extra knight leap (a stealth
+     knight's normal knight attack is already counted above) */
   for (i=0;i<N*N;i++){
     pc = board[i];
-    if (!pc || !pc.lv || pc.t==="k" || !byFn(pc)) continue;
+    if (!pc || !pc.lv || pc.t==="k" || pc.t==="n" || !byFn(pc)) continue;
     var dr2 = Math.abs(r-Math.floor(i/N)), dc2 = Math.abs(c-(i%N));
-    if (pc.t==="n"){ if (Math.max(dr2,dc2)===1) return true; }
-    else if ((dr2===2&&dc2===1) || (dr2===1&&dc2===2)) return true;
+    if ((dr2===2&&dc2===1) || (dr2===1&&dc2===2)) return true;
   }
   return false;
 }
@@ -1757,17 +2021,34 @@ function applyOnBoard(board,m,promoType){
   var pc = nb[m.fr*N+m.fc];
   var target = nb[m.tr*N+m.tc];
   if (target && target.p<=3 && target.lv>=2 && isOpponent(pc.p,target.p)){
-    /* Lv2 shield: the capture is blocked, the shield breaks, attacker stays */
-    nb[m.tr*N+m.tc] = { p:target.p, t:target.t, moved:target.moved, lv:1, ap:!!target.ap };
+    /* Lv2 shield: the capture is blocked, the shield breaks, attacker stays.
+       Being attacked reveals a stealth knight until its owner's next turn. */
+    nb[m.tr*N+m.tc] = { p:target.p, t:target.t, moved:target.moved, lv:1, ap:!!target.ap,
+                        hid:false, rev:target.t==="n" };
     return nb;
   }
   nb[m.fr*N+m.fc] = null;
   var lv = pc.lv||0, ap = !!pc.ap;
+  var ateStrawberry = false;
   if (isMonster(target)){
     lv = Math.min(2, lv + MONSTERS[target.kind].lv);
     if (MONSTERS[target.kind].bishop) ap = true;
+    else ateStrawberry = true;
   }
-  nb[m.tr*N+m.tc] = { p:pc.p, t:(m.promote ? (promoType||"q") : pc.t), moved:true, lv:lv, ap:ap };
+  var newType = m.promote ? (promoType||"q") : pc.t;
+  /* stealth transitions for a knight with Lv1+:
+     - eating a strawberry: vanishes on the spot
+     - capturing anything else: reveals, re-hides at owner's next turn
+     - quiet move: stays as it was (hidden stays hidden)
+     - promoting into a knight with Lv1+: arrives stealthed unless it captured */
+  var hid = false, rev = false;
+  if (newType==="n" && lv>0){
+    if (ateStrawberry) hid = true;
+    else if (target) rev = true;
+    else if (pc.t==="n") { hid = !!pc.hid; rev = !!pc.rev; }
+    else hid = true;
+  }
+  nb[m.tr*N+m.tc] = { p:pc.p, t:newType, moved:true, lv:lv, ap:ap, hid:hid, rev:rev };
   if (m.castle){
     var rook = nb[m.castle.rr*N+m.castle.rc];
     nb[m.castle.rr*N+m.castle.rc] = null;
@@ -1803,6 +2084,7 @@ function captureGain(board,m){
     }
     if (lv>=2) return kind==="dragon" ? 120 : 80; /* already maxed: score only */
     var g = kind==="dragon" ? (lv===1 ? 400 : 460) : (lv===1 ? 320 : 260);
+    if (pc.t==="n") g += 90; /* stealth is the strongest Lv1 */
     if (pc.t==="p") g += 40;
     if (pc.t==="q") g -= 50;
     return g;
@@ -1847,7 +2129,7 @@ function evalMove(board,map,p,m){
   var threat = 0;
   for (var tr2=0;tr2<N;tr2++) for (var tc2=0;tc2<N;tc2++){
     var ep = pieceAt(nb,tr2,tc2);
-    if (ep && isOpponent(ep.p,p) && ep.t!=="k" &&
+    if (ep && isOpponent(ep.p,p) && ep.t!=="k" && !isHidden(ep) &&
         squareAttacked(nb,map,tr2,tc2,function(x){ return x.p===p; }))
       threat += ep.lv>=2 ? VALUE[ep.t]*0.03 : (VALUE[ep.t]+powerBonus(ep))*0.07;
   }
@@ -1860,12 +2142,16 @@ function evalMove(board,map,p,m){
   /* hanging piece: moved piece attacked & not defended by own team
      (a shield-break attack does not move the attacker, so it cannot hang) */
   var shieldBreak = !!(m.capture && !isMonster(m.capture) && m.capture.lv>=2);
-  if (!shieldBreak && attackedByOpponent(nb,map,m.tr,m.tc,p)){
+  var seenAttacked = squareAttacked(nb,map,m.tr,m.tc,function(x){
+    return isOpponent(x.p,p) && !isHidden(x);
+  });
+  if (!shieldBreak && seenAttacked){
     var defended = squareAttacked(nb,map,m.tr,m.tc,function(pc){ return !isOpponent(pc.p,p); });
     var lvAfter = isMonster(m.capture)
       ? Math.min(2,(pc.lv||0)+MONSTERS[m.capture.kind].lv) : (pc.lv||0);
     var apAfter = !!pc.ap || (isMonster(m.capture) && !!MONSTERS[m.capture.kind].bishop);
-    var movedVal = (m.promote ? 900 : VALUE[pc.t]) + (lvAfter>=2?240:lvAfter===1?150:0)
+    var movedVal = (m.promote ? 900 : VALUE[pc.t])
+      + lvBonus({ t:(m.promote ? "q" : pc.t), lv:lvAfter })
       + apBonus({ t:(m.promote ? "q" : pc.t), ap:apAfter });
     score -= defended ? movedVal*0.10 : movedVal*0.55;
   }
@@ -1879,7 +2165,11 @@ function evalMove(board,map,p,m){
   return score;
 }
 function aiChoose(p){
-  var moves = legalMoves(S.board,S.map,p);
+  /* the AI cannot see a hidden opponent knight, so captures of one are
+     simply not in its move list */
+  var moves = legalMoves(S.board,S.map,p).filter(function(m){
+    return !(m.capture && isHidden(m.capture) && isOpponent(m.capture.p,p));
+  });
   if (!moves.length) return null;
   var scored = moves.map(function(m){ return { m:m, s:evalMove(S.board,S.map,p,m) }; });
   if (ui.diff==="hard"){
@@ -1891,6 +2181,7 @@ function aiChoose(p){
         var replies = legalMoves(nb,S.map,nxt);
         var best = 0;
         replies.forEach(function(rm){
+          if (rm.capture && isHidden(rm.capture) && isOpponent(rm.capture.p,nxt)) return;
           var g = rm.capture ? captureGain(nb,rm) : 0;
           if (rm.promote) g += 820;
           if (g>best) best = g;
@@ -1951,16 +2242,33 @@ function doMove(m,promoType,remote){
     S.scores[p] += Math.round(VALUE[m.capture.t]/100) + (S.map.throne && S.map.throne[key(m.tr,m.tc)] ? Math.round(VALUE[m.capture.t]/100) : 0);
     S.capturedBy[p].push(m.capture);
   }
+  var bumpedHidden = !!(m.capture && isHidden(m.capture) && !shieldBreak);
   S.board = applyOnBoard(S.board,m,promoType);
   var lvAfter = monsterKill ? (pieceAt(S.board,m.tr,m.tc).lv||0) : (pc.lv||0);
   var apAfter = monsterKill ? !!pieceAt(S.board,m.tr,m.tc).ap : !!pc.ap;
-  S.lastMove = m;
+  /* a stealth knight that gives check reveals itself */
+  var revealedByCheck = false;
+  var landed = pieceAt(S.board,m.tr,m.tc);
+  if (!shieldBreak && isHidden(landed)){
+    for (var q=0;q<4;q++){
+      if (!S.alive[q] || !isOpponent(p,q)) continue;
+      var kp = kingPos(S.board,q);
+      if (kp && knightAttacksSquare(m.tr,m.tc,kp[0],kp[1])){
+        landed.hid = false; landed.rev = true; revealedByCheck = true; break;
+      }
+    }
+  }
+  /* a move the opponents cannot see leaves no trace for them: no
+     last-move highlight, masked log entry, no animation, no sound */
+  var hiddenMove = !shieldBreak && isHidden(landed) && !m.capture;
+  S.lastMove = Object.assign({}, m, { hid:hiddenMove, p:p });
   S.lastFrom[p] = [m.fr,m.fc];
   S.quietPlies = (m.capture || pc.t==="p") ? 0 : S.quietPlies+1;
   S.ply++;
   S.log.push({ p:p, no:S.moveNo, kind:"move", piece:pc.t, fr:m.fr, fc:m.fc, tr:m.tr, tc:m.tc,
                cap:(m.capture && !monsterKill)? m.capture.t : null, castle:!!m.castle,
                monster:monsterKill, shieldBreak:shieldBreak, lv:lvAfter, ap:apAfter,
+               hid:hiddenMove, bumped:bumpedHidden, revealed:revealedByCheck,
                promo:m.promote? (promoType||"q") : null });
   var actSeats = activePlayers(); if (p===actSeats[actSeats.length-1]) S.moveNo++;
   if (monsterKill){
@@ -1975,27 +2283,56 @@ function doMove(m,promoType,remote){
       };
       if (p===mySeat()) bubble(p, pc.t==="b" ? L("车步到手！","Rook moves!") : L("象步到手！","Bishop moves!"));
     } else {
-      S.flash = {
+      S.flash = pc.t==="n" ? {
+        zh: PLAYERS[p].short+"马吃掉"+MONSTERS[monsterKill].zh+"，挂上隐身徽章——对手看不见它了！"
+          + (lvAfter>=2 ? "（还有透明护罩包住整枚棋子）" : "")+"吃子或将军时会现身。",
+        en: PLAYER_EN[p].short+" Knight eats the "+MONSTERS[monsterKill].en
+          + " and turns invisible to opponents!"
+          + (lvAfter>=2 ? " (plus a shield bubble)" : "")+" It reveals when it captures or gives check."
+      } : {
         zh: PLAYERS[p].short+CNAME[pc.t]+"吃掉"+MONSTERS[monsterKill].zh+"，变身 Lv"+lvAfter
-          + "（挂上"+(pc.t==="n"?"王徽章，得王步":"马徽章，马步跳跃")
-          + (lvAfter>=2 ? "+霸体护盾" : "")+"，个头变大）！",
+          + "（挂上马徽章，马步跳跃"
+          + (lvAfter>=2 ? "＋透明护罩" : "")+"，个头变大）！",
         en: PLAYER_EN[p].short+" "+CNAME_EN[pc.t]+" eats the "+MONSTERS[monsterKill].en
-          + " — Lv"+lvAfter + " (earns a "+(pc.t==="n"?"king badge, king step":"knight badge, knight leap")
-          + (lvAfter>=2 ? " + shield" : "")+", and gets bigger)!"
+          + " — Lv"+lvAfter + " (earns a knight badge, knight leap"
+          + (lvAfter>=2 ? " + shield bubble" : "")+", and gets bigger)!"
       };
-      if (p===mySeat()) bubble(p, lvAfter>=2 ? L("变身 Lv2 霸体！","Transformed Lv2!") : L("变身 Lv1！","Transformed Lv1!"));
+      if (p===mySeat()) bubble(p, pc.t==="n" ? L("隐身！","Stealth!")
+        : lvAfter>=2 ? L("变身 Lv2 霸体！","Transformed Lv2!") : L("变身 Lv1！","Transformed Lv1!"));
     }
+  } else if (bumpedHidden){
+    addChat({ sys:"bump", p:p, tp:m.capture.p });
+    S.flash = {
+      zh: PLAYERS[p].short+CNAME[pc.t]+"撞上了"+PLAYERS[m.capture.p].short+"的隐身马，把它吃掉了！",
+      en: PLAYER_EN[p].short+" "+CNAME_EN[pc.t]+" bumps into "
+        + PLAYER_EN[m.capture.p].short+"'s stealth knight and captures it!"
+    };
+    if (p===mySeat()) bubble(p, L("撞上隐身马！","Found it!"));
   } else if (shieldBreak){
     addChat({ sys:"shield", p:p, tp:m.capture.p, tt:m.capture.t });
     S.flash = {
       zh: PLAYERS[p].short+CNAME[pc.t]+"击碎"+PLAYERS[m.capture.p].short+CNAME[m.capture.t]
-        + "的护盾！攻击者原地不动。",
-      en: PLAYER_EN[p].short+" "+CNAME_EN[pc.t]+" breaks the shield of "
+        + "的护罩气泡！攻击者原地不动。"
+        + (isHidden(m.capture) ? "隐身马被打现身了！" : ""),
+      en: PLAYER_EN[p].short+" "+CNAME_EN[pc.t]+" pops the shield bubble of "
         + PLAYER_EN[m.capture.p].short+" "+CNAME_EN[m.capture.t] + "! The attacker stays put."
+        + (isHidden(m.capture) ? " The stealth knight is revealed!" : "")
     };
   }
-  playSound(monsterKill? "jungle" : shieldBreak? "shield" : m.capture? "capture"
-            : m.castle? "castle" : m.promote? "promote" : "move");
+  if (revealedByCheck && !S.flash){
+    S.flash = {
+      zh: PLAYERS[p].short+"隐身马现身将军！",
+      en: PLAYER_EN[p].short+" stealth knight reveals itself with check!"
+    };
+  } else if (!monsterKill && !shieldBreak && m.capture && pc.t==="n" && pc.lv>0 && pc.hid){
+    S.flash = {
+      zh: PLAYERS[p].short+"隐身马吃子现身！到它下回合开始会再次隐身。",
+      en: PLAYER_EN[p].short+" stealth knight captures and reveals itself! It fades again at the start of its next turn."
+    };
+  }
+  if (!(hiddenMove && isOpponent(p,mySeat())))
+    playSound(monsterKill? "jungle" : shieldBreak? "shield" : m.capture? "capture"
+              : m.castle? "castle" : m.promote? "promote" : "move");
   ui.selected = null; ui.hintMove = null;
   advanceTurn(p, m);
   if (!S.over && inCheck(S.board,S.map,S.turn))
@@ -2003,8 +2340,9 @@ function doMove(m,promoType,remote){
   if (!S.over) respawnCamps();
   if (!S.over && S.quietPlies>=activePlayers().length*40) endByScore();
   renderAll();
-  animateMove(m, m.promote? (promoType||"q") : pc.t, p, !!m.capture, shieldBreak,
-              monsterKill? lvAfter : (pc.lv||0), apAfter);
+  if (!(hiddenMove && isOpponent(p,mySeat())))
+    animateMove(m, m.promote? (promoType||"q") : pc.t, p, !!m.capture, shieldBreak,
+                monsterKill? lvAfter : (pc.lv||0), apAfter);
   if (net.active && !remote && p===mySeat())
     netSend({ t:"move", fr:m.fr, fc:m.fc, tr:m.tr, tc:m.tc,
               promo:m.promote ? (promoType||"q") : null,
@@ -2049,7 +2387,18 @@ function advanceTurn(mover,lastM){
     if (S.over) return;
     /* loop: the following player may also be stuck after pieces vanish */
   }
-  if (!S.over) setStatus(turnStatus(lastM));
+  if (!S.over){
+    var faded = false;
+    S.board.forEach(function(x){
+      if (x && x.p===S.turn && isStealthKnight(x) && x.rev){
+        x.hid = true; x.rev = false; faded = true;
+      }
+    });
+    if (faded && !S.flash)
+      S.flash = { zh: PLAYERS[S.turn].short+"隐身马再次消失了。",
+                  en: PLAYER_EN[S.turn].short+" stealth knight fades from sight again." };
+    setStatus(turnStatus(lastM));
+  }
 }
 function eliminate(p,reason,byWhom){
   S.alive[p] = false;
@@ -2101,23 +2450,24 @@ function finishGame(silent){
   if (S.result===null){ title=L("和棋","Draw"); text=L("四家同归于尽，这桌算平局。","No winner this time — honours even."); }
   else if (ui.mode==="teams"){
     title = userTeamWon ? L("你们队赢了！","Your team wins!") : L("对方队获胜","The other team wins");
-    text = userTeamWon ? L("红金联军拿下这一桌，段位分 +"+gain+"。","Red+Gold take the table. Rating +"+gain+".")
-                       : L("蓝绿联军笑到最后。再开一局，把场子找回来。","Blue+Green have the last laugh. Run it back and settle the score.");
-    if (S.userDead && userTeamWon) text = L("你先出局，但队友小金替你把这桌赢了下来！","You went out first, but your teammate Xiaojin won the table for you!");
+    text = userTeamWon ? L("你们队拿下这一桌，段位分 +"+gain+"。","Your team takes the table. Rating +"+gain+".")
+                       : L("对方队笑到最后。再开一局，把场子找回来。","The other team has the last laugh. Run it back and settle the score.");
+    if (S.userDead && userTeamWon) text = L("你先出局，但队友"+pName((mySeat()+2)%4)+"替你把这桌赢了下来！",
+      "You went out first, but your teammate "+pName((mySeat()+2)%4)+" won the table for you!");
   } else if (ui.mode==="duel" && net.active) {
     title = S.result===mySeat() ? L("你赢了！","You win!") : L("朋友获胜","Your friend wins");
     text = S.result===mySeat() ? L("真人单挑拿下！点「再来一局」，同图再战。","You take the human duel! Tap Play again for a rematch on this map.")
                         : L("这一局输给朋友了。点「再来一局」，同图复仇。","Your friend takes this one. Tap Play again for a rematch.");
   } else if (ui.mode==="duel") {
-    title = S.result===0 ? L("你赢了！","You win!") : L("金方 AI 获胜","Gold AI wins");
-    text = S.result===0 ? L("单挑拿下，段位分 +"+gain+"。换张图再打一局？","Duel won. Rating +"+gain+". Another map, another duel?")
+    title = S.result===mySeat() ? L("你赢了！","You win!") : L(pShort(oppSeat())+" AI 获胜",pShort(oppSeat())+" AI wins");
+    text = S.result===mySeat() ? L("单挑拿下，段位分 +"+gain+"。换张图再打一局？","Duel won. Rating +"+gain+". Another map, another duel?")
                         : L("这一局输了。换张图，或者同图复仇。","That one got away. Change the map, or take your revenge on this one.");
   } else {
     var winner = S.result;
-    title = winner===0 ? L("你活到了最后！","Last one standing!")
+    title = winner===mySeat() ? L("你活到了最后！","Last one standing!")
           : ui.lang==="en" ? pShort(winner)+" ("+pName(winner)+") wins"
-          : PLAYERS[winner].short+"（"+PLAYERS[winner].name+"）获胜";
-    text = winner===0 ? L("四人混战最后的赢家，段位分 +"+gain+"。","Last army standing in the free-for-all. Rating +"+gain+".")
+          : pShort(winner)+"（"+pName(winner)+"）获胜";
+    text = winner===mySeat() ? L("四人混战最后的赢家，段位分 +"+gain+"。","Last army standing in the free-for-all. Rating +"+gain+".")
                       : L("混战就是这么残酷，再来一局。","Free-for-all is brutal like that. Go again.");
   }
   var secs = Math.max(0, Math.round((Date.now()-S.startedAt)/1000));
@@ -2144,8 +2494,10 @@ function turnStatus(lastM){
   var head = p===mySeat()
            ? L("<b>轮到你走</b>（"+pShort(p)+"）","<b>Your move</b> ("+pShort(p)+")")
            : "<b>"+pShort(p)+" "+pName(p)+"</b> " + L("思考中","is thinking") + dots;
-  if (ui.mode==="teams" && p===2) head = L("<b>队友小金</b> 思考中","<b>Teammate Xiaojin</b> is thinking") + dots;
-  if (ui.mode==="duel" && p===2 && !net.active) head = L("<b>金方 AI</b> 思考中","<b>Gold AI</b> is thinking") + dots;
+  if (ui.mode==="teams" && p===(mySeat()+2)%4)
+    head = L("<b>队友"+pName(p)+"</b> 思考中","<b>Teammate "+pName(p)+"</b> is thinking") + dots;
+  if (ui.mode==="duel" && p===oppSeat() && !net.active)
+    head = L("<b>"+pShort(p)+" "+pName(p)+"</b> 思考中","<b>"+pShort(p)+" "+pName(p)+"</b> is thinking") + dots;
   if (net.active && !net.connected && !S.over)
     head += "　<span style='color:#ff8a7a;font-weight:800'>"
       + L("连接已断开","Disconnected") + "</span>";
@@ -2158,12 +2510,12 @@ function turnStatus(lastM){
 function maybeAI(){
   if (net.active) return;
   if (S.over || ui.busy) return;
-  if (!PLAYERS[S.turn].ai) return;
+  if (!isAITurn()) return;
   ui.busy = true;
   renderSeats();
   setTimeout(function(){
     ui.busy = false;
-    if (S.over || !PLAYERS[S.turn].ai) { renderAll(); return; }
+    if (S.over || !isAITurn()) { renderAll(); return; }
     var m = aiChoose(S.turn);
     if (!m){ advanceTurn(S.turn,null); renderAll(); maybeAI(); return; }
     var mover = S.turn;
@@ -2190,8 +2542,8 @@ function aiReact(mover,m){
   else if (m.promote) lines = L(["升变！","兵变后了"],["Promotion!","Pawn becomes queen"]);
   else if (m.castle) lines = L(["王先躲好","易位保平安"],["King's safe now","Castling for safety"]);
   if (lines && Math.random()<0.75) bubble(mover, lines[Math.floor(Math.random()*lines.length)]);
-  if (ui.mode==="teams" && mover===2 && Math.random()<0.14){
-    var tl = L(["队友看我这边","我顶住蓝方","配合一下"],["Cover my side","I'm holding Blue","Let's combo"]);
+  if (ui.mode==="teams" && mover===(mySeat()+2)%4 && Math.random()<0.14){
+    var tl = L(["队友看我这边","我顶住这边","配合一下"],["Cover my side","I'm holding this side","Let's combo"]);
     bubble(2, tl[Math.floor(Math.random()*tl.length)]);
   }
 }
@@ -2383,11 +2735,15 @@ function updateLobbyMode(){
   $("aiLab").textContent = L("AI 强度","AI strength");
   $("timeLab").textContent = duel ? L("每方用时","Clock per side") : L("每家用时","Clock per army");
   var exKnight = "<span class='berry-ic' style='--pc:#e0483e'>"+pieceSVG("p",1,false)+"</span>";
+  var exStealth = "<span class='berry-ic' style='--pc:#e0483e;opacity:.6'>"+pieceSVG("n",1,false)+"</span>";
+  var exShield = "<span class='berry-ic' style='--pc:#e0483e'>"+pieceSVG("p",2,false)+"</span>";
   var exBishop = "<span class='berry-ic' style='--pc:#e0483e'>"+pieceSVG("p",0,true)+"</span>";
   var exRook = "<span class='berry-ic' style='--pc:#e0aa22'>"+pieceSVG("b",0,true)+"</span>";
-  $("berryLine").innerHTML = L(exKnight+"<b>吃草莓</b>挂马徽章走马步（马挂王徽章得王步），个头变大；大草莓徽章加金圈护盾挡一次吃子。"
+  $("berryLine").innerHTML = L(exKnight+"<b>吃草莓</b>挂马徽章走马步，个头变大；"+exShield+"<b>大草莓</b>升 Lv2，透明护罩气泡包住整枚棋子，挡一次吃子（攻击者原地不动，护罩破裂）。"
+                               + exStealth+"<b>马吃草莓改隐身</b>：挂隐身徽章，对手看不见（自己和队友看得见半透明的它），吃子或将军时现身，到自己下回合开始再隐身；撞上它的棋子能把它吃掉。"
                                + exBishop+"<b class='apple-b'>吃苹果</b>挂象徽章斜线走；"+exRook+"象吃苹果挂车徽章横竖走（象+车=后）。吃得越多越大，王不能吃水果",
-                               exKnight+"<b>Eat a strawberry</b> for a knight badge and a knight leap (knights get a king badge), and grow bigger; a big one adds a gold shield ring that blocks one capture. "
+                               exKnight+"<b>Eat a strawberry</b> for a knight badge and a knight leap, and grow bigger; "+exShield+"a <b>big strawberry</b> reaches Lv2 — a transparent shield bubble wraps the whole piece and blocks one capture (the attacker stays put, the bubble pops). "
+                               + exStealth+"<b>A knight eating a strawberry turns stealthy</b>: invisible to opponents (you and your teammate see it translucent), it reveals when it captures or gives check and fades again at the start of its next turn; a piece that bumps into it captures it. "
                                + exBishop+"<b class='apple-b'>Eat an apple</b> for a bishop badge and diagonal slides; "+exRook+"a bishop gets a rook badge instead — straight lines (bishop + rook = queen). More fruit, bigger piece. Kings cannot eat fruit");
 }
 function modeLabel(){
@@ -2462,7 +2818,8 @@ function seatHTML(p){
   var diff = materialDiff(p);
   var diffHtml = diff!==0
     ? "<span class='matdiff "+(diff>0?"plus":"minus")+"'>"+(diff>0?"+":"\u2212")+Math.abs(diff)+"</span>" : "";
-  var rating = p===mySeat() && !net.active ? ui.rating : pl.rating;
+  var rating = p===mySeat() && !net.active ? ui.rating
+             : (ui.ratings[p] || FACTION_AI[p].rating);
   var active = S.turn===p && !S.over;
   var clockVal = ui.time>0 ? S.clocks[p] : (S.think ? S.think[p] : 0);
   var clock = "<span class='clockbox"+(active?" active":"")
@@ -2484,7 +2841,9 @@ function fmtClock(s){
 }
 function renderSeats(){
   if (!S) return;
-  var top = ui.mode==="duel" ? [oppSeat()] : [1,2,3];
+  var meSeat = mySeat();
+  var top = ui.mode==="duel" ? [oppSeat()]
+        : [(meSeat+1)%4,(meSeat+2)%4,(meSeat+3)%4];
   var wrap = $("seatsTop");
   if (wrap.children.length !== top.length)
     wrap.innerHTML = top.map(function(){ return "<div class='seat'></div>"; }).join("");
@@ -2495,7 +2854,7 @@ function renderSeats(){
     el.className = "seat" + (S.turn===p && !S.over? " turn":"") + (S.alive[p]? "":" dead");
     el.style.setProperty("--turnc", PLAYERS[p].color);
   });
-  var b = $("seatBottom"), me = ui.mode==="duel" ? mySeat() : 0;
+  var b = $("seatBottom"), me = mySeat();
   b.innerHTML = seatHTML(me);
   b.className = "seat seat-bottom" + (S.turn===me && !S.over? " turn":"") + (S.alive[me]? "":" dead");
   b.style.setProperty("--turnc", PLAYERS[me].color);
@@ -2511,7 +2870,7 @@ function bubble(p,text){
 
 function renderBoard(){
   var map = S.map, html = "";
-  var b = boundsOf(map), cols = b[3]-b[2]+1, rows = b[1]-b[0]+1;
+  var b = boundsOf(map), dims = viewDims(map), rows = dims[0], cols = dims[1];
   var frame = $("boardWrap");
   frame.className = "board-wrap board-frame theme-"+map.id;
   setFrameVars(frame, cols);
@@ -2543,49 +2902,53 @@ function renderBoard(){
       var k = kingPos(S.board,p); if (k) checkedKings[key(k[0],k[1])] = true;
     }
   });
-  var flip = viewFlip();
-  var rList = [], cList = [], ri, ci;
-  for (ri=b[0];ri<=b[1];ri++) rList.push(ri);
-  for (ci=b[2];ci<=b[3];ci++) cList.push(ci);
-  if (flip){ rList.reverse(); cList.reverse(); }
-  for (var rI=0;rI<rList.length;rI++) for (var cI=0;cI<cList.length;cI++){
-    var r = rList[rI], c = cList[cI];
+  for (var rI=0;rI<rows;rI++) for (var cI=0;cI<cols;cI++){
+    var rc = viewInv(map,rI,cI), r = rc[0], c = rc[1];
     var cls = "sq " + sqClass(map,r,c);
-    if (S.lastMove && ((S.lastMove.fr===r&&S.lastMove.fc===c)||(S.lastMove.tr===r&&S.lastMove.tc===c))) cls += " last";
+    var lastSeen = S.lastMove && !(S.lastMove.hid && isOpponent(S.lastMove.p,mySeat()));
+    if (lastSeen && ((S.lastMove.fr===r&&S.lastMove.fc===c)||(S.lastMove.tr===r&&S.lastMove.tc===c))) cls += " last";
     if (ui.selected && ui.selected[0]===r && ui.selected[1]===c) cls += " sel";
     if (ui.hintMove && ui.hintMove.fr===r && ui.hintMove.fc===c) cls += " hint-from";
     if (ui.hintMove && ui.hintMove.tr===r && ui.hintMove.tc===c) cls += " hint-to";
     if (checkedKings[key(r,c)]) cls += " check";
     var pc = pieceAt(S.board,r,c);
+    var pcSeen = pc && canSeePiece(pc);
     var camp = campAt[key(r,c)];
     if (camp) cls += campClass(camp.kind);
     if (pc && pc.p===mySeat() && S.turn===mySeat() && !S.over && !ui.busy) cls += " movable";
     if (legalTargets[key(r,c)]) cls += " movable";
     var inner = "";
-    if (legalTargets[key(r,c)])
-      inner += legalTargets[key(r,c)].capture
-        ? "<span class='ring"+(isMonster(legalTargets[key(r,c)].capture)?" ring-monster":"")+"'></span>"
+    if (legalTargets[key(r,c)]){
+      var ltCap = legalTargets[key(r,c)].capture;
+      /* capturing a hidden knight looks like moving to an empty square */
+      inner += ltCap && canSeePiece(ltCap)
+        ? "<span class='ring"+(isMonster(ltCap)?" ring-monster":"")+"'></span>"
         : "<span class='hint'></span>";
+    }
     if (camp && !camp.alive && !pc)
       inner += "<span class='camp-empty' title='"+L("水果刷新倒计时（轮）","Respawn countdown (rounds)")+"'>"+campCountdown(camp)+"</span>";
     if (isMonster(pc))
       inner += "<span class='piece monster-piece "+pc.kind+"' style='--pc:"+MONSTERS[pc.kind].color+"'>"+monsterSVG(pc.kind)+"</span>";
-    else if (pc)
+    else if (pcSeen)
       inner += "<span class='piece"+(pc.lv?" lv"+pc.lv:"")+(pc.ap?" ap":"")
         +(powerOf(pc.lv,pc.ap)?" pow"+powerOf(pc.lv,pc.ap):"")
+        +(isHidden(pc)?" stealth":"")
         +"' data-t='"+pc.t+"' style='--pc:"+PLAYERS[pc.p].color+"'>"+pieceSVG(pc.t,pc.lv,pc.ap)+"</span>";
-    if (r===(flip?b[0]:b[1]) && map.mask[key(r,c)]) inner += "<span class='coord f'>"+"abcdefghijklmn"[c-b[2]]+"</span>";
-    if (c===(flip?b[3]:b[2]) && map.mask[key(r,c)]) inner += "<span class='coord r'>"+(b[1]-r+1)+"</span>";
+    if (rI===rows-1 && map.mask[key(r,c)]) inner += "<span class='coord f'>"+"abcdefghijklmn"[c-b[2]]+"</span>";
+    if (cI===0 && map.mask[key(r,c)]) inner += "<span class='coord r'>"+(b[1]-r+1)+"</span>";
     var label = sqName(r,c) + (isMonster(pc)
                 ? " "+monsterName(pc.kind)+(pc.kind==="apple"
                     ? L("棋（吃掉得象步，象吃得车步）"," piece (eat it for bishop moves; bishops gain rook moves)")
                     : L("棋（吃掉变身+"+MONSTERS[pc.kind].lv+"级）",
                         " piece (eat it to transform +"+MONSTERS[pc.kind].lv+" Lv)"))
-                : pc? " "+pShort(pc.p)+(ui.lang==="en"?" ":"")+cname(pc.t)
-                      +(pc.lv? " Lv"+pc.lv+(pc.t==="n"?L(" 王步"," king step"):L(" 马步"," knight leap")) : "")
+                : pcSeen? " "+pShort(pc.p)+(ui.lang==="en"?" ":"")+cname(pc.t)
+                      +(pc.lv? " Lv"+pc.lv+(pc.t==="n"
+                          ? (isHidden(pc) ? L(" 隐身中，对手看不见"," stealthed, invisible to opponents")
+                                          : L(" 隐身马，已现身"," stealth knight, revealed"))
+                          : L(" 马步"," knight leap")) : "")
                       +(pc.ap? (pc.t==="b"? L(" 车步"," rook move") : L(" 象步"," bishop move")) : "")
                 : map.walls[key(r,c)]? L(" 障碍"," blocked") : L(" 空"," empty"));
-    var interactive = (pc && pc.p===mySeat()) || legalTargets[key(r,c)];
+    var interactive = (pcSeen && pc.p===mySeat()) || legalTargets[key(r,c)];
     html += "<div class='"+cls+"' data-r='"+r+"' data-c='"+c+"'"
       + (interactive? " role='button' tabindex='-1' aria-label='"+label+"'" : "")
       + ">"+inner+"</div>";
@@ -2606,10 +2969,15 @@ function renderPanel(){
     boxes = [ {k:L("你（"+pShort(mySeat())+"）","You ("+pShort(mySeat())+")"), v:S.scores[mySeat()]},
               {k:L("朋友（"+pShort(oppSeat())+"）","Friend ("+pShort(oppSeat())+")"), v:S.scores[oppSeat()]} ];
   } else if (ui.mode==="duel"){
-    boxes = [ {k:L("你（红方）","You (Red)"), v:S.scores[0]}, {k:L("金方 AI","Gold AI"), v:S.scores[2]} ];
+    boxes = [ {k:L("你（"+pShort(mySeat())+"）","You ("+pShort(mySeat())+")"), v:S.scores[mySeat()]},
+              {k:pShort(oppSeat())+" "+pName(oppSeat()), v:S.scores[oppSeat()]} ];
   } else if (ui.mode==="teams"){
-    boxes = [ {k:L("红金联军（你队）","Red+Gold (your team)"), v:S.scores[0]+S.scores[2]},
-              {k:L("蓝绿联军","Blue+Green"), v:S.scores[1]+S.scores[3]} ];
+    var mate = (mySeat()+2)%4, foeA = (mySeat()+1)%4, foeB = (mySeat()+3)%4;
+    boxes = [ {k:L(pShort(mySeat())+pShort(mate)+"联军（你队）",
+                   pShort(mySeat())+"+"+pShort(mate)+" (your team)"),
+               v:S.scores[mySeat()]+S.scores[mate]},
+              {k:L(pShort(foeA)+pShort(foeB)+"联军",pShort(foeA)+"+"+pShort(foeB)),
+               v:S.scores[foeA]+S.scores[foeB]} ];
   } else {
     boxes = [0,1,2,3].map(function(p){ return {k:pShort(p), v:S.scores[p]}; });
   }
@@ -2625,8 +2993,11 @@ function renderPanel(){
   var nextRounds = pending.length
     ? Math.max(0, Math.ceil((Math.min.apply(null, pending.map(function(cp){ return cp.respawnAt; })) - S.ply)
         / activePlayers().length)) : 0;
-  var myBuffed = 0;
-  S.board.forEach(function(pc){ if (pc && pc.p===mySeat() && (pc.lv>0 || pc.ap)) myBuffed++; });
+  var myBuffed = 0, myStealth = 0;
+  S.board.forEach(function(pc){
+    if (pc && pc.p===mySeat() && (pc.lv>0 || pc.ap)) myBuffed++;
+    if (pc && pc.p===mySeat() && isHidden(pc)) myStealth++;
+  });
   $("junglePanel").innerHTML = "<b>"+L("水果棋","Fruit pieces")+"</b>"
     + jungleChip("wolf",aliveW) + (totalD? jungleChip("dragon",aliveD) : "")
     + (totalA? jungleChip("apple",aliveA) : "")
@@ -2638,6 +3009,8 @@ function renderPanel(){
     + "</span><span class='dim'>"
     + L("你已吃水果 "+S.jungleKills[mySeat()].length+" 颗 · 变身棋子 "+myBuffed,
         "Fruit eaten "+S.jungleKills[mySeat()].length+" · transformed pieces "+myBuffed)
+    + (myStealth ? L(" · 隐身马 ×"+myStealth+"（对手看不见）",
+                     " · stealth knight ×"+myStealth+" (invisible to opponents)") : "")
     + "</span>";
   $("moves").innerHTML = S.log.map(function(e,i){
     return "<div class='mv"+(i===S.log.length-1?" cur":"")+"'><span class='no'>"+(e.sys? "—" : e.no+".")+"</span><span>"
@@ -2673,7 +3046,7 @@ function elimText(p,reason){
       : reason==="resign" ? " resigns and is out."
       : " ran out of time and is out.");
   }
-  var who = PLAYERS[p].short+"（"+PLAYERS[p].name+"）";
+  var who = pShort(p)+"（"+pName(p)+"）";
   return who + (reason==="checkmate" ? "被将死，全军出局！"
     : reason==="stalemate" ? "无路可走，困毙出局！"
     : reason==="resign" ? "认输，出局。" : "超时，出局。");
@@ -2682,13 +3055,21 @@ function logText(e){
   if (e.kind==="elim") return elimText(e.p,e.reason);
   if (e.kind==="respawn") return monsterName(e.monster) + L("已在营地刷新"," respawned at camp");
   if (e.castle) return L("王车易位","Castling");
+  if (e.hid && isOpponent(e.p,mySeat()))
+    return L("隐身马移动了（位置不明）","Stealth knight moved (position unknown)");
+  if (e.bumped)
+    return cname(e.piece) + (ui.lang==="en" ? " " : "") + sqName(e.fr,e.fc)
+      + "×" + sqName(e.tr,e.tc) + L(" 撞上隐身马！"," bumps into the stealth knight!");
   return cname(e.piece) + (ui.lang==="en" ? " " : "") + sqName(e.fr,e.fc)
     + (e.cap ? "×"+cname(e.cap) : "→") + sqName(e.tr,e.tc)
     + (e.monster ? (e.monster==="apple"
         ? (e.piece==="b" ? L(" 吃掉苹果 得车徽章"," eats the Apple, earns a rook badge")
                          : L(" 吃掉苹果 得象徽章"," eats the Apple, earns a bishop badge"))
+        : e.piece==="n" ? L(" 吃掉"+MONSTERS[e.monster].zh+" 隐身消失",
+                            " eats the "+MONSTERS[e.monster].en+" and vanishes")
         : L(" 吃掉"+MONSTERS[e.monster].zh+" 变身Lv"+e.lv,
             " slays "+MONSTERS[e.monster].en+" Lv"+e.lv)) : "")
+    + (e.revealed ? L(" 现身将军"," reveals with check") : "")
     + (e.shieldBreak ? L(" 破盾"," breaks shield") : "")
     + (e.promo ? (ui.lang==="en" ? " ="+cname(e.promo) : " 升"+cname(e.promo)) : "");
 }
@@ -2705,18 +3086,30 @@ function chatHTML(m){
         : (ui.lang==="en"
             ? pShort(m.p)+" eats the Apple, earns a bishop badge and gains bishop moves!"
             : PLAYERS[m.p].short+"吃掉苹果，挂上象徽章，个头变大！");
+    if (m.piece==="n")
+      return ui.lang==="en"
+        ? pShort(m.p)+" Knight eats the "+MONSTERS[m.kind].en
+          + " and turns invisible to opponents (stealth badge"
+          + (m.lv>=2 ? " + shield bubble" : "")+")! It reveals when it captures or gives check."
+        : PLAYERS[m.p].short+"马吃掉"+MONSTERS[m.kind].zh
+          + "，挂上隐身徽章——对手看不见它了"
+          + (m.lv>=2 ? "（还有透明护罩包住整枚棋子）" : "")+"！吃子或将军时会现身。";
     return ui.lang==="en"
       ? pShort(m.p)+" eats the "+MONSTERS[m.kind].en+" and transforms to Lv"+m.lv
-        + " (earns a "+(m.piece==="n"?"king badge":"knight badge")
-        + (m.lv>=2 ? " + shield" : "")+", gets bigger)!"
+        + " (earns a knight badge"
+        + (m.lv>=2 ? " + shield bubble" : "")+", gets bigger)!"
       : PLAYERS[m.p].short+"吃掉"+MONSTERS[m.kind].zh+"，棋子变身 Lv"+m.lv
-        + "（挂上"+(m.piece==="n"?"王徽章":"马徽章")
-        + (m.lv>=2 ? "+霸体护盾" : "")+"，个头变大）！";
+        + "（挂上马徽章"
+        + (m.lv>=2 ? "＋透明护罩" : "")+"，个头变大）！";
   }
+  if (m.sys==="bump")
+    return ui.lang==="en"
+      ? pShort(m.p)+" bumps into "+pShort(m.tp)+"'s stealth knight and captures it!"
+      : PLAYERS[m.p].short+"撞上了"+PLAYERS[m.tp].short+"的隐身马，把它吃掉了！";
   if (m.sys==="shield")
     return ui.lang==="en"
-      ? pShort(m.p)+" breaks the shield of "+pShort(m.tp)+" "+CNAME_EN[m.tt]+"."
-      : PLAYERS[m.p].short+"击碎"+PLAYERS[m.tp].short+CNAME[m.tt]+"的护盾。";
+      ? pShort(m.p)+" pops the shield bubble of "+pShort(m.tp)+" "+CNAME_EN[m.tt]+"."
+      : PLAYERS[m.p].short+"击碎"+PLAYERS[m.tp].short+CNAME[m.tt]+"的护罩气泡。";
   if (m.sys==="netleave")
     return L("朋友断线了。朋友重新输入房间码加入即可续上这一局。",
              "Your friend disconnected. They can re-enter the room code to resume this game.");
@@ -2730,8 +3123,10 @@ function chatHTML(m){
   if (m.sys==="open"){
     var map = mapById(m.mapId);
     var modeTxt = m.mode==="duel" && net.active ? L("真人 1v1，你执"+pShort(mySeat()),"human 1v1, you play "+pShort(mySeat()))
-      : m.mode==="duel" ? L("1v1 单挑，你 vs 金方 AI","1v1 duel, you vs Gold AI")
-      : m.mode==="teams" ? L("红金 vs 蓝绿","Red+Gold vs Blue+Green")
+      : m.mode==="duel" ? L("1v1 单挑，你执"+pShort(mySeat())+" vs "+pName(oppSeat()),
+                            "1v1 duel, you play "+pShort(mySeat())+" vs "+pName(oppSeat()))
+      : m.mode==="teams" ? L("2v2 组队，你执"+pShort(mySeat())+"，对家"+pName((mySeat()+2)%4)+"是队友",
+                             "2v2 teams, you play "+pShort(mySeat())+"; "+pName((mySeat()+2)%4)+" opposite is your teammate")
       : L("四人混战","free-for-all");
     return ui.lang==="en" ? "Game on! Map: "+mf(map,"name")+" — "+modeTxt+"."
                           : "开桌！地图「"+mf(map,"name")+"」，"+modeTxt+"。";
@@ -2757,14 +3152,12 @@ function animateMove(m,type,player,isCapture,shieldBreak,lv,ap){
   var bd = $("board"), wrap = $("boardWrap");
   var br = bd.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
   if (!br.width) return;
-  var b = boundsOf(S.map), cols = b[3]-b[2]+1, rows = b[1]-b[0]+1;
+  var dims = viewDims(S.map), rows = dims[0], cols = dims[1];
   var sw = br.width/cols, sh = br.height/rows;
-  var flip = viewFlip();
-  var vx = function(c){ return flip ? (b[3]-c) : (c-b[2]); };
-  var vy = function(r){ return flip ? (b[1]-r) : (r-b[0]); };
-  var x0 = br.left-wr.left + (vx(m.fc)+.5)*sw, y0 = br.top-wr.top + (vy(m.fr)+.5)*sh;
-  var x1 = br.left-wr.left + (vx(m.tc)+.5)*sw, y1 = br.top-wr.top + (vy(m.tr)+.5)*sh;
-  var cell = bd.children[vy(m.tr)*cols + vx(m.tc)];
+  var fromRC = viewRC(S.map,m.fr,m.fc), toRC = viewRC(S.map,m.tr,m.tc);
+  var x0 = br.left-wr.left + (fromRC[1]+.5)*sw, y0 = br.top-wr.top + (fromRC[0]+.5)*sh;
+  var x1 = br.left-wr.left + (toRC[1]+.5)*sw, y1 = br.top-wr.top + (toRC[0]+.5)*sh;
+  var cell = bd.children[toRC[0]*cols + toRC[1]];
   var destPiece = cell ? cell.querySelector(".piece") : null;
   if (destPiece && !shieldBreak) destPiece.style.opacity = "0";
   var g = document.createElement("span");
@@ -2860,7 +3253,9 @@ function updateToolButtons(){
 }
 function showHint(){
   if (net.active || !S || S.over || ui.busy || S.turn!==mySeat() || !S.alive[mySeat()]) return;
-  var moves = legalMoves(S.board,S.map,mySeat());
+  var moves = legalMoves(S.board,S.map,mySeat()).filter(function(m){
+    return !(m.capture && isHidden(m.capture) && isOpponent(m.capture.p,mySeat()));
+  });
   if (!moves.length) return;
   var best = null, bestScore = -Infinity;
   moves.forEach(function(m){
@@ -2973,6 +3368,7 @@ function toLobby(){
   $("game").classList.add("hidden");
   $("lobby").classList.remove("hidden");
   hideOverlay();
+  if (ui.fromHall){ ui.fromHall = false; resetSeatIdentity(); genHall(); setView("hall"); }
   renderLobby();
   window.scrollTo(0,0);
 }
@@ -2988,8 +3384,7 @@ function applyLang(){
   var en = ui.lang==="en";
   document.documentElement.lang = en ? "en" : "zh-CN";
   document.title = en ? "Four-Player Chess" : "四国国际象棋";
-  $("lobbyTitle").innerHTML = en ? 'Pick a map, <span class="accent">take your seat</span>'
-                                 : '选地图，<span class="accent">开一桌</span>';
+  setView(ui.view);
   $("modeLab").textContent = en ? "Mode" : "模式";
   segLabels("modeSeg", en ? {duel:"1v1 Duel",teams:"2v2 Teams",ffa:"Free-for-all"}
                           : {duel:"1v1 单挑",teams:"2v2 组队",ffa:"四人混战"});
@@ -3015,6 +3410,7 @@ function applyLang(){
   updateToolButtons();
   renderRoomBox();
   renderLobby();
+  renderHall();
   renderPhrases();
   if (S && !$("game").classList.contains("hidden")){
     renderAll();
@@ -3029,6 +3425,347 @@ function applyLang(){
   }
 }
 function setLang(v){ if (ui.lang!==v){ ui.lang = v; applyLang(); } }
+
+/* ================= QQ-style game hall =================
+   A floor full of tables. Each table is a room: 2 seats (1v1 duel) or
+   4 seats (2v2 teams / free-for-all) around a mini board, with its own
+   map, clock and AI strength. Tap an empty chair to sit down — the
+   remaining chairs fill with AI players one by one, then the game starts
+   with you playing the faction of the chair you took (board rotated so
+   your army is at the bottom). Human-vs-human stays in the map view's
+   room-code box (PeerJS), since a static page has no lobby server to
+   list strangers' rooms. */
+var HALL_ROSTER = [
+  { zh:"棋圣小王",   en:"Little King",      rating:1420, piece:"k", c1:"#f2b04e", c2:"#c96a1d" },
+  { zh:"夜跑的马",   en:"Night Knight",     rating:1285, piece:"n", c1:"#5b7fd4", c2:"#33477f" },
+  { zh:"草莓猎人",   en:"Strawberry Hunter",rating:1215, piece:"p", c1:"#f26d8d", c2:"#c22b4e" },
+  { zh:"苹果派",     en:"Apple Pie",        rating:1150, piece:"b", c1:"#e86a4e", c2:"#b03a1e" },
+  { zh:"桥头老张",   en:"Bridge Keeper",    rating:1340, piece:"r", c1:"#7a9e57", c2:"#47632e" },
+  { zh:"王座守望者", en:"Throne Watcher",   rating:1385, piece:"q", c1:"#b48ae0", c2:"#6f449e" },
+  { zh:"奥克兰骑士", en:"Auckland Knight",  rating:1260, piece:"n", c1:"#3ba7c9", c2:"#1e5f7a" },
+  { zh:"长白云",     en:"Long White Cloud", rating:1195, piece:"b", c1:"#8fb8d8", c2:"#4a7396" },
+  { zh:"残局大师",   en:"Endgame Ace",      rating:1475, piece:"k", c1:"#d8c26a", c2:"#96781e" },
+  { zh:"快棋手阿杰", en:"Blitz Jay",        rating:1230, piece:"q", c1:"#e0483e", c2:"#8f2018" },
+  { zh:"升变狂人",   en:"Promotion Maniac", rating:1175, piece:"p", c1:"#f0a04e", c2:"#b8641a" },
+  { zh:"双象走天下", en:"Twin Bishops",     rating:1310, piece:"b", c1:"#4ec9a7", c2:"#1e7a5f" },
+  { zh:"马踏飞燕",   en:"Flying Knight",    rating:1290, piece:"n", c1:"#e07ab0", c2:"#9e3a6e" },
+  { zh:"河边钓鱼",   en:"Riverside Angler", rating:1085, piece:"p", c1:"#6ab04e", c2:"#3a6e24" },
+  { zh:"金钟罩",     en:"Golden Bell",      rating:1360, piece:"r", c1:"#e0aa22", c2:"#9c6f0e" },
+  { zh:"落子无悔",   en:"No Takebacks",     rating:1245, piece:"q", c1:"#5e6ee0", c2:"#2e3a8f" },
+  { zh:"绝杀预备",   en:"Mate in One",      rating:1405, piece:"k", c1:"#c94e6a", c2:"#7a1e34" },
+  { zh:"思考三分钟", en:"Deep Thinker",     rating:1330, piece:"b", c1:"#7a8a99", c2:"#42505c" },
+  { zh:"海边棋手",   en:"Seaside Player",   rating:1120, piece:"r", c1:"#4eb8c9", c2:"#1e6e7a" },
+  { zh:"红方先手",   en:"First Move",       rating:1205, piece:"p", c1:"#e06a5e", c2:"#9c2e24" }
+];
+var hallTables = [], hallFilter = "all", hallSeatedId = null;
+var hallTimers = [], hallJustSat = null;
+
+function hallShuffle(a){
+  a = a.slice();
+  for (var i=a.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function hallPersona(taken){
+  var pool = HALL_ROSTER.filter(function(r){ return taken.indexOf(r.zh)<0; });
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function genHall(){
+  var sizes = hallShuffle([2,4,4,2,4,2,4,4,2,4,2,4]);
+  var states = hallShuffle(["waiting","waiting","waiting","waiting","waiting","waiting","waiting",
+                            "empty","empty","empty","playing","playing"]);
+  /* keep the first screen inviting: at least two waiting tables up top */
+  var topWaiting = states.slice(0,4).filter(function(x){ return x==="waiting"; }).length;
+  if (topWaiting<2){
+    for (var k=4;k<states.length && topWaiting<2;k++)
+      if (states[k]==="waiting"){ var tmp=states[k]; states[k]=states[topWaiting]; states[topWaiting]=tmp; topWaiting++; }
+  }
+  var duelMaps = hallShuffle(DUEL_MAPS.filter(function(m){ return !m.random; }));
+  var quadMaps = hallShuffle(MAPS.filter(function(m){ return !m.random; }));
+  var diffs = hallShuffle(["easy","normal","normal","hard","normal","easy",
+                           "normal","hard","normal","easy","normal","hard"]);
+  var times = hallShuffle([0,300,0,600,300,0,300,0,600,300,0,300]);
+  var di = 0, qi = 0, quadCount = 0;
+  hallTables = sizes.map(function(size,i){
+    var mode = size===2 ? "duel" : (quadCount++%2===0 ? "teams" : "ffa");
+    var map = size===2 ? duelMaps[di++%duelMaps.length] : quadMaps[qi++%quadMaps.length];
+    var status = states[i];
+    var factions = size===2
+      ? [{ pos:"top", faction:2 }, { pos:"bottom", faction:0 }]
+      : [{ pos:"top", faction:2 }, { pos:"left", faction:1 },
+         { pos:"right", faction:3 }, { pos:"bottom", faction:0 }];
+    var occupied = status==="playing" ? size
+                 : status==="empty" ? 0
+                 : size===2 ? 1 : 1+Math.floor(Math.random()*3);
+    var order = hallShuffle(factions.map(function(_,ix){ return ix; })).slice(0,occupied);
+    var taken = [];
+    var seats = factions.map(function(f,ix){
+      var occ = null;
+      if (order.indexOf(ix)>=0){ occ = hallPersona(taken); taken.push(occ.zh); }
+      return { pos:f.pos, faction:f.faction, occ:occ };
+    });
+    return { id:i+1, size:size, mode:mode, mapId:map.id, diff:diffs[i],
+             time:times[i], status:status, seats:seats };
+  });
+  hallSeatedId = null; hallJustSat = null;
+}
+function hallTableById(id){
+  for (var i=0;i<hallTables.length;i++) if (hallTables[i].id===id) return hallTables[i];
+  return null;
+}
+function hallEmptyCount(t){ return t.seats.filter(function(x){ return !x.occ; }).length; }
+function hallModeLabel(t){
+  return t.mode==="duel" ? L("1v1 单挑","1v1 Duel")
+       : t.mode==="teams" ? L("2v2 组队 · 对家是队友","2v2 Teams")
+       : L("四人混战","Free-for-all");
+}
+function hallClockLabel(t){
+  return t.time>0 ? L((t.time/60)+" 分钟",(t.time/60)+" min") : L("不限时","No clock");
+}
+function hallDiffLabel(t){
+  return t.diff==="easy" ? L("AI 简单","AI Easy")
+       : t.diff==="hard" ? L("AI 困难","AI Hard") : L("AI 普通","AI Normal");
+}
+function hallMini(t){
+  var keep = ui.mode; ui.mode = t.mode;
+  var html = miniPreview(mapById(t.mapId));
+  ui.mode = keep;
+  return html;
+}
+function hallSeatHTML(t,seat,ix){
+  var fac = PLAYERS[seat.faction];
+  var just = hallJustSat===t.id+":"+ix ? " just-sat" : "";
+  var ready = t.status==="ready" && seat.occ
+    ? "<span class='ready-check'>✓</span>" : "";
+  if (!seat.occ){
+    var canSit = hallSeatedId===null && t.status!=="playing";
+    return "<button class='ht-seat pos-"+seat.pos+" empty"+just+"' data-table='"+t.id
+      + "' data-seat='"+ix+"'" + (canSit?"":" disabled")
+      + " aria-label='"+L("空位，执"+fac.short+"，点我坐下","Empty seat, play "+pShort(seat.faction)+", tap to sit")+"'>"
+      + "<span class='hall-ava'><span class='plus'>+</span>"
+      + "<span class='fac' style='background:"+fac.color+"'></span></span>"
+      + "<span class='ht-name'>"+L("空位","Empty seat")+"</span>"
+      + "<span class='ht-sub'>"+pShort(seat.faction)+" · "+L("点我坐下","Tap to sit")+"</span>"
+      + "</button>";
+  }
+  if (seat.occ.me){
+    return "<div class='ht-seat pos-"+seat.pos+" me"+just+"'>" + ready
+      + "<span class='hall-ava' style='background:linear-gradient(150deg,#f06a5e,#b02a20);--pc:#fff'>"
+      + pieceSVG("k") + "<span class='fac' style='background:"+fac.color+"'></span></span>"
+      + "<span class='ht-name'>"+L("你","You")+"</span>"
+      + "<span class='ht-sub'>★"+ui.rating+" · "+pShort(seat.faction)+"</span></div>";
+  }
+  var o = seat.occ;
+  return "<div class='ht-seat pos-"+seat.pos+just+"'>" + ready
+    + "<span class='hall-ava' style='background:linear-gradient(150deg,"+o.c1+","+o.c2+");--pc:#fff'>"
+    + pieceSVG(o.piece) + "<span class='fac' style='background:"+fac.color+"'></span></span>"
+    + "<span class='ht-name'>"+(ui.lang==="en"?o.en:o.zh)+"</span>"
+    + "<span class='ht-sub'>★"+o.rating+" · "+pShort(seat.faction)
+    + " <span class='ai-tag'>AI</span></span></div>";
+}
+function renderHall(){
+  var grid = $("hallGrid"); if (!grid) return;
+  $("tabHall").textContent = L("游戏大厅","Game Hall");
+  $("tabMap").textContent = L("选地图 / 真人房间","Maps / Play a Friend");
+  $("tabNote").textContent = L("满屏桌子，点空位就开局","A floor of tables — tap an empty seat to play");
+  Array.prototype.forEach.call($("hallFilter").querySelectorAll("button"),function(b){
+    var f = b.getAttribute("data-f");
+    b.textContent = f==="all" ? L("全部桌","All tables")
+                  : f==="2" ? L("2 人桌","2-player")
+                  : f==="4" ? L("4 人桌","4-player") : L("有空位","Open seats");
+    b.classList.toggle("on", f===hallFilter);
+  });
+  $("hallQuick").textContent = L("快速入座","Quick seat");
+  $("hallRefresh").textContent = L("换一批桌子","New tables");
+  $("hallQuick").disabled = hallSeatedId!==null;
+  $("hallRefresh").disabled = hallSeatedId!==null;
+  $("hallNote").innerHTML = L(
+    "点任意<b>空位</b>坐下：2 人桌单挑、4 人桌组队或混战，坐哪个座位就执哪一方，其他座位会陆续入座，人齐自动开局。桌上陪打的是 AI 牌手；想和朋友真人对战，去「选地图 / 真人房间」建房发房间码。",
+    "Tap any <b>empty seat</b> to sit down — 2-player tables are duels, 4-player tables are teams or free-for-all, and you play the faction of the chair you take. The other chairs fill up and the game starts. Your tablemates are AI players; to play a friend, use Maps / Play a Friend and share a room code.");
+  var openTables = hallTables.filter(function(t){ return hallEmptyCount(t)>0 && t.status!=="playing"; });
+  var openSeats = openTables.reduce(function(a,t){ return a+hallEmptyCount(t); },0);
+  $("hallCount").innerHTML = L(
+    "共 <b>"+hallTables.length+"</b> 桌 · <b>"+openTables.length+"</b> 桌有空位 · <b>"+openSeats+"</b> 个空位",
+    "<b>"+hallTables.length+"</b> tables · <b>"+openTables.length+"</b> with open seats · <b>"+openSeats+"</b> seats open");
+  var shown = hallTables.filter(function(t){
+    if (hallFilter==="2") return t.size===2;
+    if (hallFilter==="4") return t.size===4;
+    if (hallFilter==="open") return hallEmptyCount(t)>0 && t.status!=="playing";
+    return true;
+  });
+  grid.innerHTML = shown.map(function(t){
+    var empty = hallEmptyCount(t);
+    var seatedHere = hallSeatedId===t.id;
+    var statusCls = t.status==="playing" ? "playing" : t.status==="ready" ? "ready"
+                  : empty===t.size && !seatedHere ? "empty" : "";
+    var statusTxt = t.status==="playing" ? L("对局中","In game")
+                  : t.status==="ready" ? L("人齐，开局！","Full — starting!")
+                  : seatedHere ? L("已坐下，等人入座","Seated, waiting")
+                  : empty===t.size ? L("空桌","Empty table") : L("等待中","Waiting");
+    var seats = {};
+    t.seats.forEach(function(seat,ix){ seats[seat.pos] = hallSeatHTML(t,seat,ix); });
+    var arena = (seats.top||"") + (seats.left||"<span></span>")
+      + "<div class='ht-center'><span class='ht-board theme-"+t.mapId+"'>"+hallMini(t)+"</span>"
+      + "<span class='ht-vs'>"+(t.size===2?"VS":"4P")+"</span></div>"
+      + (seats.right||"<span></span>") + (seats.bottom||"");
+    var foot;
+    if (seatedHere && t.status!=="ready")
+      foot = "<span>"+L("其他牌手入座中…","Players are taking their seats…")+"</span>"
+           + "<button class='ht-stand' id='hallStand'>"+L("起来","Stand up")+"</button>";
+    else if (t.status==="ready")
+      foot = "<span>"+hallModeLabel(t)+"</span><span class='need'>"+L("准备开局","Get ready")+"</span>";
+    else if (t.status==="playing")
+      foot = "<span>"+hallModeLabel(t)+" · "+hallClockLabel(t)+"</span>"
+           + "<span class='need dim'>"+L("满座","Full")+"</span>";
+    else
+      foot = "<span>"+hallModeLabel(t)+" · "+hallClockLabel(t)+" · "+hallDiffLabel(t)+"</span>"
+           + "<span class='need'>"+(empty===t.size
+               ? L("坐下就开","Sit & play")
+               : L("还差 "+empty+" 人",empty+(empty===1?" seat":" seats")+" open"))+"</span>";
+    return "<article class='hall-table"+(t.size===4?" quad":"")
+      + (t.status==="playing"?" playing":" open")+(seatedHere?" seated":"")
+      + "' id='hallTable"+t.id+"'>"
+      + "<div class='ht-head'><span class='ht-no'>"+L(t.id+" 号桌","Table "+t.id)+"</span>"
+      + "<span class='ht-size"+(t.size===4?" quad":"")+"'>"+L(t.size+" 人桌",t.size+"P")+"</span>"
+      + "<span class='ht-map'>"+mf(mapById(t.mapId),"name")+"</span>"
+      + "<span class='ht-status "+statusCls+"'><i></i>"+statusTxt+"</span></div>"
+      + "<div class='ht-arena'>"+arena+"</div>"
+      + "<div class='ht-foot'>"+foot+"</div></article>";
+  }).join("");
+  Array.prototype.forEach.call(grid.querySelectorAll(".ht-seat.empty"),function(el){
+    el.addEventListener("click",function(){
+      sitAt(+el.getAttribute("data-table"), +el.getAttribute("data-seat"));
+    });
+  });
+  var stand = $("hallStand");
+  if (stand) stand.addEventListener("click", standUp);
+  hallJustSat = null;
+}
+function hallClearTimers(){
+  hallTimers.forEach(function(id){ clearTimeout(id); });
+  hallTimers = [];
+}
+function sitAt(tableId, seatIx){
+  if (hallSeatedId!==null) return;
+  var t = hallTableById(tableId);
+  if (!t || t.status==="playing" || t.seats[seatIx].occ) return;
+  if (net.active && !net.started) leaveRoom(true);
+  unlockAudio();
+  t._before = { status:t.status,
+    seats:t.seats.map(function(x){ return x.occ; }) };
+  t.seats[seatIx].occ = { me:true };
+  t.status = "seating";
+  hallSeatedId = t.id;
+  hallJustSat = t.id+":"+seatIx;
+  playSound("select");
+  renderHall();
+  var step = reducedMotion() ? 70 : 460;
+  var empties = [];
+  t.seats.forEach(function(x,ix){ if (!x.occ) empties.push(ix); });
+  empties.forEach(function(ix,n){
+    hallTimers.push(setTimeout(function(){
+      var taken = t.seats.filter(function(x){ return x.occ && !x.occ.me; })
+                         .map(function(x){ return x.occ.zh; });
+      t.seats[ix].occ = hallPersona(taken);
+      hallJustSat = t.id+":"+ix;
+      playSound("select");
+      renderHall();
+    }, step*(n+1)));
+  });
+  hallTimers.push(setTimeout(function(){
+    t.status = "ready";
+    renderHall();
+    playSound("start");
+  }, step*(empties.length+1)));
+  hallTimers.push(setTimeout(function(){ startHallGame(t); },
+    step*(empties.length+1) + (reducedMotion() ? 120 : 780)));
+}
+function standUp(){
+  var t = hallTableById(hallSeatedId);
+  hallClearTimers();
+  if (t && t._before){
+    t.status = t._before.status;
+    t.seats.forEach(function(x,ix){ x.occ = t._before.seats[ix]; });
+    delete t._before;
+  }
+  hallSeatedId = null;
+  playSound("select");
+  renderHall();
+}
+function startHallGame(t){
+  hallClearTimers();
+  hallSeatedId = null;
+  delete t._before;
+  ui.mode = t.mode;
+  ui.mapId = t.mapId;
+  ui.selMap[t.mode==="duel" ? "duel" : "quad"] = t.mapId;
+  ui.diff = t.diff;
+  ui.time = t.time;
+  resetSeatIdentity();
+  t.seats.forEach(function(seat){
+    if (seat.occ && seat.occ.me) ui.seat = seat.faction;
+    else if (seat.occ){
+      ui.names[seat.faction] = { zh:seat.occ.zh, en:seat.occ.en };
+      ui.ratings[seat.faction] = seat.occ.rating;
+    }
+  });
+  ui.fromHall = true;
+  syncSeg("modeSeg", ui.mode);
+  syncSeg("diffSeg", ui.diff);
+  syncSeg("timeSeg", ui.time);
+  t.status = "playing";
+  enterGame(mapById(t.mapId));
+}
+function quickSeat(){
+  if (hallSeatedId!==null) return;
+  var cands = hallTables.filter(function(t){
+    if (t.status==="playing" || hallEmptyCount(t)===0) return false;
+    if (hallFilter==="2") return t.size===2;
+    if (hallFilter==="4") return t.size===4;
+    return true;
+  });
+  if (!cands.length){ genHall(); renderHall(); cands = hallTables.filter(function(t){
+    return t.status!=="playing" && hallEmptyCount(t)>0; }); }
+  /* prefer a table that is nearly full, so the game starts fastest */
+  cands.sort(function(a,b){ return hallEmptyCount(a)-hallEmptyCount(b); });
+  var t = cands[0];
+  var seatIx = -1;
+  t.seats.forEach(function(x,ix){ if (!x.occ && x.pos==="bottom") seatIx = ix; });
+  if (seatIx<0) t.seats.forEach(function(x,ix){ if (!x.occ && seatIx<0) seatIx = ix; });
+  var el = $("hallTable"+t.id);
+  if (el && el.scrollIntoView) el.scrollIntoView({ behavior: reducedMotion()?"auto":"smooth", block:"center" });
+  setTimeout(function(){ sitAt(t.id, seatIx); }, reducedMotion() ? 30 : 320);
+}
+function setView(v){
+  if (hallSeatedId!==null && v!=="hall") standUp();
+  ui.view = v;
+  $("hallView").classList.toggle("hidden", v!=="hall");
+  $("mapView").classList.toggle("hidden", v!=="map");
+  $("tabHall").classList.toggle("on", v==="hall");
+  $("tabMap").classList.toggle("on", v==="map");
+  $("tabHall").setAttribute("aria-selected", v==="hall" ? "true" : "false");
+  $("tabMap").setAttribute("aria-selected", v==="map" ? "true" : "false");
+  document.body.classList.toggle("hall-open", v==="hall");
+  $("lobbyTitle").innerHTML = v==="hall"
+    ? L('游戏大厅，<span class="accent">点空位坐下</span>',
+        'Game hall — <span class="accent">tap an empty seat</span>')
+    : L('选地图，<span class="accent">开一桌</span>',
+        'Pick a map, <span class="accent">take your seat</span>');
+  if (v==="hall") renderHall();
+}
+$("tabHall").addEventListener("click", function(){ setView("hall"); });
+$("tabMap").addEventListener("click", function(){ setView("map"); });
+Array.prototype.forEach.call($("hallFilter").querySelectorAll("button"),function(b){
+  b.addEventListener("click", function(){ hallFilter = b.getAttribute("data-f"); renderHall(); });
+});
+$("hallQuick").addEventListener("click", quickSeat);
+$("hallRefresh").addEventListener("click", function(){
+  if (hallSeatedId!==null) return;
+  genHall(); renderHall();
+  var g = $("hallGrid");
+  g.classList.remove("swap"); void g.offsetWidth; g.classList.add("swap");
+  playSound("select");
+});
+genHall();
 
 /* ================= wiring ================= */
 $("seatsTop").innerHTML = "<div class='seat'></div><div class='seat'></div><div class='seat'></div>";
@@ -3045,7 +3782,9 @@ segWire("modeSeg", function(v){
 });
 segWire("diffSeg", function(v){ ui.diff = v; });
 segWire("timeSeg", function(v){ ui.time = +v; });
-$("startBtn").addEventListener("click", function(){ enterGame(); });
+$("startBtn").addEventListener("click", function(){
+  ui.fromHall = false; resetSeatIdentity(); enterGame();
+});
 $("lobbyBtn").addEventListener("click", toLobby);
 $("ovLobby").addEventListener("click", toLobby);
 $("ovAgain").addEventListener("click", function(){
@@ -3070,7 +3809,7 @@ $("undoBtn").addEventListener("click", function(){
   var snap = null;
   while (S.history.length){
     snap = JSON.parse(S.history.pop());
-    if (snap.turn===0) break;
+    if (snap.turn===mySeat()) break;
   }
   if (!snap) return;
   S.board=snap.board; S.turn=snap.turn; S.alive=snap.alive; S.scores=snap.scores;
@@ -3084,6 +3823,7 @@ $("undoBtn").addEventListener("click", function(){
   setStatus(turnStatus());
   renderAll();
   playSound("select");
+  maybeAI(); /* undoing before your first move hands the turn back to the AI */
 });
 $("resignBtn").addEventListener("click", function(){
   if (S.over) return;
@@ -3123,7 +3863,10 @@ function renderPhrases(){
     renderPanel();
     if (net.active){ netSend({ t:"phrase", idx:idx }); return; }
     if (Math.random()<0.55){
-      var who = ui.mode==="duel" ? 2 : ui.mode==="teams" && Math.random()<0.6 ? 2 : (Math.random()<0.5?1:3);
+      var others = activePlayers().filter(function(q){ return q!==mySeat(); });
+      var who = ui.mode==="duel" ? oppSeat()
+              : ui.mode==="teams" && Math.random()<0.6 ? (mySeat()+2)%4
+              : others[Math.floor(Math.random()*others.length)];
       var replyIdx = Math.floor(Math.random()*aiReplies().length);
       setTimeout(function(){
         bubble(who, aiReplies()[replyIdx]);
@@ -3149,7 +3892,9 @@ $("speedBtn").addEventListener("click", function(){
   ui.fastAI = !ui.fastAI;
   updateToolButtons();
 });
-$("stickyBtn").addEventListener("click", function(){ enterGame(); });
+$("stickyBtn").addEventListener("click", function(){
+  ui.fromHall = false; resetSeatIdentity(); enterGame();
+});
 $("barOptions").addEventListener("click", function(){
   document.body.classList.toggle("sheet-open");
 });
@@ -3208,7 +3953,7 @@ document.addEventListener("keydown", function(e){
       if (Math.hypot(e.clientX-drag.x, e.clientY-drag.y) < 9) return;
       drag.active = true;
       var rect = bd.getBoundingClientRect();
-      var b = boundsOf(S.map), cols = b[3]-b[2]+1;
+      var cols = viewDims(S.map)[1];
       var g = document.createElement("span");
       g.className = "drag-ghost";
       g.innerHTML = pieceSVG(drag.type, drag.lv, drag.ap);
@@ -3216,8 +3961,8 @@ document.addEventListener("keydown", function(e){
       g.style.width = (rect.width/cols)*1.1*growScale(drag.lv,drag.ap) + "px";
       document.body.appendChild(g);
       drag.ghost = g;
-      var origin = bd.children[(viewFlip()?(b[1]-drag.fr):(drag.fr-b[0]))*cols
-        + (viewFlip()?(b[3]-drag.fc):(drag.fc-b[2]))];
+      var orc = viewRC(S.map,drag.fr,drag.fc);
+      var origin = bd.children[orc[0]*cols + orc[1]];
       var op = origin ? origin.querySelector(".piece") : null;
       if (op) op.style.opacity = ".25";
     }
@@ -3232,10 +3977,10 @@ document.addEventListener("keydown", function(e){
     ui.suppressClick = true;
     setTimeout(function(){ ui.suppressClick = false; }, 350);
     var rect = bd.getBoundingClientRect();
-    var b = boundsOf(S.map), cols = b[3]-b[2]+1, rows = b[1]-b[0]+1;
-    var tc = b[2] + Math.floor((e.clientX-rect.left)/rect.width*cols);
-    var tr = b[0] + Math.floor((e.clientY-rect.top)/rect.height*rows);
-    if (viewFlip()){ tc = b[2] + (b[3]-tc); tr = b[0] + (b[1]-tr); }
+    var dims = viewDims(S.map), rows = dims[0], cols = dims[1];
+    var dc = Math.floor((e.clientX-rect.left)/rect.width*cols);
+    var dr = Math.floor((e.clientY-rect.top)/rect.height*rows);
+    var inv = viewInv(S.map,dr,dc), tr = inv[0], tc = inv[1];
     if (tr===d.fr && tc===d.fc){ renderBoard(); return; }
     var cand = ui.legalCache.filter(function(m){
       return m.fr===d.fr && m.fc===d.fc && m.tr===tr && m.tc===tc;
@@ -3390,6 +4135,7 @@ function resetNet(status){
   renderRoomBox(); renderNetBar();
 }
 function leaveRoom(cancelled){
+  resetSeatIdentity();
   var wasStarted = net.started;
   if (net.connected) netSend({ t:"leave" });
   var conn = net.conn, peer = net.peer;
@@ -3580,7 +4326,8 @@ function cleanPiece(pc){
   }
   if (!validPieceType(pc.t)) return null;
   return { p:p, t:pc.t, moved:!!pc.moved,
-           lv:cleanInt(pc.lv,0,2,0), ap:!!pc.ap };
+           lv:cleanInt(pc.lv,0,2,0), ap:!!pc.ap,
+           hid:!!pc.hid, rev:!!pc.rev };
 }
 function cleanCoordPair(v){
   if (!Array.isArray(v) || v.length!==2) return null;
@@ -3632,6 +4379,7 @@ function sanitizeNetState(st){
       castle:!!e.castle,
       monster:["wolf","dragon","apple"].indexOf(e.monster)>=0 ? e.monster : null,
       shieldBreak:!!e.shieldBreak, lv:cleanInt(e.lv,0,2,0), ap:!!e.ap,
+      hid:!!e.hid, bumped:!!e.bumped, revealed:!!e.revealed,
       promo:["q","r","b","n"].indexOf(e.promo)>=0 ? e.promo : null });
   });
   var chat = [];
@@ -3644,6 +4392,8 @@ function sanitizeNetState(st){
     else if (m.sys==="shield")
       chat.push({ sys:"shield", p:cleanInt(m.p,0,3,0), tp:cleanInt(m.tp,0,3,0),
                   tt:validPieceType(m.tt) ? m.tt : "p" });
+    else if (m.sys==="bump")
+      chat.push({ sys:"bump", p:cleanInt(m.p,0,3,0), tp:cleanInt(m.tp,0,3,0) });
     else if (m.sys==="elim" && ["checkmate","stalemate","resign","timeout"].indexOf(m.reason)>=0)
       chat.push({ sys:"elim", p:cleanInt(m.p,0,3,0), reason:m.reason });
     else if (m.sys==="respawn" && ["wolf","dragon","apple"].indexOf(m.monster)>=0)
@@ -3667,7 +4417,8 @@ function sanitizeNetState(st){
   var lm = null;
   if (st.lastMove && typeof st.lastMove==="object")
     lm = { fr:cleanInt(st.lastMove.fr,0,N-1,0), fc:cleanInt(st.lastMove.fc,0,N-1,0),
-           tr:cleanInt(st.lastMove.tr,0,N-1,0), tc:cleanInt(st.lastMove.tc,0,N-1,0) };
+           tr:cleanInt(st.lastMove.tr,0,N-1,0), tc:cleanInt(st.lastMove.tc,0,N-1,0),
+           hid:!!st.lastMove.hid, p:cleanInt(st.lastMove.p,0,3,0) };
   return {
     board:board,
     turn:(st.turn===2 ? 2 : 0),
