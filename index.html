@@ -144,6 +144,10 @@
   .theme-duel-throne{--sq-l:#ece7dc;--sq-d:#a79c8d;}
   .theme-duel-fortress{--sq-l:#e3ded2;--sq-d:#8f8a7d;}
   .theme-duel-arena{--sq-l:#ead9b8;--sq-d:#bfa075;}
+  .theme-lakes,.theme-duel-lakes{--sq-l:#e2ecd8;--sq-d:#7fae7a;}
+  .theme-moat,.theme-duel-moat{--sq-l:#e6e2d0;--sq-d:#8d9a7c;}
+  .theme-twin-thrones{--sq-l:#f0e8d8;--sq-d:#b39b6d;}
+  .theme-duel-lanes{--sq-l:#e9e4da;--sq-d:#9c9484;}
   .sq{position:relative;display:grid;place-items:center;user-select:none;-webkit-user-select:none;}
   .sq.l{background:var(--sq-l);} .sq.d{background:var(--sq-d);}
   .sq.void{background:transparent;}
@@ -229,6 +233,19 @@
   .overlay h2{margin:0 0 6px;font-size:27px;}
   .overlay p{margin:0 0 18px;color:var(--ink2);font-size:14px;line-height:1.7;}
   .overlay .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+  /* checkmate review: final position stays on the board, the mated
+     king ringed red and its attackers orange, popup delayed and
+     closable so the mate can be studied */
+  .sq.mate-king{box-shadow:inset 0 0 0 3px rgba(255,60,40,.95),inset 0 0 22px rgba(255,60,40,.65);z-index:2;}
+  .sq.mate-attacker{box-shadow:inset 0 0 0 3px rgba(255,150,30,.9),inset 0 0 16px rgba(255,150,30,.45);z-index:2;}
+  .piece.ghost{opacity:.36;filter:grayscale(.65);}
+  .review-bar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:35;
+    display:flex;align-items:center;gap:12px;max-width:94%;
+    background:rgba(24,22,19,.92);border-radius:999px;padding:7px 8px 7px 18px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 12px 28px rgba(0,0,0,.5);
+    font-size:13px;font-weight:700;color:#f2ead8;white-space:nowrap;}
+  .review-bar span{overflow:hidden;text-overflow:ellipsis;}
+  .review-bar.hidden{display:none;}
   .promo-row{display:flex;gap:8px;justify-content:center;}
   .promo-row button{width:64px;height:64px;border-radius:14px;background:var(--panel2);font-size:42px;line-height:1;}
 
@@ -1477,9 +1494,14 @@
               <div class="promo-row hidden" id="promoRow"></div>
               <div class="row" id="ovBtns">
                 <button class="btn" id="ovAgain" style="background:var(--green);color:#fff;flex:none;padding:11px 26px">Play again</button>
+                <button class="btn" id="ovReview" style="flex:none;padding:11px 26px">Review board</button>
                 <button class="btn" id="ovLobby" style="flex:none;padding:11px 26px">Change map</button>
               </div>
             </div>
+          </div>
+          <div class="review-bar hidden" id="reviewBar">
+            <span id="reviewText"></span>
+            <button class="btn" id="reviewResult" style="flex:none;padding:7px 16px">Result</button>
           </div>
         </div>
         <div class="seat seat-bottom" id="seatBottom"></div>
@@ -1821,9 +1843,9 @@ var VALUE = { p:100, n:320, b:330, r:500, q:900, k:0, m:0 };
    diagonally, so it gains rook movement (straight lines) instead, making
    it move like a queen. Kings cannot eat fruit. */
 var MONSTERS = {
-  wolf:  { lv:1, score:2, respawn:6,  zh:"小草莓", en:"Small Strawberry", color:"#f26d8d" },
-  dragon:{ lv:2, score:5, respawn:10, zh:"大草莓", en:"Big Strawberry",   color:"#d81b3a" },
-  apple: { lv:0, score:3, respawn:8,  zh:"苹果",   en:"Apple",            color:"#e23a2e", bishop:true }
+  wolf:  { lv:1, score:2, respawn:8,  zh:"小草莓", en:"Small Strawberry", color:"#f26d8d" },
+  dragon:{ lv:2, score:5, respawn:12, zh:"大草莓", en:"Big Strawberry",   color:"#d81b3a" },
+  apple: { lv:0, score:3, respawn:10, zh:"苹果",   en:"Apple",            color:"#e23a2e", bishop:true }
 };
 function isMonster(pc){ return !!pc && pc.p===4; }
 function monsterName(kind){ return ui.lang==="en" ? MONSTERS[kind].en : MONSTERS[kind].zh; }
@@ -2001,19 +2023,26 @@ function rect(set,r0,r1,c0,c1,except){
   return set;
 }
 function cellSet(list){ var o={}; list.forEach(function(q){ o[key(q[0],q[1])]=true; }); return o; }
+/* Fairness rule for every map below: terrain is symmetric under the
+   rotation that maps each army onto the next (90 degrees for the
+   four-player maps, 180 for duels), and fruit is scarce and placed
+   in diagonal pairs — at most 4 pieces on a four-player map, 2 on a
+   duel map — so every army is the same distance from the same fruit.
+   Mixed fruit uses one diagonal pair per kind, never one kind nearer
+   the vertical armies and another nearer the horizontal ones. */
 var MAPS = [
-  { id:"classic", camps:[[5,5,"wolf"],[8,8,"wolf"],[6,6,"dragon"],[7,7,"dragon"],[4,4,"apple"],[9,9,"apple"]], name:"经典十字", tags:["标准","中速","练配合"],
+  { id:"classic", camps:[[5,5,"wolf"],[8,8,"wolf"],[5,8,"apple"],[8,5,"apple"]], name:"经典十字", tags:["标准","中速","练配合"],
     trait:"中路宽阔，练配合与包抄", pace:"中速", contact:"约第 3 轮",
     stats:{pace:3, open:5, terrain:1}, terrainLabel:"无障碍",
     desc:"四国棋的标准十字棋盘：四军隔空对峙，中路完全敞开。没有地形帮你挡刀，胜负全看队友配合和包抄时机。",
     mask:maskCut(3), walls:{}, inset:0, throne:null, wallKind:null, legend:[] },
-  { id:"arena", camps:[[4,4,"wolf"],[9,9,"wolf"]], name:"环形竞技场", tags:["快攻","绕行","近身肉搏"],
+  { id:"arena", camps:[[4,4,"wolf"],[9,9,"wolf"],[4,9,"apple"],[9,4,"apple"]], name:"环形竞技场", tags:["快攻","绕行","近身肉搏"],
     trait:"中央石台堵死中路，绕环厮杀", pace:"快攻", contact:"第 1 轮",
     stats:{pace:5, open:2, terrain:4}, terrainLabel:"中央石台",
     desc:"一块石台堵死正中央，四军还提前一线集结。直线冲锋无路可走，只能沿环形通道绕行，开局第一步就可能见血。",
     mask:maskCut(2), walls:rect({},5,8,5,8), inset:1, throne:null, wallKind:"stone",
     legend:[["stone","石台 · 不可进入、不可穿越"]] },
-  { id:"canyon", camps:[[4,9,"wolf"],[9,4,"wolf"],[4,5,"apple"],[9,8,"apple"]], name:"双河峡谷", tags:["卡桥","防守反击","马最强"],
+  { id:"canyon", camps:[[4,9,"wolf"],[9,4,"wolf"],[4,4,"apple"],[9,9,"apple"]], name:"双河峡谷", tags:["卡桥","防守反击","马最强"],
     trait:"两条河十字交叉，只剩四座桥", pace:"中速", contact:"约第 2 轮",
     stats:{pace:3, open:2, terrain:5}, terrainLabel:"河流 + 四座桥",
     desc:"两条河十字交叉，把棋盘切成四块陆地，只剩四座窄桥相连。守桥一夫当关；马能跳河，车和象只能望河兴叹。",
@@ -2024,7 +2053,7 @@ var MAPS = [
       return w; })(),
     bridges:cellSet([[6,4],[7,4],[6,9],[7,9],[4,6],[4,7],[9,6],[9,7]]),
     legend:[["water","河水 · 不可进入"],["bridge","桥 · 唯一通道"]] },
-  { id:"throne", camps:[[6,4,"wolf"],[7,9,"wolf"],[4,5,"apple"],[9,8,"apple"]], name:"中心王座", tags:["抢中心","混战","★ 推荐首选"], hot:true,
+  { id:"throne", camps:[[5,5,"wolf"],[8,8,"wolf"],[5,8,"apple"],[8,5,"apple"]], name:"中心王座", tags:["抢中心","混战","★ 推荐首选"], hot:true,
     trait:"兵踏上王座立刻升变", pace:"快攻", contact:"约第 2 轮",
     stats:{pace:4, open:4, terrain:3}, terrainLabel:"王座 + 石柱",
     desc:"四根石柱环绕金色王座广场。任何兵踏上王座立刻升变——中心是全场最烫手的位置，抢到的人立刻多一个后。",
@@ -2033,7 +2062,7 @@ var MAPS = [
     throne:(function(){ var t={}; rect(t,6,7,6,7); return t; })(),
     plaza:(function(){ var t={}; rect(t,5,8,5,8); return t; })(),
     legend:[["throne","王座 · 兵到此升变"],["plaza","广场"],["pillar","石柱 · 不可穿越"]] },
-  { id:"fortress", camps:[[5,8,"wolf"],[8,5,"wolf"],[6,6,"dragon"],[7,7,"dragon"],[6,4,"apple"],[7,9,"apple"]], name:"四角要塞", tags:["慢节奏","攻城","双门"],
+  { id:"fortress", camps:[[5,8,"wolf"],[8,5,"wolf"],[5,5,"apple"],[8,8,"apple"]], name:"四角要塞", tags:["慢节奏","攻城","双门"],
     trait:"每家一道城墙、两座城门", pace:"慢节奏", contact:"约第 3 轮",
     stats:{pace:2, open:3, terrain:4}, terrainLabel:"城墙 + 城门",
     desc:"每家门前一道城墙、两座城门。先出城抢地盘，还是先守门等队友？攻城的一方得先想好从哪座门进。",
@@ -2046,10 +2075,41 @@ var MAPS = [
       return w; })(),
     gates:cellSet([[10,5],[10,8],[3,5],[3,8],[5,3],[8,3],[5,10],[8,10]]),
     legend:[["fort","城墙 · 不可穿越"],["gate","城门 · 出城通道"]] },
+  { id:"lakes", camps:[[6,6,"dragon"],[7,7,"dragon"]], name:"四湖棋盘", tags:["湖挡长线","中路高速","马最强"],
+    trait:"四片湖挡住斜线，中路是高速", pace:"中速", contact:"约第 2 轮",
+    stats:{pace:3, open:3, terrain:4}, terrainLabel:"四片湖",
+    desc:"四片湖落在四个象限，车和象的长线被湖面切断，只剩中路十字和两翼走廊。马能跳湖。湖心只有两颗大草莓，谁先抢到谁就成为众矢之的。",
+    mask:maskCut(3), inset:0, throne:null, wallKind:"water",
+    walls:(function(){ var w={};
+      rect(w,4,5,4,5); rect(w,4,5,8,9); rect(w,8,9,4,5); rect(w,8,9,8,9);
+      return w; })(),
+    legend:[["water","湖水 · 不可进入、不可穿越"]] },
+  { id:"moat", camps:[[6,6,"dragon"],[7,7,"dragon"]], name:"护城孤岛", tags:["守桥","登岛","防守反击"],
+    trait:"护城河围住孤岛，四面各一座双桥", pace:"慢节奏", contact:"约第 3 轮",
+    stats:{pace:2, open:2, terrain:5}, terrainLabel:"护城河 + 四座桥",
+    desc:"一条护城河围住中央孤岛，四面各有一座双宽桥，岛上只有两颗大草莓。先登岛的人吃果守桥，后来的人只能强攻桥头——马能直接跳河，是破局的奇兵。",
+    mask:maskCut(3), inset:0, throne:null, wallKind:"water",
+    walls:(function(){ var w={};
+      rect(w,4,4,4,9,function(r,c){ return c===6||c===7; });
+      rect(w,9,9,4,9,function(r,c){ return c===6||c===7; });
+      rect(w,5,8,4,4,function(r,c){ return r===6||r===7; });
+      rect(w,5,8,9,9,function(r,c){ return r===6||r===7; });
+      return w; })(),
+    bridges:cellSet([[4,6],[4,7],[9,6],[9,7],[6,4],[7,4],[6,9],[7,9]]),
+    plaza:(function(){ var t={}; rect(t,5,8,5,8); return t; })(),
+    legend:[["water","护城河 · 不可进入"],["bridge","桥 · 登岛通道"],["plaza","孤岛广场"]] },
+  { id:"twin-thrones", camps:[[5,8,"wolf"],[8,5,"wolf"]], name:"双王座", tags:["双升变点","抢王座","攻守兼备"],
+    trait:"两座王座对角而立，兵到即升变", pace:"快攻", contact:"约第 2 轮",
+    stats:{pace:4, open:4, terrain:3}, terrainLabel:"双王座 + 广场",
+    desc:"两座王座对角立在广场两角，任何兵踏上去立刻升变。每家离一座王座同样近、离另一座同样远：抢自己的，还是先去堵别人的？广场另两角各有一颗小草莓。",
+    mask:maskCut(2), walls:{}, inset:0, wallKind:null,
+    throne:cellSet([[5,5],[8,8]]),
+    plaza:(function(){ var t={}; rect(t,5,8,5,8); return t; })(),
+    legend:[["throne","王座 · 兵到此升变"],["plaza","广场"]] },
   { id:"random", camps:[], name:"随机地图", tags:["惊喜","全图池"],
-    trait:"从五张图里随机抽一张", pace:"看运气", contact:"看抽中",
+    trait:"从八张图里随机抽一张", pace:"看运气", contact:"看抽中",
     stats:{pace:3, open:3, terrain:3}, terrainLabel:"随机",
-    desc:"从上面五张图里随机抽一张开局，专治只会一张图。抽到哪张，临场再想打法。",
+    desc:"从上面八张图里随机抽一张开局，专治只会一张图。抽到哪张，临场再想打法。",
     mask:maskCut(3), walls:{}, inset:0, throne:null, wallKind:null, legend:[], random:true }
 ];
 
@@ -2057,7 +2117,7 @@ var MAPS = [
    You (red, bottom) vs gold AI (top). bounds = [r0,r1,c0,c1] rendered crop;
    promo = opponent back-rank inset: pawns promote on the far back rank. */
 var DUEL_MAPS = [
-  { id:"duel-classic", camps:[[6,6,"dragon"],[7,7,"dragon"],[5,5,"apple"],[8,8,"apple"]], name:"经典对峙", tags:["标准","10×10","练基本功"],
+  { id:"duel-classic", camps:[[6,6,"wolf"],[7,7,"wolf"]], name:"经典对峙", tags:["标准","10×10","练基本功"],
     trait:"10×10 长盘，两翼各多一列迂回", pace:"中速", contact:"约第 3 轮",
     stats:{pace:3, open:5, terrain:2}, terrainLabel:"中心广场",
     desc:"单挑的标准盘：10×10，比普通棋盘纵深更长、两翼各多一列。金色中心广场是全盘的制高点——先站上去的马和象，辐射整张棋盘。",
@@ -2073,7 +2133,7 @@ var DUEL_MAPS = [
     walls:(function(){ var w={}; rect(w,6,7,2,11,function(r,c){ return c===4||c===9; }); return w; })(),
     bridges:cellSet([[6,4],[7,4],[6,9],[7,9]]),
     legend:[["water","河水 · 不可进入"],["bridge","桥 · 唯一通道"]] },
-  { id:"duel-throne", camps:[[5,6,"dragon"],[8,7,"dragon"],[4,6,"apple"],[9,7,"apple"]], name:"王座决斗", tags:["抢中心","升变竞速","长盘纵深"],
+  { id:"duel-throne", camps:[[4,6,"apple"],[9,7,"apple"]], name:"王座决斗", tags:["抢中心","升变竞速","长盘纵深"],
     trait:"兵踏上中央王座立刻升变", pace:"快攻", contact:"约第 3 轮",
     stats:{pace:5, open:3, terrain:4}, terrainLabel:"王座 + 石柱",
     desc:"纵深拉满的长盘正中是金色王座：任何兵踏上去立刻升变。两边都在抢这条升变快车道，抢到的人先多一个后——守不守得住另说。",
@@ -2082,8 +2142,8 @@ var DUEL_MAPS = [
     throne:(function(){ var t={}; rect(t,6,7,6,7); return t; })(),
     plaza:(function(){ var t={}; rect(t,5,8,5,8); return t; })(),
     legend:[["throne","王座 · 兵到此升变"],["plaza","广场"],["pillar","石柱 · 不可穿越"]] },
-  { id:"duel-fortress", camps:[[6,6,"dragon"],[7,7,"dragon"],[6,9,"apple"],[7,4,"apple"]], name:"双堡攻防", tags:["攻城","双门","水果营地"],
-    trait:"双墙双门，中场水果营地", pace:"慢节奏", contact:"约第 3 轮",
+  { id:"duel-fortress", camps:[[6,6,"dragon"],[7,7,"dragon"]], name:"双堡攻防", tags:["攻城","双门","中场大草莓"],
+    trait:"双墙双门，中场两颗大草莓", pace:"慢节奏", contact:"约第 3 轮",
     stats:{pace:2, open:2, terrain:4}, terrainLabel:"城墙 + 城门",
     desc:"你和对手门前各有一道城墙、两座城门。先出城抢地盘，还是守门等他来攻？马能翻墙，是攻城的奇兵。",
     bounds:[2,11,2,11], mask:rect({},2,11,2,11), inset:2, promo:2, throne:null, wallKind:"fort",
@@ -2093,17 +2153,47 @@ var DUEL_MAPS = [
       return w; })(),
     gates:cellSet([[8,5],[8,8],[5,5],[5,8]]),
     legend:[["fort","城墙 · 不可穿越"],["gate","城门 · 出城通道"]] },
-  { id:"duel-arena", camps:[[6,4,"dragon"],[7,9,"dragon"],[4,6,"apple"],[9,7,"apple"]], name:"石台竞技场", tags:["绕行","两翼包抄","近身"],
+  { id:"duel-arena", camps:[[6,4,"wolf"],[7,9,"wolf"]], name:"石台竞技场", tags:["绕行","两翼包抄","近身"],
     trait:"12×12 大盘，中央石台堵死中路", pace:"快攻", contact:"约第 2 轮",
     stats:{pace:4, open:3, terrain:4}, terrainLabel:"中央石台",
     desc:"12×12 的大竞技场，中央一块石台堵死中路，两侧各留一条四列宽的走廊。正面冲不过去，就从两翼包抄。",
     bounds:[1,12,1,12], mask:rect({},1,12,1,12), inset:1, promo:1, throne:null, wallKind:"stone",
     walls:rect({},5,8,5,8),
     legend:[["stone","石台 · 不可进入、不可穿越"]] },
+  { id:"duel-lakes", camps:[[6,7,"apple"],[7,6,"apple"]], name:"双湖决斗", tags:["湖挡长线","中路高速","马最强"],
+    trait:"四片湖切断长线，中路只剩两列", pace:"中速", contact:"约第 2 轮",
+    stats:{pace:3, open:3, terrain:4}, terrainLabel:"四片湖",
+    desc:"四片湖把棋盘切成中路、两翼三条通道，车和象的长线处处被湖面截断。中路两颗苹果是全图唯一的果子：吃到的人多一条斜线，但得先在中路站稳。",
+    bounds:[2,11,2,11], mask:rect({},2,11,2,11), inset:2, promo:2, throne:null, wallKind:"water",
+    walls:(function(){ var w={};
+      rect(w,4,5,4,5); rect(w,4,5,8,9); rect(w,8,9,4,5); rect(w,8,9,8,9);
+      return w; })(),
+    legend:[["water","湖水 · 不可进入、不可穿越"]] },
+  { id:"duel-moat", camps:[[6,6,"dragon"],[7,7,"dragon"]], name:"孤岛要塞", tags:["守桥","登岛","防守反击"],
+    trait:"护城河围岛，南北各一座双桥", pace:"慢节奏", contact:"约第 3 轮",
+    stats:{pace:2, open:2, terrain:5}, terrainLabel:"护城河 + 桥",
+    desc:"护城河围住中央孤岛，南北各一座双宽桥，两翼还有侧桥迂回。岛上两颗大草莓只够一人吃饱：先登岛守桥，还是绕侧桥包抄？马能直接跳河。",
+    bounds:[1,12,1,12], mask:rect({},1,12,1,12), inset:1, promo:1, throne:null, wallKind:"water",
+    walls:(function(){ var w={};
+      rect(w,4,4,4,9,function(r,c){ return c===6||c===7; });
+      rect(w,9,9,4,9,function(r,c){ return c===6||c===7; });
+      rect(w,5,8,4,4,function(r,c){ return r===6||r===7; });
+      rect(w,5,8,9,9,function(r,c){ return r===6||r===7; });
+      return w; })(),
+    bridges:cellSet([[4,6],[4,7],[9,6],[9,7],[6,4],[7,4],[6,9],[7,9]]),
+    plaza:(function(){ var t={}; rect(t,5,8,5,8); return t; })(),
+    legend:[["water","护城河 · 不可进入"],["bridge","桥 · 登岛通道"],["plaza","孤岛广场"]] },
+  { id:"duel-lanes", camps:[[6,7,"apple"],[7,6,"apple"]], name:"三线战场", tags:["三路分兵","中路窄","两翼包抄"],
+    trait:"两道石墙分出中路与两翼", pace:"中速", contact:"约第 2 轮",
+    stats:{pace:3, open:3, terrain:4}, terrainLabel:"石墙分线",
+    desc:"两道石墙把棋盘分成三线：中路只有两列宽，两颗苹果就摆在中路；两翼宽阔，适合包抄。分兵三路还是集中一路？马能翻墙换线，是全场最忙的棋子。",
+    bounds:[2,11,2,11], mask:rect({},2,11,2,11), inset:2, promo:2, throne:null, wallKind:"stone",
+    walls:(function(){ var w={}; rect(w,5,8,5,5); rect(w,5,8,8,8); return w; })(),
+    legend:[["stone","石墙 · 不可进入、不可穿越"]] },
   { id:"duel-random", camps:[], name:"随机单挑", tags:["惊喜","全图池"],
-    trait:"从五张单挑图里随机抽一张", pace:"看运气", contact:"看抽中",
+    trait:"从八张单挑图里随机抽一张", pace:"看运气", contact:"看抽中",
     stats:{pace:3, open:3, terrain:3}, terrainLabel:"随机",
-    desc:"从上面五张单挑图里随机抽一张开局，专治只会一张图。抽到哪张，临场再想打法。",
+    desc:"从上面八张单挑图里随机抽一张开局，专治只会一张图。抽到哪张，临场再想打法。",
     bounds:[2,11,2,11], mask:rect({},2,11,2,11), walls:{}, inset:2, promo:2,
     throne:null, wallKind:null, legend:[], random:true }
 ];
@@ -2277,10 +2367,24 @@ var MAP_EN = {
     trait:"Every army has a wall and two gates", pace:"Slow", contact:"~Round 3",
     terrainLabel:"Walls + gates", legend:["Wall · impassable","Gate · the way out"],
     desc:"Every army starts behind a wall with two gates. Sally out early to grab ground, or hold the gates and wait for your teammate? Attackers must pick a gate first." },
+  "lakes":{ name:"Four Lakes", tags:["Lakes block lines","Centre highway","Knights shine"],
+    trait:"Four lakes block the diagonals — the centre cross is the highway", pace:"Medium", contact:"~Round 2",
+    terrainLabel:"Four lakes", legend:["Lake · impassable"],
+    desc:"Four lakes sit in the four quadrants, cutting every rook and bishop line; only the centre cross and the wing corridors stay open. Knights leap the lakes. Just two big strawberries sit in the middle — whoever grabs one becomes everyone's target." },
+  "moat":{ name:"Moat Island", tags:["Hold the bridges","Take the island","Counterattack"],
+    trait:"A moat rings the island — one double bridge per side", pace:"Slow", contact:"~Round 3",
+    terrainLabel:"Moat + four bridges",
+    legend:["Moat · impassable","Bridge · the way onto the island","Island plaza"],
+    desc:"A moat rings the central island, with one double-wide bridge on each side and just two big strawberries on the island. Land first, eat, and hold the bridges; latecomers must storm a bridgehead — unless their knights leap the moat." },
+  "twin-thrones":{ name:"Twin Thrones", tags:["Two promotion squares","Race the throne","Attack & defend"],
+    trait:"Two thrones on a diagonal — pawns promote on either", pace:"Blitz", contact:"~Round 2",
+    terrainLabel:"Twin thrones + plaza",
+    legend:["Throne · pawns promote here","Plaza"],
+    desc:"Two thrones stand on opposite corners of the plaza; any pawn stepping on either promotes instantly. Every army is equally near one throne and equally far from the other: race for yours, or go and block theirs? A small strawberry waits on each remaining corner." },
   "random":{ name:"Random Map", tags:["Surprise","Full pool"],
-    trait:"Drawn at random from the five maps", pace:"Luck", contact:"Depends",
+    trait:"Drawn at random from the eight maps", pace:"Luck", contact:"Depends",
     terrainLabel:"Random", legend:[],
-    desc:"One of the five maps above, drawn at random — for players who only know one map. Adapt your plan to whatever comes up." },
+    desc:"One of the eight maps above, drawn at random — for players who only know one map. Adapt your plan to whatever comes up." },
   "duel-classic":{ name:"Classic Duel", tags:["Standard","10×10","Fundamentals"],
     trait:"10×10 board, an extra file on each flank", pace:"Medium", contact:"~Round 3",
     terrainLabel:"Centre plaza", legend:["Centre plaza · the high ground"],
@@ -2294,18 +2398,31 @@ var MAP_EN = {
     terrainLabel:"Throne + pillars",
     legend:["Throne · pawns promote here","Plaza","Pillar · impassable"],
     desc:"At the centre of this deep board sits a golden throne: any pawn stepping onto it promotes instantly. Both sides race for this promotion express lane — first there gains a queen, if they can keep her." },
-  "duel-fortress":{ name:"Twin Fortresses", tags:["Siege","Two gates","Fruit camps"],
-    trait:"Twin walls, fruit camps midfield", pace:"Slow", contact:"~Round 3",
+  "duel-fortress":{ name:"Twin Fortresses", tags:["Siege","Two gates","Big strawberries midfield"],
+    trait:"Twin walls, two big strawberries midfield", pace:"Slow", contact:"~Round 3",
     terrainLabel:"Walls + gates", legend:["Wall · impassable","Gate · the way out"],
     desc:"You and your opponent each start behind a wall with two gates. Sally out to grab ground, or hold the gates and let them come? Knights can jump the wall — the siege-breakers." },
   "duel-arena":{ name:"Stone Arena", tags:["Flanking","Wing attacks","Close combat"],
     trait:"12×12 board, stone block seals the centre", pace:"Blitz", contact:"~Round 2",
     terrainLabel:"Central stone block", legend:["Stone block · impassable"],
     desc:"A 12×12 arena with a stone block sealing the centre and a four-file corridor on each side. Can't break through the middle? Come around the wings." },
+  "duel-lakes":{ name:"Twin Lakes", tags:["Lakes block lines","Centre highway","Knights shine"],
+    trait:"Four lakes cut the long lines — the centre is two files wide", pace:"Medium", contact:"~Round 2",
+    terrainLabel:"Four lakes", legend:["Lake · impassable"],
+    desc:"Four lakes split the board into a centre lane and two wings, severing rook and bishop lines everywhere. The two apples in the centre are the only fruit on the board: eat one for a diagonal slide — if you can hold the centre first." },
+  "duel-moat":{ name:"Island Fortress", tags:["Hold the bridges","Take the island","Counterattack"],
+    trait:"A moat rings the island — a double bridge north and south", pace:"Slow", contact:"~Round 3",
+    terrainLabel:"Moat + bridges",
+    legend:["Moat · impassable","Bridge · the way onto the island","Island plaza"],
+    desc:"A moat rings the central island, with a double-wide bridge north and south and side bridges for flanking. Two big strawberries on the island feed only one player: land first and hold the bridges, or come around the side? Knights leap the moat either way." },
+  "duel-lanes":{ name:"Three Lanes", tags:["Split three ways","Narrow centre","Wing attacks"],
+    trait:"Two stone walls split centre from wings", pace:"Medium", contact:"~Round 2",
+    terrainLabel:"Stone walls", legend:["Stone wall · impassable"],
+    desc:"Two stone walls split the board into three lanes: a two-file centre holding the only two apples, and wide wings made for flanking. Split across all three, or mass on one? Knights hop the walls to switch lanes and stay busy all game." },
   "duel-random":{ name:"Random Duel", tags:["Surprise","Full pool"],
-    trait:"Drawn at random from the five duel maps", pace:"Luck", contact:"Depends",
+    trait:"Drawn at random from the eight duel maps", pace:"Luck", contact:"Depends",
     terrainLabel:"Random", legend:[],
-    desc:"One of the five duel maps above, drawn at random — for players who only know one map. Adapt your plan to whatever comes up." }
+    desc:"One of the eight duel maps above, drawn at random — for players who only know one map. Adapt your plan to whatever comes up." }
 };
 function mf(map,field){
   if (ui.lang==="en" && MAP_EN[map.id] && MAP_EN[map.id][field]!==undefined) return MAP_EN[map.id][field];
@@ -2356,11 +2473,13 @@ function newGame(map){
     moveNo: 1, startedAt: Date.now(), userDead: false, counted: false,
     lastFrom: [null,null,null,null], quietPlies: 0, hintsUsed: 0,
     ply: 0, flash: null, jungleKills: [[],[],[],[]],
+    mateInfo: null, ghosts: [],
     camps: (map.camps||[]).map(function(cp){
       return { r:cp[0], c:cp[1], kind:cp[2], alive:true, respawnAt:0 };
     })
   };
   ui.selected = null; ui.busy = false; ui.resignArm = false; ui.hintMove = null; ui.bubbles = {};
+  ui.reviewing = false; clearResultTimer(); syncReviewBar();
   renderAll();
   setStatus(turnStatus());
   maybeAI();
@@ -2869,8 +2988,22 @@ function advanceTurn(mover,lastM){
   if (!S.over && !ui.botSim) setStatus(turnStatus(lastM));
 }
 function eliminate(p,reason,byWhom){
+  /* Record the mate before anything leaves the board: the mated
+     king and every piece attacking it, so the final position can
+     be reviewed with the mate highlighted. */
+  var king = kingPos(S.board,p), attackers = [];
+  if (reason==="checkmate" && king){
+    for (var i=0;i<N*N;i++){
+      var pc = S.board[i];
+      if (!pc || pc.p>3 || !isOpponent(pc.p,p)) continue;
+      var r = Math.floor(i/N), c = i%N;
+      var hits = pseudoMoves(S.board,S.map,r,c,true).some(function(m){
+        return m.tr===king[0] && m.tc===king[1];
+      });
+      if (hits) attackers.push([r,c]);
+    }
+  }
   S.alive[p] = false;
-  for (var i=0;i<N*N;i++) if (S.board[i] && S.board[i].p===p) S.board[i]=null;
   if (reason==="checkmate" && byWhom!==undefined && byWhom!==null) S.scores[byWhom]+=20;
   S.log.push({ p:p, sys:true, kind:"elim", reason:reason });
   addChat({ sys:"elim", p:p, reason:reason });
@@ -2880,10 +3013,37 @@ function eliminate(p,reason,byWhom){
   var aliveTeams = {};
   [0,1,2,3].forEach(function(q){ if (S.alive[q]) aliveTeams[teamOf(q)] = true; });
   var teamsLeft = Object.keys(aliveTeams);
-  if (teamsLeft.length<=1){
+  var gameEnds = teamsLeft.length<=1;
+  if (reason==="checkmate")
+    S.mateInfo = { p:p, by:(byWhom===undefined||byWhom===null)?null:byWhom,
+                   king:king, attackers:attackers, final:gameEnds };
+  if (gameEnds){
+    /* The game is over: keep every piece exactly where it stands
+       so the checkmate can be reviewed — nothing is cleared. */
     S.over = true;
     S.result = teamsLeft.length? +teamsLeft[0] : null;
     finishGame();
+  } else {
+    /* Mid-game (four-player): the eliminated army must leave the
+       board so play can continue, but its pieces linger a few
+       seconds as faded ghosts where they fell, instead of
+       vanishing the instant the mate lands. */
+    var stateRef = S, ghosts = [];
+    for (var j=0;j<N*N;j++){
+      var gp = S.board[j];
+      if (gp && gp.p===p){
+        ghosts.push({ r:Math.floor(j/N), c:j%N, p:p, t:gp.t,
+                      lv:gp.lv||0, ap:!!gp.ap });
+        S.board[j] = null;
+      }
+    }
+    S.ghosts = ghosts;
+    setTimeout(function(){
+      if (stateRef.ghosts===ghosts){
+        stateRef.ghosts = [];
+        if (S===stateRef && !$("game").classList.contains("hidden")) renderBoard();
+      }
+    }, 5200);
   }
 }
 function endGame(){ S.over = true; S.result = null; finishGame(); }
@@ -2905,8 +3065,33 @@ function endByScore(){
   }
   finishGame();
 }
+/* ---- checkmate review: delayed, closable result popup ---- */
+function clearResultTimer(){
+  if (ui.resultTimer){ clearTimeout(ui.resultTimer); ui.resultTimer = null; }
+}
+function mateReviewText(){
+  var mi = S && S.mateInfo;
+  if (mi && mi.final)
+    return L("将杀回顾 · "+pShort(mi.p)+"的王被将死（红圈），攻击者橙圈，最后一手已高亮，棋子保留原位",
+             "Checkmate review · "+pShort(mi.p)+" king is mated (red ring), attackers in orange, last move highlighted — pieces stay put");
+  return L("终局回顾 · 棋子保留原位，慢慢看",
+           "Final position · pieces stay put — take your time");
+}
+function syncReviewBar(){
+  var bar = $("reviewBar");
+  if (!bar) return;
+  var show = !!(ui.reviewing && S && S.over
+    && !$("game").classList.contains("hidden"));
+  bar.classList.toggle("hidden", !show);
+  if (show){
+    $("reviewText").textContent = mateReviewText();
+    $("reviewResult").textContent = L("结果","Result");
+  }
+}
 function finishGame(silent){
   if (ui.botSim) return; /* league bookkeeping happens in botStep */
+  if (ui.reviewing) return; /* reviewing the final board: polls and
+                               language switches must not reopen the popup */
   var userWon = S.result!==null && teamOf(mySeat())===S.result && !S.userDead;
   var userTeamWon = S.result!==null && teamOf(mySeat())===S.result;
   if (!S.counted && !net.active && !ui.botWatch){
@@ -2929,8 +3114,8 @@ function finishGame(silent){
     else title = L(pShort(S.result)+" "+pName(S.result)+" 获胜",
                    pShort(S.result)+" "+pName(S.result)+" wins");
     text = bwBot && bwBot.round>=BOT_ROUND_LIMIT
-      ? L("循环赛第 "+bwBot.round+" 轮结束。他们马上随机换一张桌子，从第 1 轮重新开始——你留下来会跟着他们一起过去，或者回大厅看他们坐到哪桌。",
-          "League round "+bwBot.round+" is over. They are about to move to a random table and start again from Round 1 — stay and you will follow them there, or head back to the hall to see where they land.")
+      ? L("循环赛第 "+bwBot.round+" 轮结束。他们马上随机换一张桌子、换一张地图，从第 1 轮重新开始——你留下来会跟着他们一起过去，或者回大厅看他们坐到哪桌。",
+          "League round "+bwBot.round+" is over. They are about to move to a random table on a new map and start again from Round 1 — stay and you will follow them there, or head back to the hall to see where they land.")
       : L("循环赛第 "+(bwBot?bwBot.round:"")+" 轮结束。下一轮马上自动开始——换人继续打。你可以留下来接着看，或者回大厅。",
           "League round "+(bwBot?bwBot.round:"")+" is over. The next round starts automatically in a few seconds — new players rotate in. Stay and keep watching, or head back to the hall.");
   } else if (S.result===null){ title=L("和棋","Draw"); text=L("四家同归于尽，这桌算平局。","No winner this time — honours even."); }
@@ -2978,8 +3163,29 @@ function finishGame(silent){
             + (S.jungleKills[mySeat()].length? " · "+S.jungleKills[mySeat()].length+" fruit eaten" : "")
             + (S.hintsUsed? " · "+S.hintsUsed+" hint(s) used" : "")))
     + "</span>";
-  setStatus("<b>"+title+"</b>");
   $("ovAgain").style.display = (isSpectator() || ui.botWatch) ? "none" : "";
+  $("ovReview").style.display = "";
+  /* A final checkmate keeps the whole position on the board:
+     hold the popup back a few seconds with the mate highlighted
+     so it can be studied first. The review bar's Result button
+     brings the popup up early; its Review board button puts it
+     away again for as long as you like. */
+  if (!silent && S.mateInfo && S.mateInfo.final){
+    ui.reviewing = true;
+    syncReviewBar();
+    setStatus("<b>"+title+"</b> · " + mateReviewText());
+    playSound((isSpectator() || ui.botWatch) ? "mate" : userTeamWon? "win":"lose");
+    clearResultTimer();
+    var stateRef = S;
+    ui.resultTimer = setTimeout(function(){
+      ui.resultTimer = null;
+      if (S===stateRef && S.over && !$("game").classList.contains("hidden")){
+        ui.reviewing = false; syncReviewBar(); finishGame(true);
+      }
+    }, 3000);
+    return;
+  }
+  setStatus("<b>"+title+"</b>");
   showOverlay(title, text + "<br>" + stats);
   if (!silent) playSound((isSpectator() || ui.botWatch) ? "mate" : userTeamWon? "win":"lose");
 }
@@ -3427,6 +3633,14 @@ function renderBoard(){
       var k = kingPos(S.board,p); if (k) checkedKings[key(k[0],k[1])] = true;
     }
   });
+  /* checkmate review highlights + faded ghosts of a mid-game
+     eliminated army (rendered only where the square is empty) */
+  var mateKing = {}, mateAttackers = {}, ghostAt = {};
+  if (S.mateInfo && S.mateInfo.king){
+    mateKing[key(S.mateInfo.king[0],S.mateInfo.king[1])] = true;
+    (S.mateInfo.attackers||[]).forEach(function(a){ mateAttackers[key(a[0],a[1])] = true; });
+  }
+  (S.ghosts||[]).forEach(function(g){ ghostAt[key(g.r,g.c)] = g; });
   for (var rI=0;rI<rows;rI++) for (var cI=0;cI<cols;cI++){
     var rc = viewInv(map,rI,cI), r = rc[0], c = rc[1];
     var cls = "sq " + sqClass(map,r,c);
@@ -3435,6 +3649,8 @@ function renderBoard(){
     if (ui.hintMove && ui.hintMove.fr===r && ui.hintMove.fc===c) cls += " hint-from";
     if (ui.hintMove && ui.hintMove.tr===r && ui.hintMove.tc===c) cls += " hint-to";
     if (checkedKings[key(r,c)]) cls += " check";
+    if (mateKing[key(r,c)]) cls += " mate-king";
+    if (mateAttackers[key(r,c)]) cls += " mate-attacker";
     var pc = pieceAt(S.board,r,c);
     var camp = campAt[key(r,c)];
     if (camp) cls += campClass(camp.kind);
@@ -3455,6 +3671,11 @@ function renderBoard(){
       inner += "<span class='piece"+(pc.lv?" lv"+pc.lv:"")+(pc.ap?" ap":"")
         +(powerOf(pc.lv,pc.ap)?" pow"+powerOf(pc.lv,pc.ap):"")
         +"' data-t='"+pc.t+"' style='--pc:"+PLAYERS[pc.p].color+"'>"+pieceSVG(pc.t,pc.lv,pc.ap)+"</span>";
+    else if (ghostAt[key(r,c)]){
+      var gh = ghostAt[key(r,c)];
+      inner += "<span class='piece ghost' data-t='"+gh.t
+        +"' style='--pc:"+PLAYERS[gh.p].color+"'>"+pieceSVG(gh.t,gh.lv,gh.ap)+"</span>";
+    }
     if (rI===rows-1 && map.mask[key(r,c)]) inner += "<span class='coord f'>"+"abcdefghijklmn"[c-b[2]]+"</span>";
     if (cI===0 && map.mask[key(r,c)]) inner += "<span class='coord r'>"+(b[1]-r+1)+"</span>";
     var label = sqName(r,c) + (isMonster(pc)
@@ -3850,6 +4071,7 @@ function enterGame(mapOverride){
   window.scrollTo(0,0);
 }
 function toLobby(){
+  ui.reviewing = false; clearResultTimer(); syncReviewBar();
   if (ui.botWatch){
     /* the league game keeps going in the background after you leave */
     botLeague[ui.botWatch].state = S;
@@ -3930,6 +4152,8 @@ function applyLang(){
   $("restartBtn").textContent = en ? "Restart" : "重开";
   $("lobbyBtn").textContent = en ? "Lobby" : "返回大厅";
   $("ovAgain").textContent = en ? "Play again" : "再来一局";
+  $("ovReview").textContent = en ? "Review board" : "回顾局面";
+  syncReviewBar();
   $("ovLobby").textContent = ui.fromHall ? (en ? "Back to hall" : "回大厅")
                                          : (en ? "Change map" : "换地图");
   Array.prototype.forEach.call(document.querySelectorAll(".lang-seg button"),function(b){
@@ -4077,7 +4301,8 @@ function hallPersona(taken){
    (a trio taking turns 1v1; six rotating through four chairs), and
    a finished round automatically rolls into the next one. After
    round 10 the robots pack up, move to a random other table in
-   the same room, and start again from round 1 (wins reset too);
+   the same room, change to the next map in the pool, and start
+   again from round 1 (wins reset too);
    at round 10 they move again. bot.no is the league slot (the
    server sync key for the 2-player tables); bot.tableNo is the
    table they are actually sitting at right now, carried in the
@@ -4157,6 +4382,10 @@ function advanceBotRound(bot){
     bot.round = 1;
     bot.wins = bot.pool.map(function(){ return 0; });
     bot.draws = 0;
+    /* changing tables also changes the map (pickBotMap consumes
+       this flag) — even if a full hall keeps them at the same
+       table, the fresh cycle still gets a fresh board */
+    bot._mapChange = true;
     var from = bot.tableNo;
     bot.tableNo = pickBotTableNo(bot);
     return bot.tableNo!==from;
@@ -4236,15 +4465,36 @@ function newBotState(bot){
     moveNo: 1, startedAt: Date.now(), userDead: false, counted: true,
     lastFrom: [null,null,null,null], quietPlies: 0, hintsUsed: 0,
     ply: 0, flash: null, jungleKills: [[],[],[],[]],
+    mateInfo: null, ghosts: [],
     camps: (map.camps||[]).map(function(cp){
       return { r:cp[0], c:cp[1], kind:cp[2], alive:true, respawnAt:0 };
     })
   };
 }
 function pickBotMap(bot){
-  /* each league table keeps its own fixed map — different from the
-     other league tables, same on every refresh and every round;
-     only the people rotate */
+  /* Within a 10-round cycle the map stays put; when the robots
+     change tables for a fresh cycle they also change boards,
+     rotating to the next map in the pool (skipping the random
+     entry and any map another league table of the same size is
+     currently using, so the league tables never mirror each
+     other). Rotation rather than a dice roll: every cycle is
+     guaranteed a different map, all eight boards get played,
+     and the 2-player leader posts the new mapId in the sync
+     meta so every watcher sees the same board. */
+  if (!bot._mapChange) return bot.mapId;
+  bot._mapChange = false;
+  var pool = (bot.size===2 ? DUEL_MAPS : MAPS)
+    .filter(function(m){ return !m.random; });
+  var taken = {};
+  Object.keys(botLeague).forEach(function(k){
+    var b = botLeague[k];
+    if (b!==bot && b.size===bot.size) taken[b.mapId] = true;
+  });
+  var ix = pool.map(function(m){ return m.id; }).indexOf(bot.mapId);
+  for (var step=1; step<=pool.length; step++){
+    var cand = pool[(ix+step) % pool.length];
+    if (!taken[cand.id]) return cand.id;
+  }
   return bot.mapId;
 }
 function initBotLeague(){
@@ -4313,8 +4563,8 @@ function botFootText(bot){
   var moveNo = bot.state ? bot.state.moveNo : 1;
   if (bot.phase==="break")
     return bot.round>=BOT_ROUND_LIMIT
-      ? L("第 "+bot.round+" 轮结束 · 随机换桌中，从第 1 轮重新开始",
-          "Round "+bot.round+" done · moving to a random table, back to Round 1")
+      ? L("第 "+bot.round+" 轮结束 · 随机换桌换图中，从第 1 轮重新开始",
+          "Round "+bot.round+" done · moving to a random table on a new map, back to Round 1")
       : L("第 "+bot.round+" 轮结束 · 下一轮换人，马上开",
           "Round "+bot.round+" done · next round soon");
   if (bot.remoteFoot && bot.winsText)
@@ -4368,12 +4618,13 @@ function startNextBotRound(bot){
   if (ui.botWatch===bot.key){
     /* still watching: roll straight into the next round, following
        the robots to their new table when they move */
+    ui.reviewing = false; clearResultTimer(); syncReviewBar();
     applyBotWatch(bot, ui.seat);
     hideOverlay();
     renderAll();
     setStatus(moved
-      ? L("<b>他们换到 "+bot.tableNo+" 号桌</b> · 从第 1 轮重新开始 · ",
-          "<b>They moved to Table "+bot.tableNo+"</b> · back to Round 1 · ")
+      ? L("<b>他们换到 "+bot.tableNo+" 号桌</b> · 新地图《"+mf(mapById(bot.mapId),"name")+"》· 从第 1 轮重新开始 · ",
+          "<b>They moved to Table "+bot.tableNo+"</b> · new map: "+mf(mapById(bot.mapId),"name")+" · back to Round 1 · ")
         + turnStatus()
       : turnStatus());
     playSound("start");
@@ -4669,13 +4920,13 @@ function genHall(){
      refresh always finds the same layout and the same people.) */
   var FIXED = {
     2: { maps:["duel-classic","duel-river","duel-throne","duel-fortress",
-               "duel-arena","duel-classic","duel-fortress","duel-throne",
-               "duel-river","duel-arena","duel-classic","duel-throne"],
+               "duel-arena","duel-lakes","duel-fortress","duel-moat",
+               "duel-lanes","duel-arena","duel-river","duel-classic"],
          times:[0,0,300,600,0,300,0,600,300,0,600,300],
          diffs:["normal","normal","hard","normal","easy","normal",
                 "normal","hard","normal","easy","hard","normal"] },
-    4: { maps:["classic","arena","canyon","throne","fortress","classic",
-               "canyon","arena","throne","fortress","classic","canyon"],
+    4: { maps:["classic","arena","canyon","throne","fortress","lakes",
+               "canyon","arena","moat","fortress","twin-thrones","classic"],
          times:[300,0,600,0,300,600,0,300,0,600,300,0],
          diffs:["normal","normal","hard","normal","easy","normal",
                 "normal","hard","normal","easy","hard","normal"] }
@@ -5361,8 +5612,25 @@ $("lobbyBtn").addEventListener("click", toLobby);
 $("ovLobby").addEventListener("click", toLobby);
 $("ovAgain").addEventListener("click", function(){
   if (isSpectator() || ui.botWatch) return;
+  ui.reviewing = false; clearResultTimer(); syncReviewBar();
   hideOverlay();
   if (net.active){ netRematch(); } else enterGame();
+});
+$("ovReview").addEventListener("click", function(){
+  /* put the result popup away and study the final position;
+     the review bar brings the result back whenever */
+  clearResultTimer();
+  hideOverlay();
+  ui.reviewing = true;
+  syncReviewBar();
+  setStatus(mateReviewText());
+  renderBoard();
+});
+$("reviewResult").addEventListener("click", function(){
+  clearResultTimer();
+  ui.reviewing = false;
+  syncReviewBar();
+  finishGame(true);
 });
 $("restartBtn").addEventListener("click", function(){
   if (isSpectator()) return;
@@ -6264,7 +6532,8 @@ function applyStateToBot(bot, raw){
   var fresh = newBotState(bot);
   ["board","turn","alive","scores","capturedBy","log","chat","lastMove",
    "over","result","clocks","think","moveNo","lastFrom","quietPlies",
-   "ply","camps","jungleKills","flash"].forEach(function(k){ fresh[k] = st[k]; });
+   "ply","camps","jungleKills","flash","mateInfo","ghosts"]
+    .forEach(function(k){ fresh[k] = st[k]; });
   fresh.counted = true;
   bot.state = fresh;
   return true;
@@ -6336,7 +6605,8 @@ function serializeStateOf(state, mapId){
     clocks:state.clocks, think:state.think, moveNo:state.moveNo,
     lastFrom:state.lastFrom, quietPlies:state.quietPlies,
     ply:state.ply, camps:state.camps, jungleKills:state.jungleKills,
-    flash:state.flash
+    flash:state.flash, mateInfo:state.mateInfo||null,
+    ghosts:state.ghosts||[]
   };
 }
 function serializeNetState(){ return serializeStateOf(S, S.map.id); }
@@ -6451,6 +6721,27 @@ function sanitizeNetState(st){
     lm = { fr:cleanInt(st.lastMove.fr,0,N-1,0), fc:cleanInt(st.lastMove.fc,0,N-1,0),
            tr:cleanInt(st.lastMove.tr,0,N-1,0), tc:cleanInt(st.lastMove.tc,0,N-1,0),
            p:cleanInt(st.lastMove.p,0,3,0) };
+  var mateInfo = null;
+  if (st.mateInfo && typeof st.mateInfo==="object"){
+    var atk = [];
+    if (Array.isArray(st.mateInfo.attackers))
+      st.mateInfo.attackers.slice(0,8).forEach(function(a){
+        var pr = cleanCoordPair(a); if (pr) atk.push(pr);
+      });
+    mateInfo = { p:cleanInt(st.mateInfo.p,0,3,0),
+                 by:(typeof st.mateInfo.by==="number")
+                   ? cleanInt(st.mateInfo.by,0,3,0) : null,
+                 king:cleanCoordPair(st.mateInfo.king),
+                 attackers:atk, final:!!st.mateInfo.final };
+  }
+  var ghosts = [];
+  if (Array.isArray(st.ghosts))
+    st.ghosts.slice(0,24).forEach(function(g){
+      if (!g || !validPieceType(g.t)) return;
+      ghosts.push({ r:cleanInt(g.r,0,N-1,0), c:cleanInt(g.c,0,N-1,0),
+                    p:cleanInt(g.p,0,3,0), t:g.t,
+                    lv:cleanInt(g.lv,0,2,0), ap:!!g.ap });
+    });
   var flash = null;
   if (st.flash && typeof st.flash==="object"){
     var cleanText = function(v){
@@ -6477,7 +6768,8 @@ function sanitizeNetState(st){
     }),
     quietPlies:cleanInt(st.quietPlies,0,100000,0),
     ply:cleanInt(st.ply,0,100000,0),
-    camps:camps, jungleKills:kindArr(st.jungleKills), flash:flash
+    camps:camps, jungleKills:kindArr(st.jungleKills), flash:flash,
+    mateInfo:mateInfo, ghosts:ghosts
   };
 }
 function applyNetState(raw){
@@ -6491,7 +6783,8 @@ function applyNetState(raw){
   S.lastFrom=st.lastFrom||[null,null,null,null];
   S.quietPlies=st.quietPlies||0; S.ply=st.ply||0;
   S.camps=st.camps||S.camps; S.jungleKills=st.jungleKills||[[],[],[],[]];
-  S.flash=st.flash||null; S.history=[]; S.counted=true;
+  S.flash=st.flash||null; S.mateInfo=st.mateInfo||null; S.ghosts=st.ghosts||[];
+  S.history=[]; S.counted=true;
   S.userDead = isSpectator() ? false : !S.alive[mySeat()];
   if (st.ply>prevPly && !st.over && (isSpectator() || S.turn===mySeat()))
     playSound("move");
