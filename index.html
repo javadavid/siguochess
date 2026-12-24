@@ -513,6 +513,57 @@
   .mini .plaza{background:radial-gradient(circle at 50% 42%,#f6e3ae,#dcbf82);}
   .mini .pillar{background:radial-gradient(circle at 50% 45%,#ddd3bf 0 32%,#6d6353 34%);}
   .map-row .mini b{box-shadow:0 0 0 1px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.55);}
+  /* ================= jungle monsters: camps, tokens, buffs ================= */
+  .jungle-line{display:flex;flex-wrap:wrap;align-items:center;gap:7px 10px;margin-top:13px;
+    font-size:12.5px;color:var(--ink2);line-height:1.6;}
+  .jungle-line .rule{color:var(--ink3);}
+  .camp-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.055);
+    border-radius:999px;padding:3px 11px 3px 4px;white-space:nowrap;}
+  .camp-token{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;flex:none;
+    font-size:11.5px;font-weight:800;color:#fff;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1.5px rgba(255,255,255,.28),0 3px 8px rgba(0,0,0,.45);}
+  .camp-token.wolf{background:radial-gradient(circle at 36% 30%,#b79cff,#6d4fc2 58%,#3d2a75);}
+  .camp-token.dragon{background:radial-gradient(circle at 36% 30%,#ffd98a,#c2541e 55%,#6e2410);}
+  .monster{position:relative;z-index:3;width:84%;aspect-ratio:1;border-radius:50%;display:grid;
+    place-items:center;pointer-events:none;font-weight:900;color:#fff;line-height:1;
+    font-size:calc(var(--piece,6.5cqw)*.56);text-shadow:0 1px 3px rgba(0,0,0,.65);
+    animation:monsterBreathe 2.4s ease-in-out infinite alternate;}
+  .monster.wolf{background:radial-gradient(circle at 36% 28%,#c4aaff 0%,#7a5bd0 52%,#402d7d 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 2px rgba(230,220,255,.5),
+      inset 0 -6px 10px rgba(20,10,50,.55),0 5px 12px rgba(30,16,70,.55),0 0 14px rgba(139,92,246,.45);}
+  .monster.dragon{background:radial-gradient(circle at 36% 28%,#ffe3a1 0%,#d96a24 52%,#7a2a10 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 2px rgba(255,226,160,.55),
+      inset 0 -6px 10px rgba(70,20,0,.55),0 5px 12px rgba(80,30,5,.55),0 0 16px rgba(224,120,34,.5);}
+  @keyframes monsterBreathe{from{transform:scale(.96)}to{transform:scale(1.03)}}
+  .sq.camp{box-shadow:inset 0 0 0 2px rgba(139,92,246,.42),inset 0 0 18px rgba(109,79,194,.3);}
+  .sq.camp-dragon{box-shadow:inset 0 0 0 2px rgba(224,140,40,.52),inset 0 0 18px rgba(210,110,30,.34);}
+  .camp-empty{position:absolute;z-index:2;width:58%;aspect-ratio:1;border-radius:50%;display:grid;
+    place-items:center;pointer-events:none;border:2px dashed rgba(140,110,220,.6);
+    color:rgba(62,44,110,.92);text-shadow:0 1px 0 rgba(255,255,255,.55);
+    font-size:calc(var(--piece,6.5cqw)*.30);font-weight:800;
+    background:radial-gradient(circle,rgba(139,92,246,.15),transparent 70%);}
+  .sq.camp-dragon .camp-empty{border-color:rgba(210,130,45,.65);color:rgba(115,58,10,.95);
+    background:radial-gradient(circle,rgba(224,140,40,.17),transparent 70%);}
+  .buff-badge{position:absolute;top:2%;right:2%;z-index:5;pointer-events:none;border-radius:999px;
+    padding:.1em .45em;font-size:calc(var(--piece,6.5cqw)*.20);font-weight:900;line-height:1.3;color:#3a2a05;
+    background:linear-gradient(180deg,#ffe9a8,#e0aa22);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 6px rgba(0,0,0,.45);}
+  .buff-badge.lv2{background:linear-gradient(180deg,#fff3cf,#f0b93a);
+    box-shadow:inset 0 1px 0 #fff,0 0 0 1.5px rgba(255,240,200,.75),0 2px 8px rgba(0,0,0,.5),0 0 12px rgba(240,185,58,.65);}
+  .piece.lv1{filter:drop-shadow(0 .028em 0 rgba(30,18,8,.55)) drop-shadow(0 .075em .045em rgba(20,12,5,.45))
+    drop-shadow(0 0 .14em rgba(240,185,58,.8));}
+  .piece.lv2{filter:drop-shadow(0 .028em 0 rgba(30,18,8,.55)) drop-shadow(0 .075em .045em rgba(20,12,5,.45))
+    drop-shadow(0 0 .22em rgba(255,205,70,.95));}
+  .sq .ring.ring-monster{border-color:rgba(190,130,20,.88);
+    box-shadow:inset 0 0 0 2px rgba(255,240,200,.6),0 0 14px rgba(240,185,58,.65);
+    animation:ringPulse .7s ease-in-out infinite alternate;}
+  @keyframes ringPulse{from{transform:scale(.94)}to{transform:scale(1.02)}}
+  .jungle-panel{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12.5px;
+    color:var(--ink2);margin:0 0 13px;line-height:1.6;}
+  .jungle-panel .dim{color:var(--ink3);}
+  .seat .caps .cap-monster{font-size:11px;font-weight:900;letter-spacing:0;margin-left:3px;}
+  .sw.wolf{background:radial-gradient(circle at 40% 35%,#b79cff,#5b3fa8);}
+  .sw.dragon{background:radial-gradient(circle at 40% 35%,#ffd98a,#b44d18);}
 </style>
 </head>
 <body>
@@ -547,6 +598,7 @@
           <p class="desc" id="stageDesc"></p>
           <div class="seats-legend" id="seatsLegend"></div>
           <div class="terrain-legend" id="terrainLegend"></div>
+          <div class="jungle-line" id="jungleLine"></div>
           <div class="stage-meta">
             <div id="stageStats"></div>
             <div id="stageFacts"></div>
@@ -625,6 +677,7 @@
         </div>
         <div class="status" id="status" role="status" aria-live="polite"></div>
         <div class="score-line" id="scoreLine"></div>
+        <div class="jungle-panel" id="junglePanel"></div>
         <div class="btn-row">
           <button class="btn" id="undoBtn">悔棋</button>
           <button class="btn" id="restartBtn">重开</button>
@@ -660,7 +713,18 @@ var PLAYERS = [
 ];
 var GLYPH = { k:"♚", q:"♛", r:"♜", b:"♝", n:"♞", p:"♟" };
 var CNAME = { k:"王", q:"后", r:"车", b:"象", n:"马", p:"兵" };
-var VALUE = { p:100, n:320, b:330, r:500, q:900, k:0 };
+var VALUE = { p:100, n:320, b:330, r:500, q:900, k:0, m:0 };
+/* jungle monsters: neutral camps. Slaying one levels up the capturing piece:
+   Lv1 = extra knight leap (knights gain a king step), Lv2 = shield that
+   blocks one capture (the attacker stays put and the shield breaks). */
+var MONSTERS = {
+  wolf:  { lv:1, score:2, respawn:6,  zh:"野狼", en:"Wolf",   ch:"狼", chEn:"W" },
+  dragon:{ lv:2, score:5, respawn:10, zh:"巨龙", en:"Dragon", ch:"龙", chEn:"D" }
+};
+function isMonster(pc){ return !!pc && pc.p===4; }
+function monsterName(kind){ return ui.lang==="en" ? MONSTERS[kind].en : MONSTERS[kind].zh; }
+function monsterCh(kind){ return ui.lang==="en" ? MONSTERS[kind].chEn : MONSTERS[kind].ch; }
+function lvBonus(pc){ return pc && pc.lv ? (pc.lv>=2 ? 240 : 150) : 0; }
 var BACK = {
   0:["r","n","b","q","k","b","n","r"],
   1:["r","n","b","q","k","b","n","r"],
@@ -689,18 +753,18 @@ function rect(set,r0,r1,c0,c1,except){
 }
 function cellSet(list){ var o={}; list.forEach(function(q){ o[key(q[0],q[1])]=true; }); return o; }
 var MAPS = [
-  { id:"classic", name:"经典十字", tags:["标准","中速","练配合"],
+  { id:"classic", camps:[[5,5,"wolf"],[5,8,"wolf"],[8,8,"wolf"],[8,5,"wolf"],[6,6,"dragon"],[7,7,"dragon"]], name:"经典十字", tags:["标准","中速","练配合"],
     trait:"中路宽阔，练配合与包抄", pace:"中速", contact:"约第 3 轮",
     stats:{pace:3, open:5, terrain:1}, terrainLabel:"无障碍",
     desc:"四国棋的标准十字棋盘：四军隔空对峙，中路完全敞开。没有地形帮你挡刀，胜负全看队友配合和包抄时机。",
     mask:maskCut(3), walls:{}, inset:0, throne:null, wallKind:null, legend:[] },
-  { id:"arena", name:"环形竞技场", tags:["快攻","绕行","近身肉搏"],
+  { id:"arena", camps:[[4,4,"wolf"],[4,9,"wolf"],[9,9,"wolf"],[9,4,"wolf"]], name:"环形竞技场", tags:["快攻","绕行","近身肉搏"],
     trait:"中央石台堵死中路，绕环厮杀", pace:"快攻", contact:"第 1 轮",
     stats:{pace:5, open:2, terrain:4}, terrainLabel:"中央石台",
     desc:"一块石台堵死正中央，四军还提前一线集结。直线冲锋无路可走，只能沿环形通道绕行，开局第一步就可能见血。",
     mask:maskCut(2), walls:rect({},5,8,5,8), inset:1, throne:null, wallKind:"stone",
     legend:[["stone","石台 · 不可进入、不可穿越"]] },
-  { id:"canyon", name:"双河峡谷", tags:["卡桥","防守反击","马最强"],
+  { id:"canyon", camps:[[4,4,"wolf"],[4,9,"wolf"],[9,9,"wolf"],[9,4,"wolf"]], name:"双河峡谷", tags:["卡桥","防守反击","马最强"],
     trait:"两条河十字交叉，只剩四座桥", pace:"中速", contact:"约第 2 轮",
     stats:{pace:3, open:2, terrain:5}, terrainLabel:"河流 + 四座桥",
     desc:"两条河十字交叉，把棋盘切成四块陆地，只剩四座窄桥相连。守桥一夫当关；马能跳河，车和象只能望河兴叹。",
@@ -711,7 +775,7 @@ var MAPS = [
       return w; })(),
     bridges:cellSet([[6,4],[7,4],[6,9],[7,9],[4,6],[4,7],[9,6],[9,7]]),
     legend:[["water","河水 · 不可进入"],["bridge","桥 · 唯一通道"]] },
-  { id:"throne", name:"中心王座", tags:["抢中心","混战","★ 推荐首选"], hot:true,
+  { id:"throne", camps:[[6,4,"wolf"],[4,7,"wolf"],[7,9,"wolf"],[9,6,"wolf"]], name:"中心王座", tags:["抢中心","混战","★ 推荐首选"], hot:true,
     trait:"兵踏上王座立刻升变", pace:"快攻", contact:"约第 2 轮",
     stats:{pace:4, open:4, terrain:3}, terrainLabel:"王座 + 石柱",
     desc:"四根石柱环绕金色王座广场。任何兵踏上王座立刻升变——中心是全场最烫手的位置，抢到的人立刻多一个后。",
@@ -720,7 +784,7 @@ var MAPS = [
     throne:(function(){ var t={}; rect(t,6,7,6,7); return t; })(),
     plaza:(function(){ var t={}; rect(t,5,8,5,8); return t; })(),
     legend:[["throne","王座 · 兵到此升变"],["plaza","广场"],["pillar","石柱 · 不可穿越"]] },
-  { id:"fortress", name:"四角要塞", tags:["慢节奏","攻城","双门"],
+  { id:"fortress", camps:[[5,5,"wolf"],[5,8,"wolf"],[8,8,"wolf"],[8,5,"wolf"],[6,6,"dragon"],[7,7,"dragon"]], name:"四角要塞", tags:["慢节奏","攻城","双门"],
     trait:"每家一道城墙、两座城门", pace:"慢节奏", contact:"约第 3 轮",
     stats:{pace:2, open:3, terrain:4}, terrainLabel:"城墙 + 城门",
     desc:"每家门前一道城墙、两座城门。先出城抢地盘，还是先守门等队友？攻城的一方得先想好从哪座门进。",
@@ -733,7 +797,7 @@ var MAPS = [
       return w; })(),
     gates:cellSet([[10,5],[10,8],[3,5],[3,8],[5,3],[8,3],[5,10],[8,10]]),
     legend:[["fort","城墙 · 不可穿越"],["gate","城门 · 出城通道"]] },
-  { id:"random", name:"随机地图", tags:["惊喜","全图池"],
+  { id:"random", camps:[], name:"随机地图", tags:["惊喜","全图池"],
     trait:"从五张图里随机抽一张", pace:"看运气", contact:"看抽中",
     stats:{pace:3, open:3, terrain:3}, terrainLabel:"随机",
     desc:"从上面五张图里随机抽一张开局，专治只会一张图。抽到哪张，临场再想打法。",
@@ -744,7 +808,7 @@ var MAPS = [
    You (red, bottom) vs gold AI (top). bounds = [r0,r1,c0,c1] rendered crop;
    promo = opponent back-rank inset: pawns promote on the far back rank. */
 var DUEL_MAPS = [
-  { id:"duel-classic", name:"经典对峙", tags:["标准","10×10","练基本功"],
+  { id:"duel-classic", camps:[[6,2,"wolf"],[7,11,"wolf"],[6,6,"dragon"],[7,7,"dragon"]], name:"经典对峙", tags:["标准","10×10","练基本功"],
     trait:"10×10 长盘，两翼各多一列迂回", pace:"中速", contact:"约第 3 轮",
     stats:{pace:3, open:5, terrain:2}, terrainLabel:"中心广场",
     desc:"单挑的标准盘：10×10，比普通棋盘纵深更长、两翼各多一列。金色中心广场是全盘的制高点——先站上去的马和象，辐射整张棋盘。",
@@ -752,7 +816,7 @@ var DUEL_MAPS = [
     throne:null, wallKind:null,
     plaza:(function(){ var t={}; rect(t,6,7,6,7); return t; })(),
     legend:[["plaza","中心广场 · 制高点"]] },
-  { id:"duel-river", name:"双桥横江", tags:["卡桥","马最强","防守反击"],
+  { id:"duel-river", camps:[[5,2,"wolf"],[8,11,"wolf"],[6,4,"dragon"],[7,9,"dragon"]], name:"双桥横江", tags:["卡桥","马最强","防守反击"],
     trait:"一条河横断棋盘，只剩两座桥", pace:"中速", contact:"约第 2 轮",
     stats:{pace:2, open:2, terrain:5}, terrainLabel:"河流 + 双桥",
     desc:"一条河把棋盘横切成两半，只剩两座窄桥相连。守桥一夫当关；马能直接跳河，车和象只能在桥头排队。",
@@ -760,7 +824,7 @@ var DUEL_MAPS = [
     walls:(function(){ var w={}; rect(w,6,7,2,11,function(r,c){ return c===4||c===9; }); return w; })(),
     bridges:cellSet([[6,4],[7,4],[6,9],[7,9]]),
     legend:[["water","河水 · 不可进入"],["bridge","桥 · 唯一通道"]] },
-  { id:"duel-throne", name:"王座决斗", tags:["抢中心","升变竞速","长盘纵深"],
+  { id:"duel-throne", camps:[[6,2,"wolf"],[7,11,"wolf"],[5,6,"dragon"],[8,7,"dragon"]], name:"王座决斗", tags:["抢中心","升变竞速","长盘纵深"],
     trait:"兵踏上中央王座立刻升变", pace:"快攻", contact:"约第 3 轮",
     stats:{pace:5, open:3, terrain:4}, terrainLabel:"王座 + 石柱",
     desc:"纵深拉满的长盘正中是金色王座：任何兵踏上去立刻升变。两边都在抢这条升变快车道，抢到的人先多一个后——守不守得住另说。",
@@ -769,8 +833,8 @@ var DUEL_MAPS = [
     throne:(function(){ var t={}; rect(t,6,7,6,7); return t; })(),
     plaza:(function(){ var t={}; rect(t,5,8,5,8); return t; })(),
     legend:[["throne","王座 · 兵到此升变"],["plaza","广场"],["pillar","石柱 · 不可穿越"]] },
-  { id:"duel-fortress", name:"双堡攻防", tags:["攻城","双门","★ 推荐首选"], hot:true,
-    trait:"两边各一道城墙、两座城门", pace:"慢节奏", contact:"约第 3 轮",
+  { id:"duel-fortress", camps:[[6,2,"wolf"],[7,11,"wolf"],[6,6,"dragon"],[7,7,"dragon"]], name:"双堡攻防", tags:["攻城","双门","★ 推荐首选","野怪营地"], hot:true,
+    trait:"双墙双门，中场野怪营地", pace:"慢节奏", contact:"约第 3 轮",
     stats:{pace:2, open:2, terrain:4}, terrainLabel:"城墙 + 城门",
     desc:"你和对手门前各有一道城墙、两座城门。先出城抢地盘，还是守门等他来攻？马能翻墙，是攻城的奇兵。",
     bounds:[2,11,2,11], mask:rect({},2,11,2,11), inset:2, promo:2, throne:null, wallKind:"fort",
@@ -780,14 +844,14 @@ var DUEL_MAPS = [
       return w; })(),
     gates:cellSet([[8,5],[8,8],[5,5],[5,8]]),
     legend:[["fort","城墙 · 不可穿越"],["gate","城门 · 出城通道"]] },
-  { id:"duel-arena", name:"石台竞技场", tags:["绕行","两翼包抄","近身"],
+  { id:"duel-arena", camps:[[6,2,"wolf"],[7,11,"wolf"],[6,4,"dragon"],[7,9,"dragon"]], name:"石台竞技场", tags:["绕行","两翼包抄","近身"],
     trait:"12×12 大盘，中央石台堵死中路", pace:"快攻", contact:"约第 2 轮",
     stats:{pace:4, open:3, terrain:4}, terrainLabel:"中央石台",
     desc:"12×12 的大竞技场，中央一块石台堵死中路，两侧各留一条四列宽的走廊。正面冲不过去，就从两翼包抄。",
     bounds:[1,12,1,12], mask:rect({},1,12,1,12), inset:1, promo:1, throne:null, wallKind:"stone",
     walls:rect({},5,8,5,8),
     legend:[["stone","石台 · 不可进入、不可穿越"]] },
-  { id:"duel-random", name:"随机单挑", tags:["惊喜","全图池"],
+  { id:"duel-random", camps:[], name:"随机单挑", tags:["惊喜","全图池"],
     trait:"从五张单挑图里随机抽一张", pace:"看运气", contact:"看抽中",
     stats:{pace:3, open:3, terrain:3}, terrainLabel:"随机",
     desc:"从上面五张单挑图里随机抽一张开局，专治只会一张图。抽到哪张，临场再想打法。",
@@ -882,8 +946,8 @@ var MAP_EN = {
     terrainLabel:"Throne + pillars",
     legend:["Throne · pawns promote here","Plaza","Pillar · impassable"],
     desc:"At the centre of this deep board sits a golden throne: any pawn stepping onto it promotes instantly. Both sides race for this promotion express lane — first there gains a queen, if they can keep her." },
-  "duel-fortress":{ name:"Twin Fortresses", tags:["Siege","Two gates","★ Top pick"],
-    trait:"A wall and two gates in front of each army", pace:"Slow", contact:"~Round 3",
+  "duel-fortress":{ name:"Twin Fortresses", tags:["Siege","Two gates","★ Top pick","Jungle camps"],
+    trait:"Twin walls, jungle midfield", pace:"Slow", contact:"~Round 3",
     terrainLabel:"Walls + gates", legend:["Wall · impassable","Gate · the way out"],
     desc:"You and your opponent each start behind a wall with two gates. Sally out to grab ground, or hold the gates and let them come? Knights can jump the wall — the siege-breakers." },
   "duel-arena":{ name:"Stone Arena", tags:["Flanking","Wing attacks","Close combat"],
@@ -908,7 +972,7 @@ function mapLegend(map){
 
 function mapById(id){ var all=MAPS.concat(DUEL_MAPS); for (var i=0;i<all.length;i++) if (all[i].id===id) return all[i]; return MAPS[0]; }
 function playable(map,r,c){ return inB(r,c) && !!map.mask[key(r,c)] && !map.walls[key(r,c)]; }
-function teamOf(p){ return ui.mode==="teams" ? (p%2) : p; }
+function teamOf(p){ if (p>3) return 99; return ui.mode==="teams" ? (p%2) : p; }
 function isOpponent(a,b){ return a!==b && teamOf(a)!==teamOf(b); }
 
 function startPos(map){
@@ -921,6 +985,9 @@ function startPos(map){
       board[pawn[0]*N+pawn[1]] = { p:p, t:"p", moved:false };
     }
   }
+  (map.camps||[]).forEach(function(cp){
+    board[cp[0]*N+cp[1]] = { p:4, t:"m", kind:cp[2] };
+  });
   return board;
 }
 function spawnSquare(map,p,i,depth){ /* depth 0=back rank,1=pawn rank */
@@ -939,7 +1006,11 @@ function newGame(map){
     log: [], chat: [], lastMove: null, over: false, result: null,
     clocks: [ui.time,ui.time,ui.time,ui.time], history: [],
     moveNo: 1, startedAt: Date.now(), userDead: false, counted: false,
-    lastFrom: [null,null,null,null], quietPlies: 0, hintsUsed: 0
+    lastFrom: [null,null,null,null], quietPlies: 0, hintsUsed: 0,
+    ply: 0, flash: null, jungleKills: [[],[],[],[]],
+    camps: (map.camps||[]).map(function(cp){
+      return { r:cp[0], c:cp[1], kind:cp[2], alive:true, respawnAt:0 };
+    })
   };
   ui.selected = null; ui.busy = false; ui.resignArm = false; ui.hintMove = null; ui.bubbles = {};
   renderAll();
@@ -959,6 +1030,7 @@ function pseudoMoves(board,map,r,c,forAttack){
     if (t){
       if (!isOpponent(p,t.p)) return false;
       if (t.t==="k" && !forAttack) return false; /* kings are never captured */
+      if (isMonster(t) && pc.t==="k") return false; /* kings cannot jungle */
       moves.push(Object.assign({fr:r,fc:c,tr:rr,tc:cc,capture:t},extra||{}));
       return false;
     }
@@ -972,7 +1044,8 @@ function pseudoMoves(board,map,r,c,forAttack){
       [1,-1].forEach(function(s){ tryAdd(r+d[0]+perp[0]*s, c+d[1]+perp[1]*s); });
     } else {
       rr = r+d[0]; cc = c+d[1];
-      if (playable(map,rr,cc) && !pieceAt(board,rr,cc)){
+      if (isMonster(pieceAt(board,rr,cc))) tryAdd(rr,cc); /* pawns may strike a monster head-on */
+      else if (playable(map,rr,cc) && !pieceAt(board,rr,cc)){
         tryAdd(rr,cc);
         var r2 = r+2*d[0], c2 = c+2*d[1];
         if (!pc.moved && playable(map,r2,c2) && !pieceAt(board,r2,c2)) tryAdd(r2,c2,{double:true});
@@ -998,6 +1071,13 @@ function pseudoMoves(board,map,r,c,forAttack){
       var rr2=r, cc2=c;
       while (true){ rr2+=d[0]; cc2+=d[1]; if (!tryAdd(rr2,cc2)) break; }
     });
+  }
+  /* Lv1+ buff: extra knight leap (a buffed knight gains a king step) */
+  if (pc.lv>0 && pc.t!=="k" && !forAttack){
+    var extra = pc.t==="n"
+      ? [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]]
+      : [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+    extra.forEach(function(o){ tryAdd(r+o[0],c+o[1]); });
   }
   /* promotion flag */
   if (pc.t==="p" && !forAttack){
@@ -1083,6 +1163,14 @@ function squareAttacked(board,map,r,c,byFn){
       }
     }
   }
+  /* buffed pieces also attack with their extra leap / step */
+  for (i=0;i<N*N;i++){
+    pc = board[i];
+    if (!pc || !pc.lv || pc.t==="k" || !byFn(pc)) continue;
+    var dr2 = Math.abs(r-Math.floor(i/N)), dc2 = Math.abs(c-(i%N));
+    if (pc.t==="n"){ if (Math.max(dr2,dc2)===1) return true; }
+    else if ((dr2===2&&dc2===1) || (dr2===1&&dc2===2)) return true;
+  }
   return false;
 }
 function attackedByOpponent(board,map,r,c,defender){
@@ -1099,12 +1187,20 @@ function inCheck(board,map,p){
 function applyOnBoard(board,m,promoType){
   var nb = board.slice();
   var pc = nb[m.fr*N+m.fc];
+  var target = nb[m.tr*N+m.tc];
+  if (target && target.p<=3 && target.lv>=2 && isOpponent(pc.p,target.p)){
+    /* Lv2 shield: the capture is blocked, the shield breaks, attacker stays */
+    nb[m.tr*N+m.tc] = { p:target.p, t:target.t, moved:target.moved, lv:1 };
+    return nb;
+  }
   nb[m.fr*N+m.fc] = null;
-  nb[m.tr*N+m.tc] = { p:pc.p, t:(m.promote ? (promoType||"q") : pc.t), moved:true };
+  var lv = pc.lv||0;
+  if (isMonster(target)) lv = Math.min(2, lv + MONSTERS[target.kind].lv);
+  nb[m.tr*N+m.tc] = { p:pc.p, t:(m.promote ? (promoType||"q") : pc.t), moved:true, lv:lv };
   if (m.castle){
     var rook = nb[m.castle.rr*N+m.castle.rc];
     nb[m.castle.rr*N+m.castle.rc] = null;
-    nb[m.castle.rtr*N+m.castle.rtc] = { p:rook.p, t:"r", moved:true };
+    nb[m.castle.rtr*N+m.castle.rtc] = { p:rook.p, t:"r", moved:true, lv:rook.lv||0 };
   }
   return nb;
 }
@@ -1123,10 +1219,24 @@ function legalMoves(board,map,p){
 }
 
 /* ================= AI ================= */
+function captureGain(board,m){
+  if (!m.capture) return 0;
+  var pc = pieceAt(board,m.fr,m.fc);
+  if (isMonster(m.capture)){
+    var kind = m.capture.kind, lv = pc.lv||0;
+    if (lv>=2) return kind==="dragon" ? 120 : 80; /* already maxed: score only */
+    var g = kind==="dragon" ? (lv===1 ? 400 : 460) : (lv===1 ? 320 : 260);
+    if (pc.t==="p") g += 40;
+    if (pc.t==="q") g -= 50;
+    return g;
+  }
+  if (m.capture.lv>=2) return 140 + VALUE[m.capture.t]*0.12; /* breaking a shield */
+  return VALUE[m.capture.t] + lvBonus(m.capture);
+}
 function evalMove(board,map,p,m){
   var score = Math.random()*14;
   var pc = pieceAt(board,m.fr,m.fc);
-  if (m.capture) score += VALUE[m.capture.t]*1.18 + (m.capture.t==="p"?0:18);
+  if (m.capture) score += captureGain(board,m)*1.15 + (m.capture.t==="p"?0:18);
   /* no shuffling back to where this piece just came from */
   var prev = S.lastFrom && S.lastFrom[p];
   if (prev && !m.capture && m.tr===prev[0] && m.tc===prev[1]) score -= 150;
@@ -1162,7 +1272,7 @@ function evalMove(board,map,p,m){
     var ep = pieceAt(nb,tr2,tc2);
     if (ep && isOpponent(ep.p,p) && ep.t!=="k" &&
         squareAttacked(nb,map,tr2,tc2,function(x){ return x.p===p; }))
-      threat += VALUE[ep.t]*0.07;
+      threat += ep.lv>=2 ? VALUE[ep.t]*0.03 : (VALUE[ep.t]+lvBonus(ep))*0.07;
   }
   score += Math.min(threat, 130);
   oppAlive.forEach(function(q){
@@ -1170,10 +1280,14 @@ function evalMove(board,map,p,m){
     var dist = Math.abs(m.tr-k[0]) + Math.abs(m.tc-k[1]);
     if (pc.t!=="p" && pc.t!=="k") score += Math.max(0, 9-dist)*7;
   });
-  /* hanging piece: moved piece attacked & not defended by own team */
-  if (attackedByOpponent(nb,map,m.tr,m.tc,p)){
+  /* hanging piece: moved piece attacked & not defended by own team
+     (a shield-break attack does not move the attacker, so it cannot hang) */
+  var shieldBreak = !!(m.capture && !isMonster(m.capture) && m.capture.lv>=2);
+  if (!shieldBreak && attackedByOpponent(nb,map,m.tr,m.tc,p)){
     var defended = squareAttacked(nb,map,m.tr,m.tc,function(pc){ return !isOpponent(pc.p,p); });
-    var movedVal = m.promote ? 900 : VALUE[pc.t];
+    var lvAfter = isMonster(m.capture)
+      ? Math.min(2,(pc.lv||0)+MONSTERS[m.capture.kind].lv) : (pc.lv||0);
+    var movedVal = (m.promote ? 900 : VALUE[pc.t]) + (lvAfter>=2?240:lvAfter===1?150:0);
     score -= defended ? movedVal*0.10 : movedVal*0.55;
   }
   /* mate / stalemate on the next player is decisive */
@@ -1198,7 +1312,7 @@ function aiChoose(p){
         var replies = legalMoves(nb,S.map,nxt);
         var best = 0;
         replies.forEach(function(rm){
-          var g = rm.capture ? VALUE[rm.capture.t] : 0;
+          var g = rm.capture ? captureGain(nb,rm) : 0;
           if (rm.promote) g += 820;
           if (g>best) best = g;
         });
@@ -1227,7 +1341,8 @@ function snapshot(){
     board:S.board, turn:S.turn, alive:S.alive, scores:S.scores,
     capturedBy:S.capturedBy, log:S.log, lastMove:S.lastMove,
     clocks:S.clocks, moveNo:S.moveNo, over:S.over, userDead:S.userDead,
-    lastFrom:S.lastFrom, quietPlies:S.quietPlies
+    lastFrom:S.lastFrom, quietPlies:S.quietPlies,
+    ply:S.ply, camps:S.camps, jungleKills:S.jungleKills, flash:S.flash
   }));
   if (S.history.length>240) S.history.shift();
 }
@@ -1237,26 +1352,85 @@ function sqName(r,c){ var b=(S&&S.map)?boundsOf(S.map):[0,13,0,13];
 function doMove(m,promoType){
   var p = S.turn;
   var pc = pieceAt(S.board,m.fr,m.fc);
+  var monsterKill = isMonster(m.capture) ? m.capture.kind : null;
+  var shieldBreak = !!(m.capture && !monsterKill && m.capture.lv>=2);
   snapshot();
-  if (m.capture){
+  S.flash = null;
+  if (monsterKill){
+    S.scores[p] += MONSTERS[monsterKill].score;
+    S.jungleKills[p].push(monsterKill);
+    S.camps.forEach(function(cp){
+      if (cp.r===m.tr && cp.c===m.tc && cp.alive){
+        cp.alive = false;
+        cp.respawnAt = S.ply + 1 + MONSTERS[monsterKill].respawn*activePlayers().length;
+      }
+    });
+  } else if (shieldBreak){
+    S.scores[p] += 1;
+  } else if (m.capture){
     S.scores[p] += Math.round(VALUE[m.capture.t]/100) + (S.map.throne && S.map.throne[key(m.tr,m.tc)] ? Math.round(VALUE[m.capture.t]/100) : 0);
     S.capturedBy[p].push(m.capture);
   }
   S.board = applyOnBoard(S.board,m,promoType);
+  var lvAfter = monsterKill ? (pieceAt(S.board,m.tr,m.tc).lv||0) : (pc.lv||0);
   S.lastMove = m;
   S.lastFrom[p] = [m.fr,m.fc];
   S.quietPlies = (m.capture || pc.t==="p") ? 0 : S.quietPlies+1;
+  S.ply++;
   S.log.push({ p:p, no:S.moveNo, kind:"move", piece:pc.t, fr:m.fr, fc:m.fc, tr:m.tr, tc:m.tc,
-               cap:m.capture? m.capture.t : null, castle:!!m.castle,
+               cap:(m.capture && !monsterKill)? m.capture.t : null, castle:!!m.castle,
+               monster:monsterKill, shieldBreak:shieldBreak, lv:lvAfter,
                promo:m.promote? (promoType||"q") : null });
   if (p===3) S.moveNo++;
-  playSound(m.capture? "capture" : "move");
+  if (monsterKill){
+    addChat({ sys:"monster", p:p, kind:monsterKill, lv:lvAfter });
+    S.flash = {
+      zh: PLAYERS[p].short+CNAME[pc.t]+"击杀"+MONSTERS[monsterKill].zh+"，升到 Lv"+lvAfter
+        + (lvAfter>=2 ? "（霸体护盾）" : "（马步跳跃）") + "！",
+      en: PLAYER_EN[p].short+" "+CNAME_EN[pc.t]+" slays the "+MONSTERS[monsterKill].en
+        + " — Lv"+lvAfter + (lvAfter>=2 ? " (shield)" : " (knight leap)") + "!"
+    };
+    if (p===0) bubble(0, lvAfter>=2 ? L("Lv2 霸体！","Lv2 shield!") : L("升级 Lv1！","Level up!"));
+  } else if (shieldBreak){
+    addChat({ sys:"shield", p:p, tp:m.capture.p, tt:m.capture.t });
+    S.flash = {
+      zh: PLAYERS[p].short+CNAME[pc.t]+"击碎"+PLAYERS[m.capture.p].short+CNAME[m.capture.t]
+        + "的护盾！攻击者原地不动。",
+      en: PLAYER_EN[p].short+" "+CNAME_EN[pc.t]+" breaks the shield of "
+        + PLAYER_EN[m.capture.p].short+" "+CNAME_EN[m.capture.t] + "! The attacker stays put."
+    };
+  }
+  playSound(monsterKill? "jungle" : shieldBreak? "shield" : m.capture? "capture" : "move");
   ui.selected = null; ui.hintMove = null;
   advanceTurn(p, m);
+  if (!S.over) respawnCamps();
   if (!S.over && S.quietPlies>=activePlayers().length*40) endByScore();
   renderAll();
-  animateMove(m, m.promote? (promoType||"q") : pc.t, p, !!m.capture);
+  animateMove(m, m.promote? (promoType||"q") : pc.t, p, !!m.capture, shieldBreak);
   maybeAI();
+}
+function respawnCamps(){
+  var revived = [];
+  S.camps.forEach(function(cp){
+    if (!cp.alive && S.ply>=cp.respawnAt && !pieceAt(S.board,cp.r,cp.c) && playable(S.map,cp.r,cp.c)){
+      cp.alive = true;
+      S.board[cp.r*N+cp.c] = { p:4, t:"m", kind:cp.kind };
+      revived.push(cp.kind);
+      S.log.push({ p:4, sys:true, kind:"respawn", monster:cp.kind });
+      addChat({ sys:"respawn", monster:cp.kind });
+    }
+  });
+  if (revived.length){
+    var zh = revived.map(function(k){ return MONSTERS[k].zh; }).join("、") + "已在营地刷新";
+    var en = revived.map(function(k){ return MONSTERS[k].en; }).join(", ") + " respawned at camp";
+    if (S.flash){ S.flash.zh += " · " + zh; S.flash.en += " · " + en; }
+    else S.flash = { zh:zh, en:en };
+    if (!S.over) setStatus(turnStatus());
+  }
+}
+function campCountdown(cp){
+  var left = Math.ceil((cp.respawnAt - S.ply)/activePlayers().length);
+  return left>0 ? left : "↻";
 }
 function advanceTurn(mover,lastM){
   /* check every opponent who is now mated/stalemated only at their turn;
@@ -1347,8 +1521,10 @@ function finishGame(silent){
     + activePlayers().map(function(i){ return pShort(i)+" "+S.scores[i]; }).join(" · ")
     + "<br><span style='color:var(--ink3);font-size:12.5px'>"
     + L("用时 "+dur+" · 共 "+plies+" 手 · 你吃掉 "+S.capturedBy[0].length+" 子"
+        + (S.jungleKills[0].length? " · 打野 "+S.jungleKills[0].length+" 只" : "")
         + (S.hintsUsed? " · 用了 "+S.hintsUsed+" 次提示" : ""),
         "Time "+dur+" · "+plies+" moves · you captured "+S.capturedBy[0].length+" pieces"
+        + (S.jungleKills[0].length? " · "+S.jungleKills[0].length+" jungle kill(s)" : "")
         + (S.hintsUsed? " · "+S.hintsUsed+" hint(s) used" : ""))
     + "</span>";
   setStatus("<b>"+title+"</b>");
@@ -1365,10 +1541,12 @@ function turnStatus(lastM){
   if (ui.mode==="duel" && p===2) head = L("<b>金方 AI</b> 思考中","<b>Gold AI</b> is thinking") + dots;
   if (check) head += "　<span style='color:#ff8a7a;font-weight:800'>"
     + (p===0 ? L("将军！必须解将","Check! Get your king out") : L("将军！","Check!")) + "</span>";
-  var sub = ui.mode==="teams" ? L("红金 vs 蓝绿 · 将死一家，其全军出局","Red+Gold vs Blue+Green · checkmate an army to eliminate it")
-    : ui.mode==="duel" ? L("1v1 单挑 · 将死对方获胜","1v1 duel · checkmate to win")
-    : L("四人混战 · 活到最后者胜","Free-for-all · last army standing wins");
-  return head + "<br><span style='color:var(--ink3);font-size:12.5px'>"+sub+"</span>";
+  var sub = ui.mode==="teams" ? L("红金 vs 蓝绿 · 将死一家，其全军出局 · 打野升级","Red+Gold vs Blue+Green · checkmate eliminates · jungle to level up")
+    : ui.mode==="duel" ? L("1v1 单挑 · 将死对方获胜 · 打野怪让棋子升级","1v1 duel · checkmate to win · slay monsters to level up")
+    : L("四人混战 · 活到最后者胜 · 打野升级","Free-for-all · last army standing · jungle to level up");
+  var flash = S.flash
+    ? "<b style='color:#ffd98a'>" + (ui.lang==="en" ? S.flash.en : S.flash.zh) + "</b><br>" : "";
+  return flash + head + "<br><span style='color:var(--ink3);font-size:12.5px'>"+sub+"</span>";
 }
 function maybeAI(){
   if (S.over || ui.busy) return;
@@ -1389,7 +1567,13 @@ function maybeAI(){
 }
 function aiReact(mover,m){
   var lines = null;
-  if (m.capture && VALUE[m.capture.t]>=500)
+  if (isMonster(m.capture))
+    lines = m.capture.kind==="dragon"
+      ? L(["屠龙成功！","巨龙是我的了"],["Dragon slain!","The dragon is mine"])
+      : L(["打野升级！","野狼拿下"],["Jungle level-up!","Wolf secured"]);
+  else if (m.capture && m.capture.lv>=2)
+    lines = L(["护盾破了！","看你还怎么挡"],["Shield broken!","No more hiding"]);
+  else if (m.capture && VALUE[m.capture.t]>=500)
     lines = L(["吃你大子！","这子我收下了","嘿嘿"],["Got your big piece!","I'll take that","Hehe"]);
   else if (m.promote) lines = L(["升变！","兵变后了"],["Promotion!","Pawn becomes queen"]);
   else if (m.castle) lines = L(["王先躲好","易位保平安"],["King's safe now","Castling for safety"]);
@@ -1407,7 +1591,8 @@ function playSound(kind){
     audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
     if (audioCtx.state==="suspended") audioCtx.resume();
     var t = audioCtx.currentTime;
-    var notes = { move:[220], capture:[160,110], mate:[392,311,262], win:[523,659,784], lose:[330,262,196] }[kind]||[220];
+    var notes = { move:[220], capture:[160,110], mate:[392,311,262], win:[523,659,784], lose:[330,262,196],
+                  jungle:[523,659,784,1046], shield:[880,587] }[kind]||[220];
     notes.forEach(function(f,i){
       var o = audioCtx.createOscillator(), g = audioCtx.createGain();
       o.type = kind==="move"||kind==="capture" ? "triangle" : "sine";
@@ -1423,17 +1608,24 @@ function playSound(kind){
 /* ================= rendering ================= */
 var $ = function(id){ return document.getElementById(id); };
 
+function jungleChip(kind,n){
+  return "<span class='camp-chip'><span class='camp-token "+kind+"'>"+monsterCh(kind)+"</span>"
+    + monsterName(kind) + (n!==undefined ? " ×"+n : "")
+    + " · " + L("升"+MONSTERS[kind].lv+"级","+"+MONSTERS[kind].lv+" Lv") + "</span>";
+}
 function miniPreview(map){
   var src = map.random ? mapPool()[0] : map;
   var b = boundsOf(src), cols = b[3]-b[2]+1, rows = b[1]-b[0]+1;
   var spawns = {};
   var bd = startPos(src);
-  for (var i=0;i<N*N;i++) if (bd[i]) spawns[i] = bd[i].p;
+  for (var i=0;i<N*N;i++) if (bd[i]) spawns[i] = bd[i];
   var html = "";
   for (var r=b[0];r<=b[1];r++) for (var c=b[2];c<=b[3];c++){
     var cls = sqClass(src,r,c).split(" ")[0];
-    var dot = spawns[r*N+c]!==undefined
-      ? "<b style='background:"+PLAYERS[spawns[r*N+c]].color+"'></b>" : "";
+    var sp = spawns[r*N+c];
+    var dot = sp ? "<b style='background:"
+      + (isMonster(sp) ? (sp.kind==="dragon" ? "#d96a24" : "#7a5bd0") : PLAYERS[sp.p].color)
+      + "'></b>" : "";
     html += "<i class='"+cls+"'"+(map.random?" style='opacity:.55'":"")+">"+dot+"</i>";
   }
   var w = cols<rows ? Math.round(cols/rows*100) : 100;
@@ -1459,10 +1651,12 @@ function renderStage(map){
     var coord = "";
     if (r===b[1] && src.mask[key(r,c)]) coord += "<span class='coord f'>"+"abcdefghijklmn"[c-b[2]]+"</span>";
     if (c===b[2] && src.mask[key(r,c)]) coord += "<span class='coord r'>"+(b[1]-r+1)+"</span>";
-    html += "<div class='sq "+sqClass(src,r,c)+"'>"
-      + (pc? "<span class='piece' data-t='"+pc.t+"' style='--pc:"+PLAYERS[pc.p].color
-              +(map.random?";opacity:.5":"")+"'>"+GLYPH[pc.t]+"</span>" : "")
-      + coord + "</div>";
+    var pcHtml = isMonster(pc)
+      ? "<span class='monster "+pc.kind+"'"+(map.random?" style='opacity:.55'":"")+">"+monsterCh(pc.kind)+"</span>"
+      : pc ? "<span class='piece' data-t='"+pc.t+"' style='--pc:"+PLAYERS[pc.p].color
+              +(map.random?";opacity:.5":"")+"'>"+GLYPH[pc.t]+"</span>" : "";
+    html += "<div class='sq "+sqClass(src,r,c)+(isMonster(pc)?" camp"+(pc.kind==="dragon"?" camp-dragon":""):"")+"'>"
+      + pcHtml + coord + "</div>";
   }
   sb.innerHTML = html;
   $("stageRandom").classList.toggle("hidden", !map.random);
@@ -1482,6 +1676,17 @@ function renderStage(map){
   }).join("");
   $("terrainLegend").innerHTML = mapLegend(map).map(function(x){
     return "<span><span class='sw "+x[0]+"'></span>"+x[1]+"</span>"; }).join("");
+  var camps = map.camps||[];
+  var nWolf = camps.filter(function(cp){ return cp[2]==="wolf"; }).length;
+  var nDragon = camps.filter(function(cp){ return cp[2]==="dragon"; }).length;
+  $("jungleLine").innerHTML = "<b>"+L("野怪营地","Jungle camps")+"</b>"
+    + (map.random ? jungleChip("wolf") + jungleChip("dragon")
+       : (nWolf? jungleChip("wolf",nWolf):"") + (nDragon? jungleChip("dragon",nDragon):""))
+    + "<span class='rule'>"
+    + (map.random ? L("随抽中地图出现 · ","Camps come with the drawn map · ") : "")
+    + L("击杀让棋子升级：Lv1 马步跳跃 · Lv2 护盾抵挡一次吃子 · 营地定时刷新 · 王不可打野",
+        "Slay to level up a piece: Lv1 knight leap · Lv2 shield blocks one capture · camps respawn · kings cannot jungle")
+    + "</span>";
   var st = map.stats;
   $("stageStats").innerHTML = [[L("节奏","Pace"),st.pace],[L("开放度","Openness"),st.open],[L("地形影响","Terrain"),st.terrain]]
     .map(function(x){
@@ -1496,19 +1701,19 @@ function renderStage(map){
 var HOWTO_QUAD =
     '<div class="blk"><h3>四家轮流走</h3><p>你执<span class="dot" style="background:var(--red)"></span><b>红方</b>在下，队友<span class="dot" style="background:var(--gold)"></span><b>金方</b>在上，蓝、绿在左右。顺序 红→蓝→金→绿。</p></div>'
   + '<div class="blk"><h3>将死即出局</h3><p><b>将死一家，其全军出局</b>，队友继续打；两家都出局，另一队获胜。混战则活到最后。</p></div>'
-  + '<div class="blk"><h3>升变与计分</h3><p>兵推进到对面两行升变；吃子计分，将死 +20。连续 40 轮无吃子无进兵，按得分判胜负。</p></div>';
+  + '<div class="blk"><h3>打野升级</h3><p>击杀<b>野狼</b>升1级得马步，击杀<b>巨龙</b>升2级得护盾（抵挡一次吃子），营地会刷新。兵到对面两行升变，吃子计分、将死 +20。</p></div>';
 var HOWTO_DUEL =
     '<div class="blk"><h3>你先手，轮流走</h3><p>你执<span class="dot" style="background:var(--red)"></span><b>红方</b>在下，<span class="dot" style="background:var(--gold)"></span><b>金方 AI</b> 在上，红方先行。没有队友，输赢全靠自己。</p></div>'
   + '<div class="blk"><h3>将死即获胜</h3><p><b>将死对方直接获胜</b>，困毙对方也算赢。认输或超时同样结束这一局。</p></div>'
-  + '<div class="blk"><h3>升变与计分</h3><p>兵推进到对方底线升变，王座图踏上王座即可；吃子计分。连续 40 轮无吃子无进兵，按得分判胜负。</p></div>';
+  + '<div class="blk"><h3>打野升级</h3><p>击杀<b>野狼</b>升1级得马步，击杀<b>巨龙</b>升2级得护盾（抵挡一次吃子），营地会刷新。兵到对方底线或王座升变，吃子计分。</p></div>';
 var HOWTO_QUAD_EN =
     '<div class="blk"><h3>Four armies, taking turns</h3><p>You play <span class="dot" style="background:var(--red)"></span><b>Red</b> at the bottom, your teammate <span class="dot" style="background:var(--gold)"></span><b>Gold</b> at the top, Blue and Green on the sides. Order: Red → Blue → Gold → Green.</p></div>'
   + '<div class="blk"><h3>Checkmate eliminates</h3><p><b>Checkmate an army and it is out entirely</b>; its teammate fights on. Both out, the other team wins. In free-for-all, be the last standing.</p></div>'
-  + '<div class="blk"><h3>Promotion &amp; scoring</h3><p>Pawns promote on the far two ranks; captures score points, checkmate +20. Forty rounds with no capture or pawn move is decided on points.</p></div>';
+  + '<div class="blk"><h3>Jungle &amp; level up</h3><p>Slay a <b>Wolf</b> for Lv1 (knight leap), a <b>Dragon</b> for Lv2 (shield blocks one capture); camps respawn. Pawns promote on the far two ranks; captures score, checkmate +20.</p></div>';
 var HOWTO_DUEL_EN =
     '<div class="blk"><h3>You move first</h3><p>You play <span class="dot" style="background:var(--red)"></span><b>Red</b> at the bottom against <span class="dot" style="background:var(--gold)"></span><b>Gold AI</b> at the top, Red to move. No teammate — it is all on you.</p></div>'
   + '<div class="blk"><h3>Checkmate wins</h3><p><b>Checkmate your opponent to win</b>; stalemating them also wins. Resignation or timeout ends the game too.</p></div>'
-  + '<div class="blk"><h3>Promotion &amp; scoring</h3><p>Pawns promote on the far back rank, or on the throne on throne maps; captures score points. Forty quiet rounds is decided on points.</p></div>';
+  + '<div class="blk"><h3>Jungle &amp; level up</h3><p>Slay a <b>Wolf</b> for Lv1 (knight leap), a <b>Dragon</b> for Lv2 (shield blocks one capture); camps respawn. Pawns promote on the far back rank or the throne; captures score points.</p></div>';
 function updateLobbyMode(){
   var duel = ui.mode==="duel";
   $("lobbySub").textContent = duel
@@ -1520,10 +1725,10 @@ function updateLobbyMode(){
   $("timeLab").textContent = duel ? L("每方用时","Clock per side") : L("每家用时","Clock per army");
   $("startBtn").textContent = duel ? L("开始单挑","Start duel") : L("开始对局","Start game");
   $("lobbyNote").textContent = duel
-    ? L("金方由 AI 执掌，走法、将军、将死、升变、王车易位都是真规则。换张图，整盘棋的打法就换了。",
-        "Gold is played by the AI, with full rules: legal moves, check, checkmate, promotion and castling. Change the map and the whole game changes.")
-    : L("其余三家由 AI 补位，走法、将军、将死出局、升变、王车易位都是真规则。联机匹配、房间码开黑下一步接上。",
-        "The other three seats are filled by AI, with full rules: legal moves, check, checkmate elimination, promotion and castling. Online matchmaking and room codes come next.");
+    ? L("金方由 AI 执掌，走法、将军、将死、升变、王车易位都是真规则。棋盘上有野怪营地，打野能让棋子升级——AI 也会去抢。",
+        "Gold is played by the AI, with full rules: legal moves, check, checkmate, promotion and castling. Jungle camps level up your pieces — and the AI jungles too.")
+    : L("其余三家由 AI 补位，走法、将军、将死出局、升变、王车易位都是真规则。棋盘上有野怪营地，打野能让棋子升级。",
+        "The other three seats are filled by AI, with full rules: legal moves, check, checkmate elimination, promotion and castling. Jungle camps level up your pieces.");
   $("howto").innerHTML = duel ? (ui.lang==="en" ? HOWTO_DUEL_EN : HOWTO_DUEL)
                               : (ui.lang==="en" ? HOWTO_QUAD_EN : HOWTO_QUAD);
 }
@@ -1589,11 +1794,16 @@ function seatHTML(p){
     : (p===0? L("你","You") : L("对手","Opponent"));
   var caps = S.capturedBy[p].slice().sort(function(a,b){ return VALUE[b.t]-VALUE[a.t]; }).map(function(cp){
     return "<span style='color:"+PLAYERS[cp.p].color+"'>"+GLYPH[cp.t]+"</span>";
-  }).join("");
+  }).join("")
+  + (S.jungleKills[p]||[]).map(function(k){
+      return "<span class='cap-monster' style='color:"+(k==="dragon"?"#f09a4a":"#b79cff")+"'>"+monsterCh(k)+"</span>";
+    }).join("");
   var clock = ui.time>0 ? "<span class='clock"+(S.clocks[p]<30?" low":"")+"'>"+fmtClock(S.clocks[p])+"</span>" : "";
   return "<span class='ava' style='background:"+pl.color+"'>"+GLYPH.k+"</span>"
     + "<span class='who'><span class='nm'>"+pShort(p)+" · "+pName(p)
-    + (S.alive[p]? "" : L("（出局）"," (out)"))+"</span><br><span class='sub'>"+role+" · "+pTitle(p)+" · "+S.scores[p]+L(" 分"," pts")+"</span></span>"
+    + (S.alive[p]? "" : L("（出局）"," (out)"))+"</span><br><span class='sub'>"+role+" · "+pTitle(p)+" · "+S.scores[p]+L(" 分"," pts")
+    + ((S.jungleKills[p]||[]).length ? L(" · 野×"," · jungle ×")+S.jungleKills[p].length : "")
+    + "</span></span>"
     + clock
     + "<span class='bubble"+(ui.bubbles[p] && ui.bubbles[p].until>Date.now() ? " show" : "")
     + "' id='bubble"+p+"'>"+(ui.bubbles[p] ? ui.bubbles[p].text : "")+"</span>"
@@ -1642,6 +1852,8 @@ function renderBoard(){
   bd.style.gridTemplateColumns = "repeat("+cols+",minmax(0,1fr))";
   bd.style.gridTemplateRows = "repeat("+rows+",minmax(0,1fr))";
   bd.style.aspectRatio = cols + " / " + rows;
+  var campAt = {};
+  (S.camps||[]).forEach(function(cp){ campAt[key(cp.r,cp.c)] = cp; });
   var legalTargets = {};
   if (ui.selected){
     ui.legalCache.forEach(function(m){
@@ -1662,14 +1874,28 @@ function renderBoard(){
     if (ui.hintMove && ui.hintMove.tr===r && ui.hintMove.tc===c) cls += " hint-to";
     if (checkedKings[key(r,c)]) cls += " check";
     var pc = pieceAt(S.board,r,c);
+    var camp = campAt[key(r,c)];
+    if (camp) cls += " camp" + (camp.kind==="dragon" ? " camp-dragon" : "");
     if (pc && pc.p===0 && S.turn===0 && !S.over && !ui.busy) cls += " movable";
     if (legalTargets[key(r,c)]) cls += " movable";
     var inner = "";
-    if (legalTargets[key(r,c)]) inner += legalTargets[key(r,c)].capture? "<span class='ring'></span>" : "<span class='hint'></span>";
-    if (pc) inner += "<span class='piece' data-t='"+pc.t+"' style='--pc:"+PLAYERS[pc.p].color+"'>"+GLYPH[pc.t]+"</span>";
+    if (legalTargets[key(r,c)])
+      inner += legalTargets[key(r,c)].capture
+        ? "<span class='ring"+(isMonster(legalTargets[key(r,c)].capture)?" ring-monster":"")+"'></span>"
+        : "<span class='hint'></span>";
+    if (camp && !camp.alive && !pc)
+      inner += "<span class='camp-empty' title='"+L("野怪刷新倒计时（轮）","Respawn countdown (rounds)")+"'>"+campCountdown(camp)+"</span>";
+    if (isMonster(pc))
+      inner += "<span class='monster "+pc.kind+"'>"+monsterCh(pc.kind)+"</span>";
+    else if (pc)
+      inner += "<span class='piece"+(pc.lv?" lv"+pc.lv:"")+"' data-t='"+pc.t+"' style='--pc:"+PLAYERS[pc.p].color+"'>"+GLYPH[pc.t]+"</span>";
+    if (pc && pc.lv) inner += "<span class='buff-badge lv"+pc.lv+"'>★"+pc.lv+"</span>";
     if (r===b[1] && map.mask[key(r,c)]) inner += "<span class='coord f'>"+"abcdefghijklmn"[c-b[2]]+"</span>";
     if (c===b[2] && map.mask[key(r,c)]) inner += "<span class='coord r'>"+(b[1]-r+1)+"</span>";
-    var label = sqName(r,c) + (pc? " "+pShort(pc.p)+(ui.lang==="en"?" ":"")+cname(pc.t)
+    var label = sqName(r,c) + (isMonster(pc)
+                ? " "+monsterName(pc.kind)+L("（野怪，击杀升"+MONSTERS[pc.kind].lv+"级）",
+                                             " (jungle monster, slay for +"+MONSTERS[pc.kind].lv+" Lv)")
+                : pc? " "+pShort(pc.p)+(ui.lang==="en"?" ":"")+cname(pc.t)+(pc.lv? " Lv"+pc.lv : "")
                 : map.walls[key(r,c)]? L(" 障碍"," blocked") : L(" 空"," empty"));
     var interactive = (pc && pc.p===0) || legalTargets[key(r,c)];
     html += "<div class='"+cls+"' data-r='"+r+"' data-c='"+c+"'"
@@ -1699,10 +1925,30 @@ function renderPanel(){
   $("scoreLine").innerHTML = boxes.map(function(b){
     return "<div class='score-box'><div class='v'>"+b.v+"</div><div class='k'>"+b.k+"</div></div>";
   }).join("");
+  var aliveW = S.camps.filter(function(cp){ return cp.alive && cp.kind==="wolf"; }).length;
+  var aliveD = S.camps.filter(function(cp){ return cp.alive && cp.kind==="dragon"; }).length;
+  var totalD = S.camps.filter(function(cp){ return cp.kind==="dragon"; }).length;
+  var pending = S.camps.filter(function(cp){ return !cp.alive; });
+  var nextRounds = pending.length
+    ? Math.max(0, Math.ceil((Math.min.apply(null, pending.map(function(cp){ return cp.respawnAt; })) - S.ply)
+        / activePlayers().length)) : 0;
+  var myBuffed = 0;
+  S.board.forEach(function(pc){ if (pc && pc.p===0 && pc.lv>0) myBuffed++; });
+  $("junglePanel").innerHTML = "<b>"+L("野怪","Jungle")+"</b>"
+    + jungleChip("wolf",aliveW) + (totalD? jungleChip("dragon",aliveD) : "")
+    + "<span class='dim'>"
+    + (pending.length
+        ? (nextRounds>0 ? L("下一只 "+nextRounds+" 轮后刷新","next respawn in "+nextRounds+" round(s)")
+                        : L("野怪等待空位刷新","monster waiting for a free camp"))
+        : L("营地全满","all camps up"))
+    + "</span><span class='dim'>"
+    + L("你已打野 "+S.jungleKills[0].length+" 只 · 觉醒棋子 "+myBuffed,
+        "Your jungle kills "+S.jungleKills[0].length+" · buffed pieces "+myBuffed)
+    + "</span>";
   $("moves").innerHTML = S.log.map(function(e,i){
     return "<div class='mv'><span class='no'>"+(e.sys? "—" : e.no+".")+"</span><span>"
-      + "<span class='who-dot' style='background:"+PLAYERS[e.p].color+"'></span>"
-      + pShort(e.p)+" "+logText(e)+"</span></div>";
+      + "<span class='who-dot' style='background:"+(e.p===4?"#7a5bd0":PLAYERS[e.p].color)+"'></span>"
+      + (e.p===4 ? L("野怪","Jungle") : pShort(e.p))+" "+logText(e)+"</span></div>";
   }).join("");
   $("moves").scrollTop = $("moves").scrollHeight;
   $("chat").innerHTML = S.chat.map(function(m){ return "<div>"+chatHTML(m)+"</div>"; }).join("");
@@ -1732,15 +1978,31 @@ function elimText(p,reason){
 }
 function logText(e){
   if (e.kind==="elim") return elimText(e.p,e.reason);
+  if (e.kind==="respawn") return monsterName(e.monster) + L("已在营地刷新"," respawned at camp");
   if (e.castle) return L("王车易位","Castling");
   return cname(e.piece) + (ui.lang==="en" ? " " : "") + sqName(e.fr,e.fc)
     + (e.cap ? "×"+cname(e.cap) : "→") + sqName(e.tr,e.tc)
+    + (e.monster ? L(" 击杀"+MONSTERS[e.monster].zh+" 升Lv"+e.lv,
+                     " slays "+MONSTERS[e.monster].en+" Lv"+e.lv) : "")
+    + (e.shieldBreak ? L(" 破盾"," breaks shield") : "")
     + (e.promo ? (ui.lang==="en" ? " ="+cname(e.promo) : " 升"+cname(e.promo)) : "");
 }
 function aiReplies(){ return L(["收到","看我的","别慌","这步可以","哈哈","专注！"],
                                ["Got it","Watch this","Don't panic","Nice one","Haha","Focus!"]); }
 function chatHTML(m){
   if (m.sys==="elim") return elimText(m.p,m.reason);
+  if (m.sys==="monster")
+    return ui.lang==="en"
+      ? pShort(m.p)+" slays the "+MONSTERS[m.kind].en+" and levels up to Lv"+m.lv
+        + (m.lv>=2 ? " (shield)!" : " (knight leap)!")
+      : PLAYERS[m.p].short+"击杀"+MONSTERS[m.kind].zh+"，棋子升到 Lv"+m.lv
+        + (m.lv>=2 ? "（霸体护盾）！" : "（马步跳跃）！");
+  if (m.sys==="shield")
+    return ui.lang==="en"
+      ? pShort(m.p)+" breaks the shield of "+pShort(m.tp)+" "+CNAME_EN[m.tt]+"."
+      : PLAYERS[m.p].short+"击碎"+PLAYERS[m.tp].short+CNAME[m.tt]+"的护盾。";
+  if (m.sys==="respawn")
+    return monsterName(m.monster) + L("已在营地刷新。"," respawned at its camp.");
   if (m.sys==="quiet40")
     return L("连续 40 轮无吃子无进兵，按得分判胜负。",
              "40 rounds with no capture or pawn move — decided on points.");
@@ -1766,7 +2028,7 @@ function spectateStatus(){
 function reducedMotion(){
   try{ return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; }
 }
-function animateMove(m,type,player,isCapture){
+function animateMove(m,type,player,isCapture,shieldBreak){
   if (reducedMotion() || $("game").classList.contains("hidden")) return;
   var bd = $("board"), wrap = $("boardWrap");
   var br = bd.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
@@ -1777,7 +2039,7 @@ function animateMove(m,type,player,isCapture){
   var x1 = br.left-wr.left + (m.tc-b[2]+.5)*sw, y1 = br.top-wr.top + (m.tr-b[0]+.5)*sh;
   var cell = bd.children[(m.tr-b[0])*cols + (m.tc-b[2])];
   var destPiece = cell ? cell.querySelector(".piece") : null;
-  if (destPiece) destPiece.style.opacity = "0";
+  if (destPiece && !shieldBreak) destPiece.style.opacity = "0";
   var g = document.createElement("span");
   g.className = "move-ghost";
   g.textContent = GLYPH[type];
@@ -1798,11 +2060,17 @@ function animateMove(m,type,player,isCapture){
   var dur = Math.round(Math.min(460, Math.max(240, 210 + dist*0.55)));
   var lift = Math.min(26, 10 + dist*0.07);
   if (g.animate){
-    g.animate([
+    var frames = shieldBreak ? [
+      { transform:"translate(-50%,-56%) scale(1)" },
+      { transform:"translate("+(x1-x0)+"px,"+(y1-y0-lift)+"px) translate(-50%,-56%) scale(1.14)", offset:.45 },
+      { transform:"translate(-50%,-56%) scale(1)" }
+    ] : [
       { transform:"translate(-50%,-56%) scale(1)" },
       { transform:"translate("+((x1-x0)/2)+"px,"+((y1-y0)/2-lift)+"px) translate(-50%,-56%) scale(1.16)", offset:.5 },
       { transform:"translate("+(x1-x0)+"px,"+(y1-y0)+"px) translate(-50%,-56%) scale(1)" }
-    ], { duration:dur, easing:"cubic-bezier(.3,.7,.3,1)", fill:"forwards" });
+    ];
+    g.animate(frames, { duration:shieldBreak?Math.max(dur,420):dur,
+      easing:"cubic-bezier(.3,.7,.3,1)", fill:"forwards" });
   } else {
     g.style.transition = "transform .27s cubic-bezier(.3,.7,.3,1)";
     g.style.transform = "translate("+(x1-x0)+"px,"+(y1-y0)+"px) translate(-50%,-56%)";
@@ -1826,7 +2094,13 @@ function animateMove(m,type,player,isCapture){
   }
   setTimeout(function(){
     g.remove();
-    if (destPiece){
+    if (destPiece && shieldBreak && destPiece.animate && !reducedMotion())
+      destPiece.animate([
+        { transform:"translateY(-3%) translateX(-4%)" },
+        { transform:"translateY(-3%) translateX(4%)" },
+        { transform:"translateY(-3%) translateX(0)" }
+      ], { duration:220, easing:"ease-out" });
+    else if (destPiece){
       destPiece.style.opacity = "";
       if (destPiece.animate && !reducedMotion())
         destPiece.animate([
@@ -1860,9 +2134,14 @@ function showHint(){
   ui.legalCache = moves;
   var pc = pieceAt(S.board,best.fr,best.fc);
   var what = cname(pc.t) + (ui.lang==="en" ? " " : "") + sqName(best.fr,best.fc)
-    + (best.capture ? "×"+cname(best.capture.t) : "→") + sqName(best.tr,best.tc)
+    + (best.capture ? "×"+(isMonster(best.capture) ? monsterName(best.capture.kind) : cname(best.capture.t))
+                    : "→") + sqName(best.tr,best.tc)
     + (best.promote ? (ui.lang==="en" ? " =Q" : " 升后") : "")
-    + (best.castle ? L("（王车易位）"," (castling)") : "");
+    + (best.castle ? L("（王车易位）"," (castling)") : "")
+    + (isMonster(best.capture)
+        ? L("（打野升"+MONSTERS[best.capture.kind].lv+"级）",
+            " (jungle +"+MONSTERS[best.capture.kind].lv+" Lv)")
+        : best.capture && best.capture.lv>=2 ? L("（破盾）"," (break shield)") : "");
   setStatus(L("<b>提示：</b>试试 ","<b>Hint:</b> try ") + what
     + "<br><span style='color:var(--ink3);font-size:12.5px'>"
     + L("绿框是出发格，金框是落点，点金框即可走。","Green is the piece, gold is the target — tap gold to play it.")
@@ -2028,6 +2307,8 @@ $("undoBtn").addEventListener("click", function(){
   S.capturedBy=snap.capturedBy; S.log=snap.log; S.lastMove=snap.lastMove;
   S.clocks=snap.clocks; S.moveNo=snap.moveNo; S.over=false; S.userDead=snap.userDead;
   S.lastFrom=snap.lastFrom||[null,null,null,null]; S.quietPlies=snap.quietPlies||0;
+  S.ply=snap.ply||0; S.camps=snap.camps||S.camps;
+  S.jungleKills=snap.jungleKills||[[],[],[],[]]; S.flash=snap.flash||null;
   ui.selected=null; ui.resignArm=false; ui.hintMove=null;
   hideOverlay();
   setStatus(turnStatus());
