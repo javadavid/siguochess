@@ -559,15 +559,6 @@
     background:radial-gradient(circle,rgba(216,27,58,.18),transparent 70%);}
   .sq.camp-apple .camp-empty{border-color:rgba(106,190,72,.75);color:rgba(38,96,28,.95);
     background:radial-gradient(circle,rgba(106,190,72,.18),transparent 70%);}
-  .buff-badge{position:absolute;top:2%;right:2%;z-index:5;pointer-events:none;border-radius:999px;
-    padding:.1em .45em;font-size:calc(var(--piece,6.5cqw)*.20);font-weight:900;line-height:1.3;color:#3a2a05;
-    background:linear-gradient(180deg,#ffe9a8,#e0aa22);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 6px rgba(0,0,0,.45);}
-  .buff-badge.ap{left:2%;right:auto;color:#fff;
-    background:linear-gradient(180deg,#f0563f,#c92a1c);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 6px rgba(0,0,0,.45),0 0 10px rgba(226,58,46,.55);}
-  .buff-badge.lv2{background:linear-gradient(180deg,#fff3cf,#f0b93a);
-    box-shadow:inset 0 1px 0 #fff,0 0 0 1.5px rgba(255,240,200,.75),0 2px 8px rgba(0,0,0,.5),0 0 12px rgba(240,185,58,.65);}
   .piece.lv1{filter:drop-shadow(0 .028em 0 rgba(30,18,8,.55)) drop-shadow(0 .075em .045em rgba(20,12,5,.45))
     drop-shadow(0 0 .14em rgba(240,185,58,.8));}
   .piece.lv2{filter:drop-shadow(0 .028em 0 rgba(30,18,8,.55)) drop-shadow(0 .075em .045em rgba(20,12,5,.45))
@@ -613,10 +604,6 @@
   .apple-stem{fill:none;stroke:#6b4423;stroke-width:2.4;stroke-linecap:round;}
   .apple-leaf{fill:#4caf50;stroke:rgba(18,42,16,.65);stroke-width:1.1;stroke-linejoin:round;}
   .apple-mini{fill:#e23a2e;stroke:rgba(90,16,8,.75);stroke-width:1.1;stroke-linejoin:round;}
-  /* horse ears on a transformed piece: it can leap like a knight */
-  .ear{fill:#4a3220;stroke:rgba(20,14,8,.85);stroke-width:1.4;stroke-linejoin:round;}
-  .ear-in{fill:#f2a7bb;}
-  .buff-badge{font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",sans-serif;}
   .sq.movable:hover .piece{transform:translateY(-2%) scale(1.04);}
   .sq.sel .piece{transform:translateY(-4%) scale(1.08);
     filter:drop-shadow(0 .3cqw .3cqw rgba(0,0,0,.45));}
@@ -911,6 +898,57 @@
     .map-row .thumb{width:42px;height:42px;}
     .side-box{margin-top:18px;}
   }
+  /* ===== skill heads + growth: the head of the piece whose move was gained
+     sits on top of the original piece (knight head = knight leap, bishop
+     head = bishop slide, rook head on a bishop, king head on a knight),
+     and the whole piece grows with every fruit eaten. ===== */
+  .hb{fill:color-mix(in srgb,var(--pc,#e0483e) 30%,#fff);
+    stroke:rgba(20,14,8,.9);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;}
+  .hd{fill:none;stroke:rgba(20,14,8,.68);stroke-width:2.3;
+    stroke-linecap:round;stroke-linejoin:round;}
+  .skill-head{filter:drop-shadow(0 1.6px 1.6px rgba(0,0,0,.5));}
+  .shield-halo{fill:rgba(255,205,70,.26);stroke:rgba(224,170,34,.95);stroke-width:1.9;}
+  .piece{--grow:1;transform:scale(var(--grow));transform-origin:50% 94%;}
+  .piece.pow1{--grow:1.13;z-index:4;}
+  .piece.pow2{--grow:1.24;z-index:5;}
+  .piece.pow3{--grow:1.35;z-index:6;}
+  .sq.movable:hover .piece{transform:translateY(-2%) scale(calc(var(--grow)*1.04));}
+  .sq.sel .piece{transform:translateY(-4%) scale(calc(var(--grow)*1.08));}
+  /* ===== human-vs-human room (PeerJS / WebRTC, no server) ===== */
+  .room-box{margin-top:20px;padding-top:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07);}
+  .room-box .lab{font-size:12.5px;color:var(--ink3);margin-bottom:9px;font-weight:700;letter-spacing:1px;}
+  .room-create{width:100%;background:rgba(255,255,255,.07);border-radius:10px;padding:12px 0;
+    font-size:15px;font-weight:800;color:var(--ink);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 3px 0 rgba(0,0,0,.35);}
+  .room-create:hover{background:rgba(255,255,255,.11);}
+  .room-create:disabled{opacity:.45;cursor:default;}
+  .room-code-row{display:flex;align-items:center;gap:10px;margin-top:12px;
+    background:rgba(0,0,0,.3);border-radius:10px;padding:8px 8px 8px 16px;}
+  .room-code-row #roomCode{flex:1;font-size:26px;font-weight:800;letter-spacing:6px;
+    font-variant-numeric:tabular-nums;color:#ffd98a;user-select:all;-webkit-user-select:all;}
+  .room-code-row button{flex:none;background:var(--panel2);border-radius:8px;padding:9px 14px;
+    font-size:13px;font-weight:700;color:var(--ink);}
+  .room-join{display:flex;gap:8px;margin-top:10px;}
+  .room-join input{flex:1;min-width:0;background:rgba(0,0,0,.3);border:none;outline:none;
+    border-radius:10px;padding:11px 14px;font-size:16px;font-weight:800;letter-spacing:4px;
+    text-transform:uppercase;color:var(--ink);font-family:inherit;}
+  .room-join input::placeholder{letter-spacing:1px;font-weight:600;color:var(--ink3);font-size:14px;}
+  .room-join input:focus{box-shadow:inset 0 0 0 2px var(--green);}
+  .room-join button{flex:none;background:rgba(255,255,255,.07);border-radius:10px;padding:11px 18px;
+    font-size:14px;font-weight:800;color:var(--ink);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 3px 0 rgba(0,0,0,.35);}
+  .room-join button:disabled{opacity:.45;cursor:default;}
+  .room-status{font-size:12.5px;color:var(--ink3);line-height:1.65;margin:10px 2px 0;min-height:20px;}
+  .room-status b{color:#ffd98a;}
+  .room-status .err{color:#ff9a8f;}
+  .net-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);
+    background:rgba(0,0,0,.28);border-radius:10px;padding:8px 12px;margin:0 0 13px;line-height:1.5;}
+  .net-bar .dot{width:9px;height:9px;border-radius:50%;background:#81b64c;flex:none;
+    box-shadow:0 0 8px rgba(129,182,76,.8);}
+  .net-bar.off .dot{background:#e0483e;box-shadow:0 0 8px rgba(224,72,62,.8);}
+  .net-bar b{color:#ffd98a;letter-spacing:2px;}
+  .net-bar button{margin-left:auto;background:rgba(255,255,255,.08);border-radius:7px;
+    padding:5px 11px;font-size:12px;font-weight:700;color:var(--ink);min-height:30px;}
 </style>
 </head>
 <body>
@@ -970,6 +1008,20 @@
             </div>
           </div>
           <button class="start-btn" id="startBtn">Start duel</button>
+          <div class="room-box" id="roomBox">
+            <div class="lab" id="roomLab">Play a friend (1v1)</div>
+            <button class="room-create" id="roomCreate">Create room</button>
+            <div class="room-code-row hidden" id="roomCodeRow">
+              <span id="roomCode"></span>
+              <button id="roomCopy">Copy code</button>
+            </div>
+            <div class="room-join">
+              <input id="roomInput" maxlength="6" placeholder="Room code" autocomplete="off"
+                     autocapitalize="characters" spellcheck="false" aria-label="Room code" />
+              <button id="roomJoin">Join</button>
+            </div>
+            <p class="room-status" id="roomStatus" role="status" aria-live="polite"></p>
+          </div>
         </div>
       </div>
     </div>
@@ -1016,6 +1068,7 @@
           <button class="sheet-close" id="sheetClose" aria-label="Close">✕</button>
         </div>
         <div class="score-line" id="scoreLine"></div>
+        <div class="net-bar hidden" id="netBar"></div>
         <div class="jungle-panel" id="junglePanel"></div>
         <div class="btn-row">
           <button class="btn" id="undoBtn">Undo</button>
@@ -1092,36 +1145,55 @@ var PIECE_PATHS = {
   k:{ body:"M21 4.5h3v3h3v3h-3v3.5h-3V10.5h-3v-3h3zM11 37.2c5.8 3.4 17.2 3.4 23 0l-1.1-7.2s9.2-4.6 6.1-10.8c-4.1-6.7-13.9-3.6-16.5 4.1-2.6-7.7-12.4-10.8-16.5-4.1-3.1 6.2 6.1 10.8 6.1 10.8z",
       detail:"M22.5 26.8s4.6-7.7 3.1-10.8c0 0-1-2.6-3.1-2.6s-3.1 2.6-3.1 2.6c-1.5 3.1 3.1 10.8 3.1 10.8M13.2 34.6h18.6" }
 };
-/* strawberry leaf crown worn by a transformed piece (Lv1 small, Lv2 big) */
-function leafCrown(big){
-  if (big) return "<path class='stem' d='M22.5 5.4Q23.2 2.6 25.6 1.4'/>"
-    + "<path class='leaf' d='M11.5 8.6L17.2 4.2L19.4 7L22.5 2.4L25.6 7L27.8 4.2L33.5 8.6"
-    + "L28.8 10.2Q22.5 8.2 16.2 10.2Z'/>";
-  return "<path class='stem' d='M22.5 6.2Q23.1 3.8 25 2.8'/>"
-    + "<path class='leaf' d='M14.6 9.2L18.7 5.6L20.5 7.8L22.5 4.2L24.5 7.8L26.3 5.6L30.4 9.2"
-    + "L26.8 10.4Q22.5 8.8 18.2 10.4Z'/>";
+/* Skill heads: a piece that gains another piece's move grows that piece's
+   head on top of its own body, so the new move reads at a glance —
+   strawberry = knight head (a knight itself gains a king step, so it grows
+   a king head); apple = bishop head (a bishop gains rook moves, so it grows
+   a rook head). With both buffs the two heads sit side by side, strawberry
+   head left, apple head right. Lv2 adds a gold shield halo behind the
+   strawberry head. Heads are drawn in the original 45-unit piece coords,
+   cropped to the head, in a pale tint of the army colour with a dark
+   outline so they stand out from the body underneath. */
+var HEAD_PATHS = {
+  n:{ cx:17.5, cy:21.5, s:.78,
+      body:"M24 17.5c.4 3-5.6 7.5-8.2 9.2-3 2-2.8 4.4-5.1 4.1-1-.9 1.4-3.1 0-3.1"
+        + "-1 0 .2 1.3-1 2.1-1 0-4.1 1-4.1-4.1 0-2 6.2-12.2 6.2-12.2s1.9-1.9 2-3.6"
+        + "c-.7-1-.5-2-.5-3 1-1 3.1 2.5 3.1 2.5h2s.8-2 2.6-3c1 0 1 3 1 3"
+        + "c3 .8 5 3.8 5.4 8.5l.6 13h-12c.8-6 3.2-11 7.4-14.5z",
+      detail:"M21.5 14.5c2.6 2.4 4 6 4.2 10.5", eye:[15.2,24.6] },
+  b:{ cx:22.5, cy:22, s:.66,
+      body:"M22.5 11.5c1.2 2.6 3.2 4.6 5.4 6.4 3 2.5 5.1 5.4 5.1 8.6 0 3-2.4 5.2-5.4 5.7"
+        + ".4 1.2.3 2.6-.6 4.1h-9c-.9-1.5-1-2.9-.6-4.1-3-.5-5.4-2.7-5.4-5.7"
+        + "0-3.2 2.1-6.1 5.1-8.6 2.2-1.8 4.2-3.8 5.4-6.4zM16.5 36.3h12l1.4 2.8H15.1z",
+      detail:"M18.9 16.9l7.2 7.2", ball:[22.5,8.8,2.8] },
+  r:{ cx:22.5, cy:16, s:.84,
+      body:"M10.7 15.8V8.5h5v3h3.6v-3h6.4v3h3.6v-3h5v7.3z"
+        + "M12.5 19l-1.8-3.2h23.6L32.5 19l-1.2 4.5H13.7z",
+      detail:"M13.7 20.8h17.6" },
+  k:{ cx:22.5, cy:18, s:.70,
+      body:"M21 4.5h3v3h3v3h-3v3.5h-3V10.5h-3v-3h3z"
+        + "M12.5 31c-1.8-1.8-2.6-4.2-1.8-6.8C12 20 16.5 18.4 19.6 21c1.1.9 2 2.2 2.9 3.8"
+        + ".9-1.6 1.8-2.9 2.9-3.8 3.1-2.6 7.6-1 8.9 3.2.8 2.6 0 5-1.8 6.8"
+        + ".6.6-1.4 1-2.4 1.2H14.9c-1-.2-1.8-.6-2.4-1.2z",
+      detail:"M22.5 27.5s3.2-5 2.3-7.3M22.5 27.5s-3.2-5-2.3-7.3" }
+};
+function skillHead(kind, cx, cy, shrink, shield){
+  var d = HEAD_PATHS[kind], s = d.s * shrink;
+  var h = "";
+  if (shield) h += "<circle class='shield-halo' cx='"+cx+"' cy='"+cy
+    + "' r='"+(12.5*shrink).toFixed(1)+"'/>";
+  h += "<g class='skill-head' transform='translate("+cx+" "+cy+") scale("+s.toFixed(3)
+    + ") translate("+(-d.cx)+" "+(-d.cy)+")'>";
+  h += "<path class='hb' d='"+d.body+"'/>";
+  if (d.ball) h += "<circle class='hb' cx='"+d.ball[0]+"' cy='"+d.ball[1]+"' r='"+d.ball[2]+"'/>";
+  if (d.detail) h += "<path class='hd' d='"+d.detail+"'/>";
+  if (d.eye) h += "<circle class='pf' cx='"+d.eye[0]+"' cy='"+d.eye[1]+"' r='1.35'/>";
+  return h + "</g>";
 }
-function horseEars(t){
-  if (t==="n") return "";
-  var dx = t==="q" ? -4.2 : t==="r" ? -2.8 : t==="k" ? -2.4 : -0.6;
-  function ear(mirror){
-    var x = function(v){ return (mirror ? 45-(v+dx) : v+dx).toFixed(1); };
-    return "<path class='ear' d='M"+x(16.4)+" 10.6L"+x(13.4)+" 0.8L"+x(21.2)+" 5.8"
-      + "Q"+x(18.4)+" 9.2 "+x(16.4)+" 10.6Z'/>"
-      + "<path class='ear-in' d='M"+x(16.6)+" 8.4L"+x(15.2)+" 3.2L"+x(19.2)+" 5.9"
-      + "Q"+x(17.8)+" 7.9 "+x(16.6)+" 8.4Z'/>";
-  }
-  return ear(false) + ear(true);
-}
-function appleBadge(){
-  /* little apple perched top-right: apple buff (bishop moves; rook moves on a bishop) */
-  return "<path class='apple-stem' d='M33.4 4.6Q33.8 2.8 35.4 2'/>"
-    + "<path class='apple-leaf' d='M34 3.4Q37.4 1.2 39.6 2.6Q37.8 5.4 34.6 5.2Z'/>"
-    + "<path class='apple-mini' d='M33.4 11.8C30.6 10.6 28.9 8.4 29.2 6.2"
-    + "C29.5 4.4 31.2 3.6 33.4 4.6C35.6 3.6 37.3 4.4 37.6 6.2"
-    + "C37.9 8.4 36.2 10.6 33.4 11.8Z'/>"
-    + "<ellipse class='shine' cx='31.4' cy='6.8' rx='.9' ry='1.5' transform='rotate(-18 31.4 6.8)'/>";
-}
+/* fruit eaten = power: Lv1/Lv2 strawberry counts 1/2, apple counts 1.
+   The piece grows one step per point (see .pow1-.pow3). */
+function powerOf(lv, ap){ return Math.min(3, (lv||0) + (ap?1:0)); }
+function growScale(lv, ap){ return [1,1.13,1.24,1.35][powerOf(lv,ap)]; }
 function pieceSVG(t, lv, ap){
   var d = PIECE_PATHS[t], h = "<svg viewBox='3 2 39 40' aria-hidden='true'>";
   if (lv>=2) h += "<ellipse class='aura' cx='22.5' cy='39.6' rx='15.5' ry='3.1'/>";
@@ -1138,8 +1210,17 @@ function pieceSVG(t, lv, ap){
       h += "<ellipse class='seed' cx='"+sd[0]+"' cy='"+sd[1]+"' rx='1' ry='1.5'/>";
     });
   }
-  if (lv>=1) h += horseEars(t) + leafCrown(lv>=2);
-  if (ap) h += appleBadge();
+  /* grown skill heads on top of the original piece */
+  var lvHead = lv>=1 ? (t==="n" ? "k" : "n") : null;
+  var apHead = ap ? (t==="b" ? "r" : "b") : null;
+  if (lvHead && apHead){
+    h += skillHead(lvHead, 13, lvHead==="r"?8:6, .78, lv>=2);
+    h += skillHead(apHead, 32, apHead==="r"?8:6, .78, false);
+  } else if (lvHead){
+    h += skillHead(lvHead, 22.5, lvHead==="r"?9:7, 1, lv>=2);
+  } else if (apHead){
+    h += skillHead(apHead, 22.5, apHead==="r"?9:7, 1, false);
+  }
   return h + "</svg>";
 }
 /* camp fruit are pieces too: fruit + leaves on the same collar and base
@@ -1356,6 +1437,15 @@ var ui = { mapId:"duel-river", mode:"duel", diff:"normal", time:0,
            hintMove:null, bubbles:{}, suppressClick:false,
            selMap:{ quad:"throne", duel:"duel-river" } };
 var audioCtx = null;
+/* human-vs-human room over PeerJS/WebRTC (public signalling, no server).
+   Host plays Red (seat 0), guest plays Gold (seat 2) with the board
+   flipped so their own army is at the bottom. */
+var net = { active:false, role:null, seat:0, code:"", peer:null, conn:null,
+            connected:false, started:false, status:"idle", lastSeen:0,
+            restartArm:false, joinTimer:null };
+function mySeat(){ return net.active ? net.seat : 0; }
+function oppSeat(){ return mySeat()===0 ? 2 : 0; }
+function viewFlip(){ return net.active && net.seat===2; }
 
 /* ================= i18n ================= */
 function L(zh,en){ return ui.lang==="en" ? en : zh; }
@@ -1365,7 +1455,11 @@ var PLAYER_EN = [
   { name:"Xiaojin", short:"Gold",  title:"AI · 1210" },
   { name:"Qingshan",short:"Green", title:"AI · 1195" }
 ];
-function pName(p){ return ui.lang==="en" ? PLAYER_EN[p].name : PLAYERS[p].name; }
+function pName(p){
+  if (net.active && (p===0||p===2))
+    return p===mySeat() ? L("你","You") : L("朋友","Friend");
+  return ui.lang==="en" ? PLAYER_EN[p].name : PLAYERS[p].name;
+}
 function pShort(p){ return ui.lang==="en" ? PLAYER_EN[p].short : PLAYERS[p].short; }
 function pTitle(p){ return ui.lang==="en" ? PLAYER_EN[p].title : PLAYERS[p].title; }
 var CNAME_EN = { k:"K", q:"Q", r:"R", b:"B", n:"N", p:"P" };
@@ -1836,8 +1930,9 @@ function snapshot(){
 function sqName(r,c){ var b=(S&&S.map)?boundsOf(S.map):[0,13,0,13];
   return "abcdefghijklmn"[c-b[2]] + (b[1]-r+1); }
 
-function doMove(m,promoType){
+function doMove(m,promoType,remote){
   var p = S.turn;
+  if (net.active && !remote && p===mySeat() && !net.connected){ netNotice(); return; }
   var pc = pieceAt(S.board,m.fr,m.fc);
   var monsterKill = isMonster(m.capture) ? m.capture.kind : null;
   var shieldBreak = !!(m.capture && !monsterKill && m.capture.lv>=2);
@@ -1874,21 +1969,23 @@ function doMove(m,promoType){
     addChat({ sys:"monster", p:p, kind:monsterKill, piece:pc.t, lv:lvAfter, ap:apAfter });
     if (monsterKill==="apple"){
       S.flash = pc.t==="b" ? {
-        zh: PLAYERS[p].short+"象吃掉苹果，长出车步——能像车一样横竖走了，象+车=后！",
-        en: PLAYER_EN[p].short+" Bishop eats the Apple — now also moves like a rook, straight lines! Bishop + rook = queen!"
+        zh: PLAYERS[p].short+"象吃掉苹果，头顶长出车头——能像车一样横竖走了，象+车=后！个头也变大了。",
+        en: PLAYER_EN[p].short+" Bishop eats the Apple and grows a rook's head — now also moves like a rook, straight lines! Bishop + rook = queen, and bigger too!"
       } : {
-        zh: PLAYERS[p].short+CNAME[pc.t]+"吃掉苹果，长出象步——能像象一样斜线走了！",
-        en: PLAYER_EN[p].short+" "+CNAME_EN[pc.t]+" eats the Apple — now moves like a bishop!"
+        zh: PLAYERS[p].short+CNAME[pc.t]+"吃掉苹果，头顶长出象头——能像象一样斜线走了！个头也变大了。",
+        en: PLAYER_EN[p].short+" "+CNAME_EN[pc.t]+" eats the Apple and grows a bishop's head — now moves like a bishop, and bigger too!"
       };
-      if (p===0) bubble(0, pc.t==="b" ? L("车步到手！","Rook moves!") : L("象步到手！","Bishop moves!"));
+      if (p===mySeat()) bubble(p, pc.t==="b" ? L("车步到手！","Rook moves!") : L("象步到手！","Bishop moves!"));
     } else {
       S.flash = {
         zh: PLAYERS[p].short+CNAME[pc.t]+"吃掉"+MONSTERS[monsterKill].zh+"，变身 Lv"+lvAfter
-          + (lvAfter>=2 ? "（马耳+霸体护盾）" : "（长出马耳，马步跳跃）") + "！",
+          + "（头顶长出"+(pc.t==="n"?"王头，得王步":"马头，马步跳跃")
+          + (lvAfter>=2 ? "+霸体护盾" : "")+"，个头变大）！",
         en: PLAYER_EN[p].short+" "+CNAME_EN[pc.t]+" eats the "+MONSTERS[monsterKill].en
-          + " — Lv"+lvAfter + (lvAfter>=2 ? " (horse ears + shield)" : " (horse ears, knight leap)") + "!"
+          + " — Lv"+lvAfter + " (grows a "+(pc.t==="n"?"king's head, king step":"knight's head, knight leap")
+          + (lvAfter>=2 ? " + shield" : "")+", and gets bigger)!"
       };
-      if (p===0) bubble(0, lvAfter>=2 ? L("变身 Lv2 霸体！","Transformed Lv2!") : L("变身 Lv1！","Transformed Lv1!"));
+      if (p===mySeat()) bubble(p, lvAfter>=2 ? L("变身 Lv2 霸体！","Transformed Lv2!") : L("变身 Lv1！","Transformed Lv1!"));
     }
   } else if (shieldBreak){
     addChat({ sys:"shield", p:p, tp:m.capture.p, tt:m.capture.t });
@@ -1910,6 +2007,10 @@ function doMove(m,promoType){
   renderAll();
   animateMove(m, m.promote? (promoType||"q") : pc.t, p, !!m.capture, shieldBreak,
               monsterKill? lvAfter : (pc.lv||0), apAfter);
+  if (net.active && !remote && p===mySeat())
+    netSend({ t:"move", fr:m.fr, fc:m.fc, tr:m.tr, tc:m.tc,
+              promo:m.promote ? (promoType||"q") : null,
+              clocks:S.clocks, think:S.think });
   maybeAI();
 }
 function respawnCamps(){
@@ -1959,7 +2060,7 @@ function eliminate(p,reason,byWhom){
   S.log.push({ p:p, sys:true, kind:"elim", reason:reason });
   addChat({ sys:"elim", p:p, reason:reason });
   playSound("mate");
-  if (p===0) S.userDead = true;
+  if (p===mySeat()) S.userDead = true;
   /* win check */
   var aliveTeams = {};
   [0,1,2,3].forEach(function(q){ if (S.alive[q]) aliveTeams[teamOf(q)] = true; });
@@ -1990,9 +2091,9 @@ function endByScore(){
   finishGame();
 }
 function finishGame(silent){
-  var userWon = S.result!==null && teamOf(0)===S.result && !S.userDead;
-  var userTeamWon = S.result!==null && teamOf(0)===S.result;
-  if (!S.counted){
+  var userWon = S.result!==null && teamOf(mySeat())===S.result && !S.userDead;
+  var userTeamWon = S.result!==null && teamOf(mySeat())===S.result;
+  if (!S.counted && !net.active){
     S.counted = true;
     if (userTeamWon){ ui.wins++; ui.rating += ui.diff==="hard"?18:12; }
     else if (S.result!==null){ ui.losses++; ui.rating = Math.max(800, ui.rating-10); }
@@ -2005,6 +2106,10 @@ function finishGame(silent){
     text = userTeamWon ? L("红金联军拿下这一桌，段位分 +"+gain+"。","Red+Gold take the table. Rating +"+gain+".")
                        : L("蓝绿联军笑到最后。再开一局，把场子找回来。","Blue+Green have the last laugh. Run it back and settle the score.");
     if (S.userDead && userTeamWon) text = L("你先出局，但队友小金替你把这桌赢了下来！","You went out first, but your teammate Xiaojin won the table for you!");
+  } else if (ui.mode==="duel" && net.active) {
+    title = S.result===mySeat() ? L("你赢了！","You win!") : L("朋友获胜","Your friend wins");
+    text = S.result===mySeat() ? L("真人单挑拿下！点「再来一局」，同图再战。","You take the human duel! Tap Play again for a rematch on this map.")
+                        : L("这一局输给朋友了。点「再来一局」，同图复仇。","Your friend takes this one. Tap Play again for a rematch.");
   } else if (ui.mode==="duel") {
     title = S.result===0 ? L("你赢了！","You win!") : L("金方 AI 获胜","Gold AI wins");
     text = S.result===0 ? L("单挑拿下，段位分 +"+gain+"。换张图再打一局？","Duel won. Rating +"+gain+". Another map, another duel?")
@@ -2023,11 +2128,11 @@ function finishGame(silent){
   var stats = L("本局得分 ","Final score ")
     + activePlayers().map(function(i){ return pShort(i)+" "+S.scores[i]; }).join(" · ")
     + "<br><span style='color:var(--ink3);font-size:12.5px'>"
-    + L("用时 "+dur+" · 共 "+plies+" 手 · 你吃掉 "+S.capturedBy[0].length+" 子"
-        + (S.jungleKills[0].length? " · 水果 "+S.jungleKills[0].length+" 颗" : "")
+    + L("用时 "+dur+" · 共 "+plies+" 手 · 你吃掉 "+S.capturedBy[mySeat()].length+" 子"
+        + (S.jungleKills[mySeat()].length? " · 水果 "+S.jungleKills[mySeat()].length+" 颗" : "")
         + (S.hintsUsed? " · 用了 "+S.hintsUsed+" 次提示" : ""),
-        "Time "+dur+" · "+plies+" moves · you captured "+S.capturedBy[0].length+" pieces"
-        + (S.jungleKills[0].length? " · "+S.jungleKills[0].length+" fruit eaten" : "")
+        "Time "+dur+" · "+plies+" moves · you captured "+S.capturedBy[mySeat()].length+" pieces"
+        + (S.jungleKills[mySeat()].length? " · "+S.jungleKills[mySeat()].length+" fruit eaten" : "")
         + (S.hintsUsed? " · "+S.hintsUsed+" hint(s) used" : ""))
     + "</span>";
   setStatus("<b>"+title+"</b>");
@@ -2038,17 +2143,22 @@ function turnStatus(lastM){
   var p = S.turn, pl = PLAYERS[p];
   var check = inCheck(S.board,S.map,p);
   var dots = "<span class='thinking'><i></i><i></i><i></i></span>";
-  var head = p===0 ? L("<b>轮到你走</b>（红方）","<b>Your move</b> (Red)")
+  var head = p===mySeat()
+           ? L("<b>轮到你走</b>（"+pShort(p)+"）","<b>Your move</b> ("+pShort(p)+")")
            : "<b>"+pShort(p)+" "+pName(p)+"</b> " + L("思考中","is thinking") + dots;
   if (ui.mode==="teams" && p===2) head = L("<b>队友小金</b> 思考中","<b>Teammate Xiaojin</b> is thinking") + dots;
-  if (ui.mode==="duel" && p===2) head = L("<b>金方 AI</b> 思考中","<b>Gold AI</b> is thinking") + dots;
+  if (ui.mode==="duel" && p===2 && !net.active) head = L("<b>金方 AI</b> 思考中","<b>Gold AI</b> is thinking") + dots;
+  if (net.active && !net.connected && !S.over)
+    head += "　<span style='color:#ff8a7a;font-weight:800'>"
+      + L("连接已断开","Disconnected") + "</span>";
   if (check) head += "　<span style='color:#ff8a7a;font-weight:800'>"
-    + (p===0 ? L("将军！必须解将","Check! Get your king out") : L("将军！","Check!")) + "</span>";
+    + (p===mySeat() ? L("将军！必须解将","Check! Get your king out") : L("将军！","Check!")) + "</span>";
   var flash = S.flash
     ? "<b style='color:#ffd98a'>" + (ui.lang==="en" ? S.flash.en : S.flash.zh) + "</b> · " : "";
   return flash + head;
 }
 function maybeAI(){
+  if (net.active) return;
   if (S.over || ui.busy) return;
   if (!PLAYERS[S.turn].ai) return;
   ui.busy = true;
@@ -2274,10 +2384,10 @@ function updateLobbyMode(){
   $("poolLabel").textContent = L("地图","Maps");
   $("aiLab").textContent = L("AI 强度","AI strength");
   $("timeLab").textContent = duel ? L("每方用时","Clock per side") : L("每家用时","Clock per army");
-  $("berryLine").innerHTML = L("<b>吃草莓变身</b> · 长出马耳，能走马步；大草莓再加护盾挡一次吃子。"
-                               + "<b class='apple-b'>吃苹果得象步</b> · 像象一样斜线走；象吃苹果得车步，能像车一样横竖走（象+车=后）。王不能吃水果",
-                               "<b>Eat a strawberry to transform</b> · grows horse ears and gains a knight leap; a big one adds a shield that blocks one capture. "
-                               + "<b class='apple-b'>Eat an apple for bishop moves</b> · slide diagonally like a bishop; a bishop that eats one gains rook moves instead — straight lines like a rook (bishop + rook = queen). Kings cannot eat fruit");
+  $("berryLine").innerHTML = L("<b>吃草莓变身</b> · 头顶长出马头，能走马步（马吃草莓长王头，得王步），个头变大；大草莓再加护盾挡一次吃子。"
+                               + "<b class='apple-b'>吃苹果长象头</b> · 像象一样斜线走；象吃苹果长车头，能像车一样横竖走（象+车=后）。吃得越多，个头越大。王不能吃水果",
+                               "<b>Eat a strawberry to transform</b> · grows a knight's head on top and gains a knight leap (a knight grows a king's head and gains a king step), and gets bigger; a big one adds a shield that blocks one capture. "
+                               + "<b class='apple-b'>Eat an apple, grow a bishop's head</b> · slide diagonally like a bishop; a bishop that eats one grows a rook's head instead — straight lines like a rook (bishop + rook = queen). The more it eats, the bigger it gets. Kings cannot eat fruit");
 }
 function modeLabel(){
   return ui.mode==="duel" ? L("1v1 单挑","1v1 Duel")
@@ -2308,6 +2418,7 @@ function renderLobby(){
   $("stickyMap").textContent = mf(cur,"name");
   $("stickyMode").textContent = modeLabel();
   $("stickyBtn").textContent = L("开始","Play");
+  renderRoomBox();
 }
 function segWire(id,fn){
   Array.prototype.forEach.call($(id).querySelectorAll("button"),function(b){
@@ -2350,7 +2461,7 @@ function seatHTML(p){
   var diff = materialDiff(p);
   var diffHtml = diff!==0
     ? "<span class='matdiff "+(diff>0?"plus":"minus")+"'>"+(diff>0?"+":"\u2212")+Math.abs(diff)+"</span>" : "";
-  var rating = p===0 ? ui.rating : pl.rating;
+  var rating = p===mySeat() && !net.active ? ui.rating : pl.rating;
   var active = S.turn===p && !S.over;
   var clockVal = ui.time>0 ? S.clocks[p] : (S.think ? S.think[p] : 0);
   var clock = "<span class='clockbox"+(active?" active":"")
@@ -2359,7 +2470,7 @@ function seatHTML(p){
   return "<span class='ava' style='background:"+pl.color+";--pc:#fff'>"+pieceSVG("k")+"</span>"
     + "<span class='who'><span class='nm-line'><b>"+pName(p)
     + (S.alive[p]? "" : L("（出局）"," (out)"))+"</b>"
-    + "<span class='rating'>("+rating+")</span>" + diffHtml + "</span>"
+    + "<span class='rating'>"+(net.active ? L("真人","Human") : "("+rating+")")+"</span>" + diffHtml + "</span>"
     + "<span class='caps-line'>" + caps
     + "<span class='seat-score'>"+pShort(p)+" · "+S.scores[p]+L(" 分"," pts")+"</span></span></span>"
     + clock
@@ -2372,7 +2483,7 @@ function fmtClock(s){
 }
 function renderSeats(){
   if (!S) return;
-  var top = ui.mode==="duel" ? [2] : [1,2,3];
+  var top = ui.mode==="duel" ? [oppSeat()] : [1,2,3];
   var wrap = $("seatsTop");
   if (wrap.children.length !== top.length)
     wrap.innerHTML = top.map(function(){ return "<div class='seat'></div>"; }).join("");
@@ -2383,10 +2494,10 @@ function renderSeats(){
     el.className = "seat" + (S.turn===p && !S.over? " turn":"") + (S.alive[p]? "":" dead");
     el.style.setProperty("--turnc", PLAYERS[p].color);
   });
-  var b = $("seatBottom");
-  b.innerHTML = seatHTML(0);
-  b.className = "seat seat-bottom" + (S.turn===0 && !S.over? " turn":"") + (S.alive[0]? "":" dead");
-  b.style.setProperty("--turnc", PLAYERS[0].color);
+  var b = $("seatBottom"), me = ui.mode==="duel" ? mySeat() : 0;
+  b.innerHTML = seatHTML(me);
+  b.className = "seat seat-bottom" + (S.turn===me && !S.over? " turn":"") + (S.alive[me]? "":" dead");
+  b.style.setProperty("--turnc", PLAYERS[me].color);
 }
 function bubble(p,text){
   ui.bubbles[p] = { text:text, until:Date.now()+2200 };
@@ -2431,7 +2542,13 @@ function renderBoard(){
       var k = kingPos(S.board,p); if (k) checkedKings[key(k[0],k[1])] = true;
     }
   });
-  for (var r=b[0];r<=b[1];r++) for (var c=b[2];c<=b[3];c++){
+  var flip = viewFlip();
+  var rList = [], cList = [], ri, ci;
+  for (ri=b[0];ri<=b[1];ri++) rList.push(ri);
+  for (ci=b[2];ci<=b[3];ci++) cList.push(ci);
+  if (flip){ rList.reverse(); cList.reverse(); }
+  for (var rI=0;rI<rList.length;rI++) for (var cI=0;cI<cList.length;cI++){
+    var r = rList[rI], c = cList[cI];
     var cls = "sq " + sqClass(map,r,c);
     if (S.lastMove && ((S.lastMove.fr===r&&S.lastMove.fc===c)||(S.lastMove.tr===r&&S.lastMove.tc===c))) cls += " last";
     if (ui.selected && ui.selected[0]===r && ui.selected[1]===c) cls += " sel";
@@ -2441,7 +2558,7 @@ function renderBoard(){
     var pc = pieceAt(S.board,r,c);
     var camp = campAt[key(r,c)];
     if (camp) cls += campClass(camp.kind);
-    if (pc && pc.p===0 && S.turn===0 && !S.over && !ui.busy) cls += " movable";
+    if (pc && pc.p===mySeat() && S.turn===mySeat() && !S.over && !ui.busy) cls += " movable";
     if (legalTargets[key(r,c)]) cls += " movable";
     var inner = "";
     if (legalTargets[key(r,c)])
@@ -2453,21 +2570,21 @@ function renderBoard(){
     if (isMonster(pc))
       inner += "<span class='piece monster-piece "+pc.kind+"' style='--pc:"+MONSTERS[pc.kind].color+"'>"+monsterSVG(pc.kind)+"</span>";
     else if (pc)
-      inner += "<span class='piece"+(pc.lv?" lv"+pc.lv:"")+(pc.ap?" ap":"")+"' data-t='"+pc.t+"' style='--pc:"+PLAYERS[pc.p].color+"'>"+pieceSVG(pc.t,pc.lv,pc.ap)+"</span>";
-    if (pc && pc.lv) inner += "<span class='buff-badge lv"+pc.lv+"' title='"+L("马步","Knight leap")+"'>♞"+pc.lv+"</span>";
-    if (pc && pc.ap) inner += "<span class='buff-badge ap' title='"+(pc.t==="b"?L("车步","Rook move"):L("象步","Bishop move"))+"'>"+(pc.t==="b"?"♜":"♝")+"</span>";
-    if (r===b[1] && map.mask[key(r,c)]) inner += "<span class='coord f'>"+"abcdefghijklmn"[c-b[2]]+"</span>";
-    if (c===b[2] && map.mask[key(r,c)]) inner += "<span class='coord r'>"+(b[1]-r+1)+"</span>";
+      inner += "<span class='piece"+(pc.lv?" lv"+pc.lv:"")+(pc.ap?" ap":"")
+        +(powerOf(pc.lv,pc.ap)?" pow"+powerOf(pc.lv,pc.ap):"")
+        +"' data-t='"+pc.t+"' style='--pc:"+PLAYERS[pc.p].color+"'>"+pieceSVG(pc.t,pc.lv,pc.ap)+"</span>";
+    if (r===(flip?b[0]:b[1]) && map.mask[key(r,c)]) inner += "<span class='coord f'>"+"abcdefghijklmn"[c-b[2]]+"</span>";
+    if (c===(flip?b[3]:b[2]) && map.mask[key(r,c)]) inner += "<span class='coord r'>"+(b[1]-r+1)+"</span>";
     var label = sqName(r,c) + (isMonster(pc)
                 ? " "+monsterName(pc.kind)+(pc.kind==="apple"
                     ? L("棋（吃掉得象步，象吃得车步）"," piece (eat it for bishop moves; bishops gain rook moves)")
                     : L("棋（吃掉变身+"+MONSTERS[pc.kind].lv+"级）",
                         " piece (eat it to transform +"+MONSTERS[pc.kind].lv+" Lv)"))
                 : pc? " "+pShort(pc.p)+(ui.lang==="en"?" ":"")+cname(pc.t)
-                      +(pc.lv? " Lv"+pc.lv+L(" 马步"," knight leap") : "")
+                      +(pc.lv? " Lv"+pc.lv+(pc.t==="n"?L(" 王步"," king step"):L(" 马步"," knight leap")) : "")
                       +(pc.ap? (pc.t==="b"? L(" 车步"," rook move") : L(" 象步"," bishop move")) : "")
                 : map.walls[key(r,c)]? L(" 障碍"," blocked") : L(" 空"," empty"));
-    var interactive = (pc && pc.p===0) || legalTargets[key(r,c)];
+    var interactive = (pc && pc.p===mySeat()) || legalTargets[key(r,c)];
     html += "<div class='"+cls+"' data-r='"+r+"' data-c='"+c+"'"
       + (interactive? " role='button' tabindex='-1' aria-label='"+label+"'" : "")
       + ">"+inner+"</div>";
@@ -2484,7 +2601,10 @@ function renderPanel(){
     : ui.mode==="teams"? L("2v2 组队","2v2 Teams") : L("四人混战","Free-for-all");
   $("panelMap").textContent = "· " + mf(S.map,"name");
   var boxes;
-  if (ui.mode==="duel"){
+  if (ui.mode==="duel" && net.active){
+    boxes = [ {k:L("你（"+pShort(mySeat())+"）","You ("+pShort(mySeat())+")"), v:S.scores[mySeat()]},
+              {k:L("朋友（"+pShort(oppSeat())+"）","Friend ("+pShort(oppSeat())+")"), v:S.scores[oppSeat()]} ];
+  } else if (ui.mode==="duel"){
     boxes = [ {k:L("你（红方）","You (Red)"), v:S.scores[0]}, {k:L("金方 AI","Gold AI"), v:S.scores[2]} ];
   } else if (ui.mode==="teams"){
     boxes = [ {k:L("红金联军（你队）","Red+Gold (your team)"), v:S.scores[0]+S.scores[2]},
@@ -2505,7 +2625,7 @@ function renderPanel(){
     ? Math.max(0, Math.ceil((Math.min.apply(null, pending.map(function(cp){ return cp.respawnAt; })) - S.ply)
         / activePlayers().length)) : 0;
   var myBuffed = 0;
-  S.board.forEach(function(pc){ if (pc && pc.p===0 && (pc.lv>0 || pc.ap)) myBuffed++; });
+  S.board.forEach(function(pc){ if (pc && pc.p===mySeat() && (pc.lv>0 || pc.ap)) myBuffed++; });
   $("junglePanel").innerHTML = "<b>"+L("水果棋","Fruit pieces")+"</b>"
     + jungleChip("wolf",aliveW) + (totalD? jungleChip("dragon",aliveD) : "")
     + (totalA? jungleChip("apple",aliveA) : "")
@@ -2515,8 +2635,8 @@ function renderPanel(){
                         : L("水果等待空位刷新","fruit waiting for a free camp"))
         : L("营地全满","all camps up"))
     + "</span><span class='dim'>"
-    + L("你已吃水果 "+S.jungleKills[0].length+" 颗 · 变身棋子 "+myBuffed,
-        "Fruit eaten "+S.jungleKills[0].length+" · transformed pieces "+myBuffed)
+    + L("你已吃水果 "+S.jungleKills[mySeat()].length+" 颗 · 变身棋子 "+myBuffed,
+        "Fruit eaten "+S.jungleKills[mySeat()].length+" · transformed pieces "+myBuffed)
     + "</span>";
   $("moves").innerHTML = S.log.map(function(e,i){
     return "<div class='mv"+(i===S.log.length-1?" cur":"")+"'><span class='no'>"+(e.sys? "—" : e.no+".")+"</span><span>"
@@ -2526,7 +2646,11 @@ function renderPanel(){
   $("moves").scrollTop = $("moves").scrollHeight;
   $("chat").innerHTML = S.chat.map(function(m){ return "<div>"+chatHTML(m)+"</div>"; }).join("");
   $("chat").scrollTop = $("chat").scrollHeight;
-  $("undoBtn").disabled = S.history.length===0 || ui.busy;
+  $("undoBtn").disabled = net.active || S.history.length===0 || ui.busy;
+  $("restartBtn").textContent = net.active
+    ? (net.restartArm ? L("确认重开？","Confirm restart?") : L("重开","Restart"))
+    : L("重开","Restart");
+  renderNetBar();
   $("barUndo").disabled = $("undoBtn").disabled;
   updateToolButtons();
   $("resignBtn").textContent = ui.resignArm? L("确认认输？","Confirm resign?") : L("认输","Resign");
@@ -2560,8 +2684,8 @@ function logText(e){
   return cname(e.piece) + (ui.lang==="en" ? " " : "") + sqName(e.fr,e.fc)
     + (e.cap ? "×"+cname(e.cap) : "→") + sqName(e.tr,e.tc)
     + (e.monster ? (e.monster==="apple"
-        ? (e.piece==="b" ? L(" 吃掉苹果 得车步"," eats the Apple, gains rook moves")
-                         : L(" 吃掉苹果 得象步"," eats the Apple, gains bishop moves"))
+        ? (e.piece==="b" ? L(" 吃掉苹果 长车头"," eats the Apple, grows a rook's head")
+                         : L(" 吃掉苹果 长象头"," eats the Apple, grows a bishop's head"))
         : L(" 吃掉"+MONSTERS[e.monster].zh+" 变身Lv"+e.lv,
             " slays "+MONSTERS[e.monster].en+" Lv"+e.lv)) : "")
     + (e.shieldBreak ? L(" 破盾"," breaks shield") : "")
@@ -2575,21 +2699,28 @@ function chatHTML(m){
     if (m.kind==="apple")
       return m.piece==="b"
         ? (ui.lang==="en"
-            ? pShort(m.p)+" Bishop eats the Apple and gains rook moves!"
-            : PLAYERS[m.p].short+"象吃掉苹果，长出车步——能像车一样横竖走！")
+            ? pShort(m.p)+" Bishop eats the Apple, grows a rook's head and gains rook moves!"
+            : PLAYERS[m.p].short+"象吃掉苹果，头顶长出车头——能像车一样横竖走，个头变大！")
         : (ui.lang==="en"
-            ? pShort(m.p)+" eats the Apple and gains bishop moves!"
-            : PLAYERS[m.p].short+"吃掉苹果，棋子长出象步！");
+            ? pShort(m.p)+" eats the Apple, grows a bishop's head and gains bishop moves!"
+            : PLAYERS[m.p].short+"吃掉苹果，头顶长出象头，个头变大！");
     return ui.lang==="en"
       ? pShort(m.p)+" eats the "+MONSTERS[m.kind].en+" and transforms to Lv"+m.lv
-        + (m.lv>=2 ? " (horse ears + shield)!" : " (horse ears, knight leap)!")
+        + " (grows a "+(m.piece==="n"?"king's head":"knight's head")
+        + (m.lv>=2 ? " + shield" : "")+", gets bigger)!"
       : PLAYERS[m.p].short+"吃掉"+MONSTERS[m.kind].zh+"，棋子变身 Lv"+m.lv
-        + (m.lv>=2 ? "（马耳+霸体护盾）！" : "（长出马耳，马步跳跃）！");
+        + "（头顶长出"+(m.piece==="n"?"王头":"马头")
+        + (m.lv>=2 ? "+霸体护盾" : "")+"，个头变大）！";
   }
   if (m.sys==="shield")
     return ui.lang==="en"
       ? pShort(m.p)+" breaks the shield of "+pShort(m.tp)+" "+CNAME_EN[m.tt]+"."
       : PLAYERS[m.p].short+"击碎"+PLAYERS[m.tp].short+CNAME[m.tt]+"的护盾。";
+  if (m.sys==="netleave")
+    return L("朋友断线了。朋友重新输入房间码加入即可续上这一局。",
+             "Your friend disconnected. They can re-enter the room code to resume this game.");
+  if (m.sys==="netback")
+    return L("朋友重新连接上了，继续对局。","Your friend reconnected — game on.");
   if (m.sys==="respawn")
     return monsterName(m.monster) + L("已在营地刷新。"," respawned at its camp.");
   if (m.sys==="quiet40")
@@ -2597,15 +2728,19 @@ function chatHTML(m){
              "40 rounds with no capture or pawn move — decided on points.");
   if (m.sys==="open"){
     var map = mapById(m.mapId);
-    var modeTxt = m.mode==="duel" ? L("1v1 单挑，你 vs 金方 AI","1v1 duel, you vs Gold AI")
+    var modeTxt = m.mode==="duel" && net.active ? L("真人 1v1，你执"+pShort(mySeat()),"human 1v1, you play "+pShort(mySeat()))
+      : m.mode==="duel" ? L("1v1 单挑，你 vs 金方 AI","1v1 duel, you vs Gold AI")
       : m.mode==="teams" ? L("红金 vs 蓝绿","Red+Gold vs Blue+Green")
       : L("四人混战","free-for-all");
     return ui.lang==="en" ? "Game on! Map: "+mf(map,"name")+" — "+modeTxt+"."
                           : "开桌！地图「"+mf(map,"name")+"」，"+modeTxt+"。";
   }
-  var who = m.who===0 ? L("你","You") : pName(m.who);
-  var text = m.replyIdx!==undefined ? aiReplies()[m.replyIdx] : m.text;
-  return "<b>"+who+L("：",":")+"</b>"+L(""," ")+text;
+  var who = m.who===mySeat() ? L("你","You") : pName(m.who);
+  var esc = function(t){ return String(t).replace(/[&<>"']/g, function(ch){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]; }); };
+  var text = m.replyIdx!==undefined ? aiReplies()[m.replyIdx]
+           : m.phraseIdx!==undefined ? phraseList()[m.phraseIdx] : m.text;
+  return "<b>"+who+L("：",":")+"</b>"+L(""," ")+esc(text);
 }
 function spectateStatus(){
   return L("<b>你已出局</b>，观战中…","<b>You're out</b> — spectating…");
@@ -2623,16 +2758,19 @@ function animateMove(m,type,player,isCapture,shieldBreak,lv,ap){
   if (!br.width) return;
   var b = boundsOf(S.map), cols = b[3]-b[2]+1, rows = b[1]-b[0]+1;
   var sw = br.width/cols, sh = br.height/rows;
-  var x0 = br.left-wr.left + (m.fc-b[2]+.5)*sw, y0 = br.top-wr.top + (m.fr-b[0]+.5)*sh;
-  var x1 = br.left-wr.left + (m.tc-b[2]+.5)*sw, y1 = br.top-wr.top + (m.tr-b[0]+.5)*sh;
-  var cell = bd.children[(m.tr-b[0])*cols + (m.tc-b[2])];
+  var flip = viewFlip();
+  var vx = function(c){ return flip ? (b[3]-c) : (c-b[2]); };
+  var vy = function(r){ return flip ? (b[1]-r) : (r-b[0]); };
+  var x0 = br.left-wr.left + (vx(m.fc)+.5)*sw, y0 = br.top-wr.top + (vy(m.fr)+.5)*sh;
+  var x1 = br.left-wr.left + (vx(m.tc)+.5)*sw, y1 = br.top-wr.top + (vy(m.tr)+.5)*sh;
+  var cell = bd.children[vy(m.tr)*cols + vx(m.tc)];
   var destPiece = cell ? cell.querySelector(".piece") : null;
   if (destPiece && !shieldBreak) destPiece.style.opacity = "0";
   var g = document.createElement("span");
   g.className = "move-ghost";
   g.innerHTML = pieceSVG(type, lv, ap);
   g.style.setProperty("--pc", PLAYERS[player].color);
-  g.style.width = Math.min(sw,sh)*1.02 + "px";
+  g.style.width = Math.min(sw,sh)*1.02*growScale(lv,ap) + "px";
   g.style.left = x0+"px"; g.style.top = y0+"px";
   g.style.transform = "translate(-50%,-56%)";
   wrap.appendChild(g);
@@ -2702,7 +2840,7 @@ function updateToolButtons(){
   var hb = $("hintBtn"); if (!hb) return;
   var used = S ? (S.hintsUsed||0) : 0;
   hb.textContent = L("提示","Hint") + (used ? " · "+used : "");
-  hb.disabled = !S || S.over || ui.busy || S.turn!==0 || !S.alive[0];
+  hb.disabled = net.active || !S || S.over || ui.busy || S.turn!==mySeat() || !S.alive[mySeat()];
   var bh = $("barHint");
   if (bh){ bh.disabled = hb.disabled;
     $("barHintLab").textContent = L("提示","Hint") + (used ? " · "+used : ""); }
@@ -2715,15 +2853,17 @@ function updateToolButtons(){
       ? L("音效开，点按关闭","Sound on, tap to mute")
       : L("音效关，点按开启","Sound off, tap to unmute"));
   }
-  $("speedBtn").textContent = ui.fastAI ? L("AI 速度 快速","AI speed fast") : L("AI 速度 正常","AI speed normal");
+  $("speedBtn").textContent = net.active ? L("真人对战","Human vs human")
+    : ui.fastAI ? L("AI 速度 快速","AI speed fast") : L("AI 速度 正常","AI speed normal");
+  $("speedBtn").disabled = net.active;
 }
 function showHint(){
-  if (!S || S.over || ui.busy || S.turn!==0 || !S.alive[0]) return;
-  var moves = legalMoves(S.board,S.map,0);
+  if (net.active || !S || S.over || ui.busy || S.turn!==mySeat() || !S.alive[mySeat()]) return;
+  var moves = legalMoves(S.board,S.map,mySeat());
   if (!moves.length) return;
   var best = null, bestScore = -Infinity;
   moves.forEach(function(m){
-    var sc = evalMove(S.board,S.map,0,m);
+    var sc = evalMove(S.board,S.map,mySeat(),m);
     if (sc>bestScore){ bestScore = sc; best = m; }
   });
   if (!best) return;
@@ -2752,7 +2892,8 @@ function showHint(){
 
 /* ================= interaction ================= */
 function onSquare(r,c){
-  if (!S || S.over || ui.busy || S.turn!==0 || !S.alive[0]) return;
+  if (!S || S.over || ui.busy || S.turn!==mySeat() || !S.alive[mySeat()]) return;
+  if (net.active && !net.connected){ netNotice(); return; }
   var pc = pieceAt(S.board,r,c);
   if (ui.selected){
     var cand = ui.legalCache.filter(function(m){
@@ -2764,9 +2905,9 @@ function onSquare(r,c){
       return;
     }
   }
-  if (pc && pc.p===0){
+  if (pc && pc.p===mySeat()){
     ui.selected = [r,c];
-    ui.legalCache = legalMoves(S.board,S.map,0);
+    ui.legalCache = legalMoves(S.board,S.map,mySeat());
     playSound("select");
   } else {
     ui.selected = null;
@@ -2782,7 +2923,7 @@ function askPromotion(m){
   row.classList.remove("hidden");
   var pawn = pieceAt(S.board,m.fr,m.fc);
   row.innerHTML = ["q","r","b","n"].map(function(t){
-    return "<button data-t='"+t+"'><span style='--pc:"+PLAYERS[0].color+"'>"
+    return "<button data-t='"+t+"'><span style='--pc:"+PLAYERS[mySeat()].color+"'>"
       + pieceSVG(t, pawn?pawn.lv:0, pawn?pawn.ap:false) + "</span></button>";
   }).join("");
   Array.prototype.forEach.call(row.querySelectorAll("button"),function(b){
@@ -2803,10 +2944,12 @@ function showOverlay(title,text){
 }
 function hideOverlay(){ ui.overlayKind = null; $("overlay").classList.remove("show"); }
 
-function enterGame(){
+function enterGame(mapOverride){
   unlockAudio();
-  var map = mapById(ui.mapId);
-  if (map.random){
+  if (!mapOverride || !mapOverride.id || !mapOverride.mask) mapOverride = null;
+  if (!mapOverride && net.active && !net.started) leaveRoom(true);
+  var map = mapOverride || mapById(ui.mapId);
+  if (!mapOverride && map.random){
     var pool = mapPool().filter(function(m){ return !m.random; });
     map = pool[Math.floor(Math.random()*pool.length)];
   }
@@ -2823,6 +2966,7 @@ function enterGame(){
   window.scrollTo(0,0);
 }
 function toLobby(){
+  if (net.active) leaveRoom(false);
   document.body.classList.remove("in-game");
   document.body.classList.remove("sheet-open");
   $("game").classList.add("hidden");
@@ -2868,6 +3012,7 @@ function applyLang(){
   });
   updateMeChip();
   updateToolButtons();
+  renderRoomBox();
   renderLobby();
   renderPhrases();
   if (S && !$("game").classList.contains("hidden")){
@@ -2891,6 +3036,7 @@ Array.prototype.forEach.call(document.querySelectorAll(".lang-seg button"),funct
   b.addEventListener("click",function(){ setLang(b.getAttribute("data-lang")); });
 });
 segWire("modeSeg", function(v){
+  if (net.active && !net.started && v!=="duel") leaveRoom(true);
   ui.selMap[ui.mode==="duel" ? "duel" : "quad"] = ui.mapId;
   ui.mode = v;
   ui.mapId = ui.selMap[v==="duel" ? "duel" : "quad"];
@@ -2898,13 +3044,27 @@ segWire("modeSeg", function(v){
 });
 segWire("diffSeg", function(v){ ui.diff = v; });
 segWire("timeSeg", function(v){ ui.time = +v; });
-$("startBtn").addEventListener("click", enterGame);
+$("startBtn").addEventListener("click", function(){ enterGame(); });
 $("lobbyBtn").addEventListener("click", toLobby);
 $("ovLobby").addEventListener("click", toLobby);
-$("ovAgain").addEventListener("click", function(){ hideOverlay(); enterGame(); });
-$("restartBtn").addEventListener("click", function(){ hideOverlay(); newGame(S.map); playSound("start"); });
+$("ovAgain").addEventListener("click", function(){
+  hideOverlay();
+  if (net.active){ netRematch(); } else enterGame();
+});
+$("restartBtn").addEventListener("click", function(){
+  if (net.active){
+    if (!net.connected){ netNotice(); return; }
+    if (!S.over && !net.restartArm){
+      net.restartArm = true; renderPanel();
+      setTimeout(function(){ if (net.restartArm){ net.restartArm=false; if (S) renderPanel(); } }, 3200);
+      return;
+    }
+    net.restartArm = false; hideOverlay(); netRematch(); return;
+  }
+  hideOverlay(); newGame(S.map); playSound("start");
+});
 $("undoBtn").addEventListener("click", function(){
-  if (ui.busy || !S.history.length) return;
+  if (net.active || ui.busy || !S.history.length) return;
   /* roll back to the start of the user's last turn */
   var snap = null;
   while (S.history.length){
@@ -2932,29 +3092,35 @@ $("resignBtn").addEventListener("click", function(){
     return;
   }
   ui.resignArm = false;
+  if (net.active && !net.connected){ netNotice(); return; }
   snapshot();
-  eliminate(0,"resign",null);
+  eliminate(mySeat(),"resign",null);
+  if (net.active) netSend({ t:"resign" });
   if (!S.over){
     /* teammate / others play on; user spectates */
-    if (S.turn===0) advanceTurn(0,null);
+    if (S.turn===mySeat()) advanceTurn(mySeat(),null);
     setStatus(spectateStatus());
     renderAll();
     maybeAI();
   } else renderAll();
 });
-function renderPhrases(){
-  var list = ui.mode==="duel"
+function phraseList(){
+  return ui.mode==="duel"
     ? L(["好棋！","这步我没看懂","冲冲冲","稳住，能赢","再来一局？","认输吧你"],
         ["Nice move!","Didn't see that coming","Let's go!","Stay calm, we got this","Rematch?","You should resign"])
     : L(["好棋！","队友救我","别打我，打他","这步我没看懂","冲冲冲","稳住，我们能赢"],
         ["Nice move!","Teammate, help!","Don't hit me, hit him","Didn't see that coming","Let's go!","Stay calm, we can win"]);
+}
+function renderPhrases(){
+  var list = phraseList();
   $("phrases").innerHTML = list.map(function(t){ return "<button>"+t+"</button>"; }).join("");
-  Array.prototype.forEach.call($("phrases").querySelectorAll("button"),function(b){
+  Array.prototype.forEach.call($("phrases").querySelectorAll("button"),function(b,idx){
   b.addEventListener("click",function(){
     if (!S) return;
-    bubble(0,b.textContent);
-    addChat({ who:0, text:b.textContent });
+    bubble(mySeat(), phraseList()[idx]);
+    addChat({ who:mySeat(), phraseIdx:idx });
     renderPanel();
+    if (net.active){ netSend({ t:"phrase", idx:idx }); return; }
     if (Math.random()<0.55){
       var who = ui.mode==="duel" ? 2 : ui.mode==="teams" && Math.random()<0.6 ? 2 : (Math.random()<0.5?1:3);
       var replyIdx = Math.floor(Math.random()*aiReplies().length);
@@ -2982,7 +3148,7 @@ $("speedBtn").addEventListener("click", function(){
   ui.fastAI = !ui.fastAI;
   updateToolButtons();
 });
-$("stickyBtn").addEventListener("click", enterGame);
+$("stickyBtn").addEventListener("click", function(){ enterGame(); });
 $("barOptions").addEventListener("click", function(){
   document.body.classList.toggle("sheet-open");
 });
@@ -3023,15 +3189,16 @@ document.addEventListener("keydown", function(e){
     if (ui.suppressClick){ ui.suppressClick = false; e.stopPropagation(); e.preventDefault(); }
   }, true);
   bd.addEventListener("pointerdown", function(e){
-    if (!S || S.over || ui.busy || S.turn!==0 || !S.alive[0]) return;
+    if (!S || S.over || ui.busy || S.turn!==mySeat() || !S.alive[mySeat()]) return;
+    if (net.active && !net.connected){ netNotice(); return; }
     var cell = e.target.closest ? e.target.closest(".sq") : null;
     if (!cell) return;
     var r = +cell.getAttribute("data-r"), c = +cell.getAttribute("data-c");
     var pc = pieceAt(S.board,r,c);
-    if (!pc || pc.p!==0) return;
+    if (!pc || pc.p!==mySeat()) return;
     drag = { fr:r, fc:c, x:e.clientX, y:e.clientY, active:false, ghost:null, type:pc.t, lv:pc.lv||0, ap:!!pc.ap };
     ui.selected = [r,c];
-    ui.legalCache = legalMoves(S.board,S.map,0);
+    ui.legalCache = legalMoves(S.board,S.map,mySeat());
     renderBoard();
   });
   window.addEventListener("pointermove", function(e){
@@ -3044,11 +3211,12 @@ document.addEventListener("keydown", function(e){
       var g = document.createElement("span");
       g.className = "drag-ghost";
       g.innerHTML = pieceSVG(drag.type, drag.lv, drag.ap);
-      g.style.setProperty("--pc", PLAYERS[0].color);
-      g.style.width = (rect.width/cols)*1.1 + "px";
+      g.style.setProperty("--pc", PLAYERS[mySeat()].color);
+      g.style.width = (rect.width/cols)*1.1*growScale(drag.lv,drag.ap) + "px";
       document.body.appendChild(g);
       drag.ghost = g;
-      var origin = bd.children[(drag.fr-b[0])*cols + (drag.fc-b[2])];
+      var origin = bd.children[(viewFlip()?(b[1]-drag.fr):(drag.fr-b[0]))*cols
+        + (viewFlip()?(b[3]-drag.fc):(drag.fc-b[2]))];
       var op = origin ? origin.querySelector(".piece") : null;
       if (op) op.style.opacity = ".25";
     }
@@ -3066,6 +3234,7 @@ document.addEventListener("keydown", function(e){
     var b = boundsOf(S.map), cols = b[3]-b[2]+1, rows = b[1]-b[0]+1;
     var tc = b[2] + Math.floor((e.clientX-rect.left)/rect.width*cols);
     var tr = b[0] + Math.floor((e.clientY-rect.top)/rect.height*rows);
+    if (viewFlip()){ tc = b[2] + (b[3]-tc); tr = b[0] + (b[1]-tr); }
     if (tr===d.fr && tc===d.fc){ renderBoard(); return; }
     var cand = ui.legalCache.filter(function(m){
       return m.fr===d.fr && m.fc===d.fc && m.tr===tr && m.tc===tc;
@@ -3084,6 +3253,576 @@ document.addEventListener("keydown", function(e){
   });
 })();
 
+/* ================= human-vs-human room (PeerJS / WebRTC) ================= */
+var PEERJS_URL = "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
+var ROOM_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+var peerLoading = null;
+function loadPeer(cb){
+  if (window.Peer){ cb(true); return; }
+  if (peerLoading){ peerLoading.push(cb); return; }
+  peerLoading = [cb];
+  var sc = document.createElement("script");
+  sc.src = PEERJS_URL;
+  sc.onload = function(){ var q = peerLoading; peerLoading = null;
+    q.forEach(function(f){ f(!!window.Peer); }); };
+  sc.onerror = function(){ var q = peerLoading; peerLoading = null;
+    q.forEach(function(f){ f(false); }); };
+  document.head.appendChild(sc);
+}
+function genRoomCode(){
+  var c = "";
+  for (var i=0;i<6;i++) c += ROOM_ALPHABET[Math.floor(Math.random()*ROOM_ALPHABET.length)];
+  return c;
+}
+function peerIdFor(code){ return "siguo-chess-" + code.toLowerCase(); }
+function iceConfig(){
+  return { iceServers: [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:stun2.l.google.com:19302" }
+  ]};
+}
+function syncSeg(id, value){
+  Array.prototype.forEach.call($(id).querySelectorAll("button"),function(b){
+    b.classList.toggle("on", b.getAttribute("data-v")===String(value));
+  });
+}
+function forceDuelMode(){
+  if (ui.mode!=="duel"){
+    ui.selMap.quad = ui.mapId;
+    ui.mode = "duel";
+    ui.mapId = ui.selMap.duel;
+    syncSeg("modeSeg","duel");
+    renderLobby();
+  }
+}
+function setNetStatus(key){ net.status = key; renderRoomBox(); }
+function roomStatusHTML(){
+  var map = mapById(ui.mapId);
+  var setting = mf(map,"name") + " · "
+    + (ui.time>0 ? L(ui.time/60+" 分钟",""+(ui.time/60)+" min") : L("不限时","no clock"));
+  switch(net.status){
+    case "loading": return L("正在连接信令服务器…","Connecting to the signalling server…");
+    case "creating": return L("正在建房…","Creating room…");
+    case "waiting": return L("房间已建好，把房间码 <b>"+net.code+"</b> 发给朋友。朋友在同一页面输入码加入后自动开局。你执<b>红方</b>，朋友执<b>金方</b>。<br>本局设置："+setting+"（等待时可改地图/用时）",
+      "Room ready — send code <b>"+net.code+"</b> to your friend. They enter it on this same page and the game starts automatically. You play <b>Red</b>, they play <b>Gold</b>.<br>Settings: "+setting+" (you can still change map/clock while waiting)");
+    case "joining": return L("正在加入房间 <b>"+net.code+"</b> …","Joining room <b>"+net.code+"</b> …");
+    case "notfound": return "<span class='err'>"+L("找不到这个房间：码不对，或房主已离开/刷新了页面。确认房间码后重试。",
+      "Room not found: wrong code, or the host left/refreshed. Check the code and try again.")+"</span>";
+    case "full": return "<span class='err'>"+L("这个房间已经有两个人了。","That room already has two players.")+"</span>";
+    case "loadfail": return "<span class='err'>"+L("联机组件加载失败，检查网络后重试（单机打 AI 不受影响）。",
+      "Could not load the online component — check your network and retry (playing the AI still works).")+"</span>";
+    case "error": return "<span class='err'>"+L("连接失败。换个网络或重试一次；两人同一 Wi-Fi 成功率最高。",
+      "Connection failed. Try again or another network; same Wi-Fi works best.")+"</span>";
+    case "cancelled": return L("房间已取消。","Room cancelled.");
+    default: return L("建房后把房间码发给朋友，朋友输入码加入，1v1 真人对战。你执红方，朋友执金方，地图和用时以房主设置为准。",
+      "Create a room and send the code to a friend; they enter it to join a 1v1 human game. You play Red, they play Gold; the host's map and clock apply.");
+  }
+}
+function renderRoomBox(){
+  var lab = $("roomLab"); if (!lab) return;
+  lab.textContent = L("真人对战（1v1）","Play a friend (1v1)");
+  var create = $("roomCreate"), join = $("roomJoin"), input = $("roomInput");
+  var hostWaiting = net.active && net.role==="host" && !net.started;
+  create.textContent = hostWaiting ? L("取消房间","Cancel room") : L("创建房间","Create room");
+  create.disabled = net.active && !hostWaiting;
+  join.textContent = net.status==="joining" ? L("加入中…","Joining…") : L("加入","Join");
+  join.disabled = net.active;
+  input.disabled = net.active;
+  input.placeholder = L("房间码","Room code");
+  $("roomCopy").textContent = L("复制房间码","Copy code");
+  var showCode = net.active && net.role==="host" && !!net.code;
+  $("roomCodeRow").classList.toggle("hidden", !showCode);
+  if (showCode) $("roomCode").textContent = net.code;
+  $("roomStatus").innerHTML = roomStatusHTML();
+}
+function renderNetBar(){
+  var bar = $("netBar"); if (!bar) return;
+  if (!net.active){ bar.classList.add("hidden"); bar.innerHTML = ""; return; }
+  bar.classList.remove("hidden");
+  bar.classList.toggle("off", !net.connected);
+  bar.innerHTML = "<span class='dot'></span><span>"
+    + L("房间","Room") + " <b>"+net.code+"</b> · "
+    + (net.connected ? L("已连接","Connected") : L("连接已断开","Disconnected"))
+    + " · " + L("你执"+pShort(mySeat()),"You play "+pShort(mySeat()))
+    + "</span><button id='netCopy' type='button'>"+L("复制房间码","Copy code")+"</button>";
+  $("netCopy").addEventListener("click", function(){ copyRoomCode(this); });
+}
+function copyRoomCode(btn){
+  var done = function(){
+    var old = btn.textContent;
+    btn.textContent = L("已复制","Copied");
+    setTimeout(function(){ btn.textContent = old; }, 1600);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(net.code).then(done, function(){ fallbackCopy(done); });
+  } else fallbackCopy(done);
+}
+function fallbackCopy(done){
+  var ta = document.createElement("textarea");
+  ta.value = net.code;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch(e){}
+  ta.remove();
+}
+function netSend(msg){
+  if (net.conn && net.conn.open){
+    try { net.conn.send(msg); return true; } catch(e){}
+  }
+  return false;
+}
+function netNotice(){
+  setStatus("<b style='color:#ff8a7a'>"
+    + L("连接已断开，暂时不能走子。朋友重新输入房间码 "+net.code+" 加入即可续上这一局；或回大厅重开。",
+        "Disconnected — moves are paused. Your friend can re-enter room code "+net.code+" to resume this game, or head back to the lobby.")
+    + "</b>");
+  playSound("select");
+}
+function resetNet(status){
+  if (net.joinTimer){ clearTimeout(net.joinTimer); net.joinTimer = null; }
+  net.active = false; net.role = null; net.seat = 0; net.code = "";
+  net.peer = null; net.conn = null; net.connected = false;
+  net.started = false; net.restartArm = false;
+  net.status = status || "idle";
+  renderRoomBox(); renderNetBar();
+}
+function leaveRoom(cancelled){
+  var wasStarted = net.started;
+  if (net.connected) netSend({ t:"leave" });
+  var conn = net.conn, peer = net.peer;
+  resetNet(cancelled && !wasStarted ? "cancelled" : "idle");
+  try { if (conn) conn.close(); } catch(e){}
+  try { if (peer) peer.destroy(); } catch(e){}
+}
+function netFail(status){
+  var peer = net.peer;
+  resetNet(status);
+  try { if (peer) peer.destroy(); } catch(e){}
+}
+function createRoom(){
+  unlockAudio();
+  if (net.active && net.role==="host" && !net.started){ leaveRoom(true); return; }
+  if (net.active) return;
+  forceDuelMode();
+  net.active = true; net.role = "host"; net.seat = 0; net.started = false;
+  setNetStatus("loading");
+  loadPeer(function(ok){
+    if (!net.active || net.role!=="host") return;
+    if (!ok){ netFail("loadfail"); return; }
+    hostTryCreate(0);
+  });
+}
+function hostTryCreate(attempt){
+  setNetStatus("creating");
+  var code = genRoomCode();
+  var peer;
+  try { peer = new Peer(peerIdFor(code), { debug:0, config:iceConfig() }); }
+  catch(e){ netFail("error"); return; }
+  net.peer = peer;
+  peer.on("open", function(){
+    if (net.peer!==peer) return;
+    net.code = code;
+    setNetStatus("waiting");
+    playSound("select");
+  });
+  peer.on("connection", function(conn){
+    if (net.conn && net.conn.open && conn!==net.conn){
+      conn.on("open", function(){
+        try { conn.send({ t:"full" }); } catch(e){}
+        setTimeout(function(){ try{ conn.close(); }catch(e){} }, 400);
+      });
+      return;
+    }
+    setupConn(conn);
+  });
+  peer.on("disconnected", function(){
+    try { peer.reconnect(); } catch(e){}
+  });
+  peer.on("error", function(err){
+    if (net.peer!==peer) return;
+    if (err && err.type==="unavailable-id" && attempt<6){
+      try { peer.destroy(); } catch(e){}
+      hostTryCreate(attempt+1);
+      return;
+    }
+    if (!net.started) netFail("error");
+  });
+}
+function joinRoom(rawCode){
+  unlockAudio();
+  if (net.active) return;
+  var code = String(rawCode||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if (code.length!==6){
+    net.status = "notfound"; renderRoomBox();
+    $("roomInput").focus();
+    return;
+  }
+  forceDuelMode();
+  net.active = true; net.role = "guest"; net.seat = 2; net.code = code; net.started = false;
+  setNetStatus("loading");
+  loadPeer(function(ok){
+    if (!net.active || net.role!=="guest") return;
+    if (!ok){ netFail("loadfail"); return; }
+    guestConnect(code);
+  });
+}
+function guestConnect(code){
+  setNetStatus("joining");
+  var peer;
+  try { peer = new Peer(undefined, { debug:0, config:iceConfig() }); }
+  catch(e){ netFail("error"); return; }
+  net.peer = peer;
+  net.joinTimer = setTimeout(function(){
+    if (net.active && !net.connected) netFail("notfound");
+  }, 16000);
+  peer.on("open", function(){
+    if (net.peer!==peer) return;
+    var conn = peer.connect(peerIdFor(code), { reliable:true });
+    setupConn(conn);
+  });
+  peer.on("disconnected", function(){
+    try { peer.reconnect(); } catch(e){}
+  });
+  peer.on("error", function(err){
+    if (net.peer!==peer || net.connected) return;
+    netFail(err && err.type==="peer-unavailable" ? "notfound" : "error");
+  });
+}
+function setupConn(conn){
+  net.conn = conn;
+  conn.on("open", function(){
+    if (net.conn!==conn) return;
+    net.connected = true;
+    net.lastSeen = Date.now();
+    if (net.joinTimer){ clearTimeout(net.joinTimer); net.joinTimer = null; }
+    if (net.role==="guest"){
+      netSend({ t:"hello" });
+    } else {
+      hostStartOrSync();
+    }
+    renderRoomBox(); renderNetBar();
+    if (S && net.started && !$("game").classList.contains("hidden")){
+      renderAll(); setStatus(turnStatus());
+    }
+  });
+  conn.on("data", function(msg){
+    if (net.conn!==conn || !msg || !msg.t) return;
+    var wasOff = net.started && !net.connected;
+    net.lastSeen = Date.now();
+    net.connected = true;
+    if (wasOff && S && !$("game").classList.contains("hidden")){
+      addChat({ sys:"netback" }); renderAll(); setStatus(turnStatus());
+    }
+    handleNetMsg(msg);
+  });
+  var onGone = function(){
+    if (net.conn!==conn) return;
+    var wasConnected = net.connected;
+    net.connected = false;
+    if (!net.started && net.role==="guest"){
+      netFail("notfound");
+      return;
+    }
+    if (net.started && wasConnected && S && !$("game").classList.contains("hidden")){
+      addChat({ sys:"netleave" });
+      renderAll();
+      netNotice();
+      playSound("mate");
+    }
+    renderRoomBox(); renderNetBar();
+  };
+  conn.on("close", onGone);
+  conn.on("error", onGone);
+}
+function hostStartOrSync(){
+  if (net.started && S){
+    netSend({ t:"start", mapId:S.map.id, time:ui.time, state:serializeNetState() });
+    addChat({ sys:"netback" });
+    renderAll(); setStatus(turnStatus());
+    return;
+  }
+  var map = mapById(ui.mapId);
+  if (map.random){
+    var pool = mapPool().filter(function(m){ return !m.random; });
+    map = pool[Math.floor(Math.random()*pool.length)];
+  }
+  net.started = true;
+  netSend({ t:"start", mapId:map.id, time:ui.time, state:null });
+  enterGame(map);
+}
+function serializeNetState(){
+  return {
+    board:S.board, turn:S.turn, alive:S.alive, scores:S.scores,
+    capturedBy:S.capturedBy, log:S.log, chat:S.chat, lastMove:S.lastMove,
+    over:S.over, result:S.result, clocks:S.clocks, think:S.think,
+    moveNo:S.moveNo, lastFrom:S.lastFrom, quietPlies:S.quietPlies,
+    ply:S.ply, camps:S.camps, jungleKills:S.jungleKills, flash:S.flash
+  };
+}
+/* Peer-supplied state is untrusted: rebuild it from whitelisted fields
+   only, so nothing a room peer sends can reach innerHTML as markup. */
+function cleanInt(v, lo, hi, dflt){
+  v = Math.floor(Number(v));
+  if (!isFinite(v)) return dflt;
+  return Math.max(lo, Math.min(hi, v));
+}
+function validPieceType(t){ return typeof t==="string" && t.length===1 && "kqrbnp".indexOf(t)>=0; }
+function cleanPiece(pc){
+  if (!pc || typeof pc!=="object") return null;
+  var p = cleanInt(pc.p, 0, 4, -1);
+  if (p<0) return null;
+  if (p===4){
+    if (pc.kind!=="wolf" && pc.kind!=="dragon" && pc.kind!=="apple") return null;
+    return { p:4, t:"m", kind:pc.kind };
+  }
+  if (!validPieceType(pc.t)) return null;
+  return { p:p, t:pc.t, moved:!!pc.moved,
+           lv:cleanInt(pc.lv,0,2,0), ap:!!pc.ap };
+}
+function cleanCoordPair(v){
+  if (!Array.isArray(v) || v.length!==2) return null;
+  return [cleanInt(v[0],0,N-1,0), cleanInt(v[1],0,N-1,0)];
+}
+function sanitizeNetState(st){
+  if (!st || typeof st!=="object" || !Array.isArray(st.board)) return null;
+  var board = [];
+  for (var i=0;i<N*N;i++) board.push(cleanPiece(st.board[i]));
+  var numArr = function(a, lo, hi){
+    var out = [0,0,0,0];
+    if (Array.isArray(a)) for (var j=0;j<4;j++) out[j] = cleanInt(a[j],lo,hi,0);
+    return out;
+  };
+  var capArr = function(a){
+    var out = [[],[],[],[]];
+    if (Array.isArray(a)) for (var j=0;j<4;j++){
+      if (!Array.isArray(a[j])) continue;
+      out[j] = a[j].slice(0,40).map(cleanPiece).filter(function(x){ return x && x.p<4; });
+    }
+    return out;
+  };
+  var kindArr = function(a){
+    var out = [[],[],[],[]];
+    if (Array.isArray(a)) for (var j=0;j<4;j++){
+      if (!Array.isArray(a[j])) continue;
+      out[j] = a[j].slice(0,40).filter(function(k){
+        return k==="wolf"||k==="dragon"||k==="apple";
+      });
+    }
+    return out;
+  };
+  var log = [];
+  if (Array.isArray(st.log)) st.log.slice(-400).forEach(function(e){
+    if (!e || typeof e!=="object") return;
+    var p = cleanInt(e.p,0,4,-1); if (p<0) return;
+    if (e.sys){
+      if (e.kind==="elim" && ["checkmate","stalemate","resign","timeout"].indexOf(e.reason)>=0)
+        log.push({ p:p, sys:true, kind:"elim", reason:e.reason });
+      else if (e.kind==="respawn" && ["wolf","dragon","apple"].indexOf(e.monster)>=0)
+        log.push({ p:4, sys:true, kind:"respawn", monster:e.monster });
+      return;
+    }
+    if (e.kind!=="move" || !validPieceType(e.piece)) return;
+    log.push({ p:p, no:cleanInt(e.no,1,9999,1), kind:"move", piece:e.piece,
+      fr:cleanInt(e.fr,0,N-1,0), fc:cleanInt(e.fc,0,N-1,0),
+      tr:cleanInt(e.tr,0,N-1,0), tc:cleanInt(e.tc,0,N-1,0),
+      cap:validPieceType(e.cap) ? e.cap : null,
+      castle:!!e.castle,
+      monster:["wolf","dragon","apple"].indexOf(e.monster)>=0 ? e.monster : null,
+      shieldBreak:!!e.shieldBreak, lv:cleanInt(e.lv,0,2,0), ap:!!e.ap,
+      promo:["q","r","b","n"].indexOf(e.promo)>=0 ? e.promo : null });
+  });
+  var chat = [];
+  if (Array.isArray(st.chat)) st.chat.slice(-40).forEach(function(m){
+    if (!m || typeof m!=="object") return;
+    if (m.sys==="monster" && ["wolf","dragon","apple"].indexOf(m.kind)>=0
+        && validPieceType(m.piece))
+      chat.push({ sys:"monster", p:cleanInt(m.p,0,3,0), kind:m.kind, piece:m.piece,
+                  lv:cleanInt(m.lv,0,2,0), ap:!!m.ap });
+    else if (m.sys==="shield")
+      chat.push({ sys:"shield", p:cleanInt(m.p,0,3,0), tp:cleanInt(m.tp,0,3,0),
+                  tt:validPieceType(m.tt) ? m.tt : "p" });
+    else if (m.sys==="elim" && ["checkmate","stalemate","resign","timeout"].indexOf(m.reason)>=0)
+      chat.push({ sys:"elim", p:cleanInt(m.p,0,3,0), reason:m.reason });
+    else if (m.sys==="respawn" && ["wolf","dragon","apple"].indexOf(m.monster)>=0)
+      chat.push({ sys:"respawn", monster:m.monster });
+    else if (m.sys==="quiet40" || m.sys==="netleave" || m.sys==="netback")
+      chat.push({ sys:m.sys });
+    else if (m.sys==="open")
+      chat.push({ sys:"open", mapId:S.map.id, mode:"duel" });
+    else if (m.phraseIdx!==undefined)
+      chat.push({ who:cleanInt(m.who,0,3,0), phraseIdx:cleanInt(m.phraseIdx,0,5,0) });
+    else if (m.replyIdx!==undefined)
+      chat.push({ who:cleanInt(m.who,0,3,0), replyIdx:cleanInt(m.replyIdx,0,5,0) });
+    /* free-text chat entries from a peer are dropped, never rendered */
+  });
+  var camps = [];
+  if (Array.isArray(st.camps)) st.camps.slice(0,24).forEach(function(cp){
+    if (!cp || ["wolf","dragon","apple"].indexOf(cp.kind)<0) return;
+    camps.push({ r:cleanInt(cp.r,0,N-1,0), c:cleanInt(cp.c,0,N-1,0), kind:cp.kind,
+                 alive:!!cp.alive, respawnAt:cleanInt(cp.respawnAt,0,100000,0) });
+  });
+  var lm = null;
+  if (st.lastMove && typeof st.lastMove==="object")
+    lm = { fr:cleanInt(st.lastMove.fr,0,N-1,0), fc:cleanInt(st.lastMove.fc,0,N-1,0),
+           tr:cleanInt(st.lastMove.tr,0,N-1,0), tc:cleanInt(st.lastMove.tc,0,N-1,0) };
+  return {
+    board:board,
+    turn:(st.turn===2 ? 2 : 0),
+    alive:[0,1,2,3].map(function(j){ return !!(Array.isArray(st.alive) && st.alive[j]); }),
+    scores:numArr(st.scores,-999,9999),
+    capturedBy:capArr(st.capturedBy),
+    log:log, chat:chat, lastMove:lm,
+    over:!!st.over,
+    result:(st.result===0||st.result===2) ? st.result : null,
+    clocks:numArr(st.clocks,0,86400), think:numArr(st.think,0,86400),
+    moveNo:cleanInt(st.moveNo,1,9999,1),
+    lastFrom:[0,1,2,3].map(function(j){
+      return Array.isArray(st.lastFrom) ? cleanCoordPair(st.lastFrom[j]) : null;
+    }),
+    quietPlies:cleanInt(st.quietPlies,0,100000,0),
+    ply:cleanInt(st.ply,0,100000,0),
+    camps:camps, jungleKills:kindArr(st.jungleKills), flash:null
+  };
+}
+function applyNetState(raw){
+  var st = sanitizeNetState(raw);
+  if (!st) return;
+  S.board=st.board; S.turn=st.turn; S.alive=st.alive; S.scores=st.scores;
+  S.capturedBy=st.capturedBy; S.log=st.log; S.chat=st.chat||[];
+  S.lastMove=st.lastMove; S.over=st.over; S.result=st.result;
+  S.clocks=st.clocks; S.think=st.think||[0,0,0,0]; S.moveNo=st.moveNo;
+  S.lastFrom=st.lastFrom||[null,null,null,null];
+  S.quietPlies=st.quietPlies||0; S.ply=st.ply||0;
+  S.camps=st.camps||S.camps; S.jungleKills=st.jungleKills||[[],[],[],[]];
+  S.flash=st.flash||null; S.history=[]; S.counted=true;
+  S.userDead = !S.alive[mySeat()];
+  ui.selected = null; ui.hintMove = null; ui.busy = false;
+  renderAll();
+  if (S.over) finishGame(true);
+  else { hideOverlay(); setStatus(turnStatus()); }
+}
+function netRematch(){
+  if (!net.connected){ netNotice(); return; }
+  netSend({ t:"rematch" });
+  startNetRematch();
+}
+function startNetRematch(){
+  hideOverlay();
+  net.restartArm = false;
+  newGame(S.map);
+  addChat({ sys:"open", mapId:S.map.id, mode:"duel" });
+  renderPanel();
+  playSound("start");
+}
+function handleNetMsg(msg){
+  switch(msg.t){
+    case "ping": netSend({ t:"pong" }); return;
+    case "pong": return;
+    case "hello": return;
+    case "full": netFail("full"); return;
+    case "leave":
+      net.connected = false;
+      if (net.started && S && !$("game").classList.contains("hidden")){
+        addChat({ sys:"netleave" }); renderAll(); netNotice();
+      }
+      renderRoomBox(); renderNetBar();
+      return;
+    case "start": {
+      if (net.role!=="guest") return;
+      if (!DUEL_MAPS.some(function(m){ return m.id===msg.mapId && !m.random; })) return;
+      ui.mode = "duel"; syncSeg("modeSeg","duel");
+      ui.time = [0,300,600].indexOf(msg.time)>=0 ? msg.time : 0;
+      syncSeg("timeSeg", ui.time);
+      ui.mapId = msg.mapId;
+      if (!net.started){
+        net.started = true;
+        enterGame(mapById(msg.mapId));
+      }
+      if (msg.state) applyNetState(msg.state);
+      renderNetBar();
+      return;
+    }
+    case "state":
+      if (S && msg.state) applyNetState(msg.state);
+      return;
+    case "sync-request":
+      if (net.role==="host" && S)
+        netSend({ t:"state", state:serializeNetState() });
+      return;
+    case "move": {
+      if (!S || S.over || S.turn!==oppSeat()) return;
+      var moves = legalMoves(S.board,S.map,oppSeat());
+      var m = null;
+      for (var i=0;i<moves.length;i++){
+        if (moves[i].fr===msg.fr && moves[i].fc===msg.fc
+            && moves[i].tr===msg.tr && moves[i].tc===msg.tc){ m = moves[i]; break; }
+      }
+      if (!m){
+        if (net.role==="guest") netSend({ t:"sync-request" });
+        else netSend({ t:"state", state:serializeNetState() });
+        return;
+      }
+      doMove(m, msg.promo||undefined, true);
+      if (msg.clocks) S.clocks = msg.clocks;
+      if (msg.think) S.think = msg.think;
+      renderSeats();
+      return;
+    }
+    case "resign":
+      if (!S || S.over) return;
+      snapshot();
+      eliminate(oppSeat(),"resign",null);
+      renderAll();
+      return;
+    case "timeout":
+      if (!S || S.over || net.role!=="guest") return;
+      if (msg.p!==0 && msg.p!==2) return;
+      snapshot();
+      eliminate(msg.p,"timeout",null);
+      if (!S.over){ advanceTurn(msg.p,null); }
+      renderAll();
+      return;
+    case "phrase":
+      if (!S) return;
+      var pIdx = cleanInt(msg.idx,0,phraseList().length-1,0);
+      bubble(oppSeat(), phraseList()[pIdx]||"");
+      addChat({ who:oppSeat(), phraseIdx:pIdx });
+      renderPanel();
+      return;
+    case "rematch":
+      if (!S) return;
+      startNetRematch();
+      return;
+  }
+}
+setInterval(function(){
+  if (!net.active || !net.conn || !net.conn.open) return;
+  netSend({ t:"ping" });
+  if (net.started && net.connected && Date.now()-net.lastSeen>22000){
+    net.connected = false;
+    renderNetBar();
+    if (S && !$("game").classList.contains("hidden")) setStatus(turnStatus());
+  }
+}, 5000);
+$("roomCreate").addEventListener("click", createRoom);
+$("roomJoin").addEventListener("click", function(){ joinRoom($("roomInput").value); });
+$("roomInput").addEventListener("keydown", function(e){
+  if (e.key==="Enter") joinRoom($("roomInput").value);
+});
+$("roomCopy").addEventListener("click", function(){ copyRoomCode(this); });
+(function(){
+  try {
+    var code = new URLSearchParams(location.search).get("room");
+    if (code){
+      $("roomInput").value = code.toUpperCase().slice(0,6);
+      setTimeout(function(){ joinRoom(code); }, 500);
+    }
+  } catch(e){}
+})();
+renderRoomBox();
+
 /* clocks */
 setInterval(function(){
   if (!S || S.over) return;
@@ -3100,8 +3839,10 @@ setInterval(function(){
   S.clocks[S.turn] -= 0.25;
   if (S.clocks[S.turn]<=0){
     S.clocks[S.turn]=0;
+    if (net.active && net.role!=="host"){ renderSeats(); return; }
     var p = S.turn;
     eliminate(p,"timeout",null);
+    if (net.active) netSend({ t:"timeout", p:p });
     if (!S.over){ advanceTurn(p,null); renderAll(); maybeAI(); }
     else renderAll();
     return;
