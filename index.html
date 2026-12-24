@@ -4110,8 +4110,7 @@ function botPersonas(bot){
      who is seated (peopleOverride) so every hall shows the same
      two robots; the leader uses its local pool. */
   if (bot.peopleOverride)
-    return [bot.peopleOverride[0] || null, null,
-            bot.peopleOverride[2] || null, null];
+    return [0,1,2,3].map(function(f){ return bot.peopleOverride[f] || null; });
   var slots = botSeatSlots(bot);
   if (bot.size===2)
     return [bot.people[slots[0]], null, bot.people[slots[1]], null];
@@ -4184,6 +4183,10 @@ function syncBotTables(){
     t.mapId = bot.mapId;
     if (bot.human) return; /* human seated: seats/status owned by the game */
     if (botRemoteLed(bot) && t.serverStatus) return; /* server owns seats */
+    /* a real human in a chair (server seat) is never overwritten
+       by the league personas */
+    if (t.seats.some(function(seat){ return seat.occ && seat.occ.human; }))
+      return;
     var ps = botPersonas(bot);
     t.status = "playing";
     t.seats.forEach(function(seat){ seat.occ = ps[seat.faction]; });
@@ -4704,6 +4707,11 @@ function hallFilterMatch(t){
 function renderHall(){
   var grid = $("hallGrid"); if (!grid) return;
   syncExtraTables();
+  /* league seats are re-seated before every paint, so a server hall
+     snapshot that lists a league table as an ordinary empty table
+     (the 4-player league tables are not server-led) can never leave
+     a "League live" table showing four empty seats */
+  syncBotTables();
   var gridScroll = grid.scrollTop;
   Array.prototype.forEach.call($("hallFilter").querySelectorAll("button"),function(b){
     var f = b.getAttribute("data-f");
@@ -5662,7 +5670,7 @@ function serverSeatOcc(st, s, me){
     if (s.name)
       return { zh:cleanName(s.name), en:cleanName(s.name),
                rating:s.rating||1200, piece:"n", c1:"#3b8be0", c2:"#1d4e79" };
-    var bot = botLeague[botKey(2,st.no)];
+    var bot = botLeague[botKey(st.size,st.no)];
     if (bot){
       var ps = botPersonas(bot);
       if (ps[s.faction] && !ps[s.faction].human) return ps[s.faction];
@@ -5699,19 +5707,47 @@ function applyServerHall(tables, me){
       if (occ && occ.me) mySeatIx = ix;
       return { pos:s.pos, faction:s.faction, occ:occ };
     });
+    /* The 4-player league tables (2, 7, 10) run locally in each
+       browser — only the 2-player league tables 2 & 7 are led
+       through the server — so the server floor lists them as
+       ordinary empty tables. Never let that snapshot clear the
+       robots out of their chairs: refill the seats from the local
+       league (unless a real human is sitting there). */
+    var localBot = botLeague[botKey(st.size, st.no)];
+    var localBotLive = !!(localBot && !st.bot && !localBot.human
+      && !seats.some(function(s){ return s.occ && s.occ.human; }));
+    if (localBotLive){
+      var personas = botPersonas(localBot);
+      seats.forEach(function(s){
+        if (!s.occ) s.occ = personas[s.faction] || null;
+      });
+    }
     sigParts.push(st.id + ":" + st.status + ":" + t.spectators + ":"
       + seats.map(function(s){
           return s.occ ? (s.occ.me ? "me" : s.occ.human ? s.occ.name : s.occ.en) : "-";
         }).join(",")
       + (st.botMeta ? ":" + st.botMeta.phase + ":" + st.botMeta.round : ""));
     if (st.bot){
-      var bot = botLeague[botKey(2,st.no)];
+      var bot = botLeague[botKey(st.size,st.no)];
       if (bot && st.botMeta)
         applyBotMeta(bot, st.botMeta, !SiguoSync.isBotLeader(st.no));
       t.status = "playing";
       t.seats = seats;
       if (mySeatIx>=0){ hallSeatedId = t.id; SYNC.myBotNo = st.no; }
       else if (SYNC.myBotNo===st.no && !(bot && bot.human)) SYNC.myBotNo = null;
+      return;
+    }
+    if (localBotLive){
+      /* local league table: robots stay seated and playing; the
+         server row only proves no human has taken the table */
+      t.bot = true;
+      t.mode = localBot.mode;
+      t.mapId = localBot.mapId;
+      t.time = 0;
+      t.diff = localBot.diff;
+      t.status = "playing";
+      t.seats = seats;
+      t.hosting = false;
       return;
     }
     if (mySeatIx>=0){
@@ -6002,17 +6038,18 @@ function applyBotMeta(bot, meta, remote){
     if (typeof meta.winsText==="string")
       bot.winsText = meta.winsText.replace(/[^0-9:·]/g,"").slice(0,24);
     var override = {};
-    [0,2].forEach(function(f){
+    [0,1,2,3].forEach(function(f){
       var per = meta.people && cleanPersona(meta.people[f]);
       if (per) override[f] = per;
     });
     if (meta.human && typeof meta.human==="object"){
-      var hf = meta.human.faction===2 ? 2 : 0;
+      var hf = [0,1,2,3].indexOf(meta.human.faction)>=0
+        ? meta.human.faction : 0;
       override[hf] = { human:true, name:cleanName(meta.human.name),
                        rating:1200, me:meta.human.playerId===SYNC.me,
                        playerId:meta.human.playerId };
     }
-    if (override[0] || override[2]) bot.peopleOverride = override;
+    if (Object.keys(override).length) bot.peopleOverride = override;
   }
 }
 function applyStateToBot(bot, raw){
