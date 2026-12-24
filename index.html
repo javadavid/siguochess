@@ -1295,6 +1295,43 @@
     .newtable-pop .map-row .thumb{width:42px;height:42px;}
     .newtable-pop .opt-row .lab{width:66px;flex:none;}
   }
+
+  /* ================= grey until the game starts (QQ hall) =================
+     A table whose game has not started — empty, someone waiting, AI
+     still taking seats, or just finished — has a grey tabletop: the
+     mini board is desaturated and faded under brushed streaks, the
+     size badge goes grey and the card flattens. People already seated
+     keep their colours, like the avatars around a grey QQ table.
+     Once the game is live (ready / playing) the table is full colour.
+     Hovering an idle table lets a little colour back in as a preview. */
+  .ht-center{transition:filter .25s ease,box-shadow .25s ease;}
+  .ht-board{transition:opacity .25s ease;}
+  .hall-table.idle{background:linear-gradient(180deg,rgba(255,255,255,.026),rgba(255,255,255,.008));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 24px rgba(0,0,0,.26);}
+  .hall-table.idle.open:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 18px 36px rgba(0,0,0,.38);}
+  .hall-table.idle.seated{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),
+    0 0 0 2px rgba(129,182,76,.75),0 22px 48px rgba(0,0,0,.45);}
+  .hall-table.idle .ht-no{color:#b6b1a7;}
+  .hall-table.idle .ht-size,.hall-table.idle .ht-size.quad{background:#5b5852;color:#ddd9d0;}
+  .hall-table.idle .ht-center{filter:grayscale(1) brightness(.86) contrast(.94);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(0,0,0,.45),
+      inset 0 0 26px rgba(0,0,0,.4),0 8px 18px rgba(0,0,0,.34);}
+  .hall-table.idle .ht-center::after{content:"";position:absolute;inset:0;z-index:1;
+    border-radius:inherit;pointer-events:none;
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 2px,transparent 2px 5px),
+      linear-gradient(160deg,rgba(210,210,205,.16),rgba(120,120,116,.1) 55%,rgba(70,70,68,.18));}
+  .hall-table.idle .ht-board{opacity:.34;}
+  .hall-table.idle .ht-vs{color:#cfcfc9;}
+  .hall-table.idle .ht-foot .need{color:#a9b79b;}
+  .hall-table.idle.open:hover .ht-center,
+  .hall-table.idle.open:focus-within .ht-center{filter:grayscale(.25) brightness(.98);}
+  .hall-table.idle.open:hover .ht-board,
+  .hall-table.idle.open:focus-within .ht-board{opacity:.8;}
+  .hall-table.playing{opacity:1;}
+  .hall-table.live .ht-center{filter:none;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(0,0,0,.4),
+      inset 0 0 26px rgba(0,0,0,.32),0 12px 28px rgba(0,0,0,.46),
+      0 0 22px rgba(224,170,34,.16);}
 </style>
 </head>
 <body>
@@ -3738,8 +3775,13 @@ function renderHall(){
            + "<span class='need'>"+(empty===t.size
                ? L("坐下等人","Sit & wait")
                : L("还差 "+empty+" 人",empty+(empty===1?" seat":" seats")+" open"))+"</span>";
+    /* grey tabletop until the game actually starts; full colour once
+       it is ready / live — empty, waiting and finished stay grey */
+    var live = t.status==="playing" || t.status==="ready"
+            || !!(remote && remote.started);
     return "<article class='hall-table"+(t.size===4?" quad":"")
       + ((t.status==="playing" || (remote && remote.started)) && !seatedHere ? " playing" : " open")
+      + (live ? " live" : " idle")
       + (seatedHere?" seated":"")
       + "' id='hallTable"+t.id+"'>"
       + "<div class='ht-head'><span class='ht-no'>"+L(t.no+" 号桌","Table "+t.no)+"</span>"
