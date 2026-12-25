@@ -1389,6 +1389,38 @@
     box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(0,0,0,.4),
       inset 0 0 26px rgba(0,0,0,.32),0 12px 28px rgba(0,0,0,.46),
       0 0 22px rgba(224,170,34,.16);}
+  /* ================= Bughouse map: partner reserve / drops ================= */
+  .theme-bughouse{--sq-l:#eee3cb;--sq-d:#a98a5f;}
+  .reserve-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    margin-top:9px;padding:7px 10px;border-radius:12px;min-height:52px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 10px 24px rgba(0,0,0,.28);}
+  .reserve-bar.hidden{display:none;}
+  .reserve-bar .rb-lab{font-size:12.5px;font-weight:800;color:#ffd98a;white-space:nowrap;}
+  .reserve-bar .rb-hint{font-size:12px;color:var(--ink3);line-height:1.45;flex:1;min-width:120px;}
+  .reserve-bar .rb-pieces{display:flex;gap:5px;flex-wrap:wrap;align-items:center;}
+  .rb-piece{position:relative;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;
+    background:rgba(0,0,0,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.09);padding:3px;}
+  .rb-piece svg{display:block;width:32px;height:32px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45));}
+  .rb-piece .n{position:absolute;right:2px;bottom:1px;font-size:10.5px;font-weight:900;color:#fff;
+    text-shadow:0 1px 3px rgba(0,0,0,.8);font-variant-numeric:tabular-nums;}
+  button.rb-piece{cursor:pointer;}
+  button.rb-piece:hover{filter:brightness(1.18);}
+  button.rb-piece.sel{background:rgba(129,182,76,.34);
+    box-shadow:inset 0 0 0 2px var(--green),0 0 14px rgba(129,182,76,.4);}
+  button.rb-piece:disabled{opacity:.55;cursor:default;}
+  .rb-empty{font-size:12.5px;color:var(--ink3);}
+  .rb-mate{font-size:12px;color:var(--ink3);white-space:nowrap;}
+  .rb-mate b{color:var(--ink2);}
+  #board .sq.drop-hint{cursor:pointer;}
+  #board .sq .hint.drop-dot{background:rgba(224,170,34,.55);
+    box-shadow:0 0 0 2px rgba(255,240,200,.5);}
+  @media (max-width:900px){
+    .reserve-bar{margin:7px 8px 0;padding:6px 8px;min-height:48px;}
+    .rb-piece{width:38px;height:38px;}
+    .rb-piece svg{width:29px;height:29px;}
+    .reserve-bar .rb-hint{display:none;}
+  }
 </style>
 </head>
 <body>
@@ -1504,6 +1536,7 @@
             <button class="btn" id="reviewResult" style="flex:none;padding:7px 16px">Result</button>
           </div>
         </div>
+        <div class="reserve-bar hidden" id="reserveBar" aria-live="polite"></div>
         <div class="seat seat-bottom" id="seatBottom"></div>
         <div class="play-foot" id="playFoot">
           <div class="status" id="status" role="status" aria-live="polite"></div>
@@ -2106,10 +2139,19 @@ var MAPS = [
     throne:cellSet([[5,5],[8,8]]),
     plaza:(function(){ var t={}; rect(t,5,8,5,8); return t; })(),
     legend:[["throne","王座 · 兵到此升变"],["plaza","广场"]] },
+  { id:"bughouse", bughouse:true, camps:[[5,5,"wolf"],[8,8,"wolf"],[5,8,"apple"],[8,5,"apple"]],
+    name:"Bughouse 传子屋", tags:["吃子传队友","空降落子","2v2 首选","★ 新图"], hot:true,
+    trait:"你吃掉的子，队友能空降回棋盘", pace:"快攻", contact:"约第 2 轮",
+    stats:{pace:5, open:4, terrain:2}, terrainLabel:"传子规则 + 中央广场",
+    desc:"Bughouse 玩法搬进四国棋：2v2 组队时，你吃掉的敌子不会消失——它变色传进对家队友的备子区；队友轮到时可以不走棋，把备子直接空降到任意空格（兵不能空降到边缘升变区，升变过的子被吃只传回一个兵）。混战时吃子进自己的备子区。中央广场四角是水果，广场边四根石柱挡长线。吃子就是给队友送弹药，配合越默契，空降将军越突然。",
+    mask:maskCut(3), inset:0, throne:null, wallKind:"pillar",
+    walls:cellSet([[4,6],[6,9],[9,7],[7,4]]),
+    plaza:(function(){ var t={}; rect(t,5,8,5,8); return t; })(),
+    legend:[["plaza","中央广场"],["pillar","石柱 · 不可穿越"]] },
   { id:"random", camps:[], name:"随机地图", tags:["惊喜","全图池"],
-    trait:"从八张图里随机抽一张", pace:"看运气", contact:"看抽中",
+    trait:"从九张图里随机抽一张", pace:"看运气", contact:"看抽中",
     stats:{pace:3, open:3, terrain:3}, terrainLabel:"随机",
-    desc:"从上面八张图里随机抽一张开局，专治只会一张图。抽到哪张，临场再想打法。",
+    desc:"从上面九张图里随机抽一张开局，专治只会一张图。抽到哪张，临场再想打法。",
     mask:maskCut(3), walls:{}, inset:0, throne:null, wallKind:null, legend:[], random:true }
 ];
 
@@ -2227,7 +2269,7 @@ var S = null; /* game state */
 var ui = { mapId:"duel-river", mode:"duel", diff:"normal", time:0,
            lang:(function(){ try{ return new URLSearchParams(location.search).get("lang")==="zh" ? "zh" : "en"; }catch(e){ return "en"; } })(),
            overlayKind:null,
-           selected:null, legalCache:[], busy:false, resignArm:false,
+           selected:null, dropSel:null, legalCache:[], busy:false, resignArm:false,
            rating:1200, wins:0, losses:0, sound:true, fastAI:false,
            hintMove:null, bubbles:{}, suppressClick:false,
            seat:0, names:[null,null,null,null], ratings:[null,null,null,null],
@@ -2381,10 +2423,15 @@ var MAP_EN = {
     terrainLabel:"Twin thrones + plaza",
     legend:["Throne · pawns promote here","Plaza"],
     desc:"Two thrones stand on opposite corners of the plaza; any pawn stepping on either promotes instantly. Every army is equally near one throne and equally far from the other: race for yours, or go and block theirs? A small strawberry waits on each remaining corner." },
+  "bughouse":{ name:"Bughouse", tags:["Captures feed your partner","Drop pieces","Best in 2v2","★ New"],
+    trait:"Pieces you capture drop back in for your partner", pace:"Blitz", contact:"~Round 2",
+    terrainLabel:"Bughouse drops + centre plaza",
+    legend:["Centre plaza","Pillar · impassable"],
+    desc:"Bughouse rules on the four-player board: in 2v2, a piece you capture does not leave the game — it changes colour and lands in your partner's reserve across the board. On their turn they may drop a reserve piece onto any empty square instead of moving (pawns cannot drop on the edge promotion zones, and a captured promoted piece returns as a pawn). In free-for-all, captures feed your own reserve. Fruit waits on the plaza corners; four pillars guard its edges. Every capture is ammunition for your partner — drop-checks come out of nowhere." },
   "random":{ name:"Random Map", tags:["Surprise","Full pool"],
-    trait:"Drawn at random from the eight maps", pace:"Luck", contact:"Depends",
+    trait:"Drawn at random from the nine maps", pace:"Luck", contact:"Depends",
     terrainLabel:"Random", legend:[],
-    desc:"One of the eight maps above, drawn at random — for players who only know one map. Adapt your plan to whatever comes up." },
+    desc:"One of the nine maps above, drawn at random — for players who only know one map. Adapt your plan to whatever comes up." },
   "duel-classic":{ name:"Classic Duel", tags:["Standard","10×10","Fundamentals"],
     trait:"10×10 board, an extra file on each flank", pace:"Medium", contact:"~Round 3",
     terrainLabel:"Centre plaza", legend:["Centre plaza · the high ground"],
@@ -2468,6 +2515,7 @@ function newGame(map){
     map: map, board: startPos(map), turn: 0, mode: ui.mode,
     alive: ui.mode==="duel" ? [true,false,true,false] : [true,true,true,true],
     scores: [0,0,0,0], capturedBy: [[],[],[],[]],
+    reserve: [[],[],[],[]], /* bughouse: captured pieces waiting to drop */
     log: [], chat: [], lastMove: null, over: false, result: null,
     clocks: [ui.time,ui.time,ui.time,ui.time], think: [0,0,0,0], history: [],
     moveNo: 1, startedAt: Date.now(), userDead: false, counted: false,
@@ -2669,8 +2717,50 @@ function inCheck(board,map,p){
   var k = kingPos(board,p); if (!k) return false;
   return attackedByOpponent(board,map,k[0],k[1],p);
 }
+/* ---- Bughouse drops ----
+   On the bughouse map a capture feeds a reserve: in 2v2 the piece
+   changes colour and goes to the partner across the board, in
+   free-for-all it goes to the capturer. The owner may spend a turn
+   dropping a reserve piece onto any empty playable square. Pawns
+   may not drop on any edge promotion zone; a captured promoted
+   piece comes back as a pawn. */
+function isBughouseMap(map){ return !!(map && map.bughouse); }
+function reserveOwner(p){ return ui.mode==="teams" ? (p+2)%4 : p; }
+function dropMoves(board,map,p,reserve){
+  if (!isBughouseMap(map) || !reserve || !reserve[p] || !reserve[p].length) return [];
+  var types = {};
+  reserve[p].forEach(function(t){ if (t!=="k") types[t] = true; });
+  var out = [];
+  Object.keys(types).forEach(function(t){
+    for (var r=0;r<N;r++) for (var c=0;c<N;c++){
+      if (!playable(map,r,c) || pieceAt(board,r,c)) continue;
+      if (t==="p" && (r<=2 || r>=11 || c<=2 || c>=11)) continue;
+      out.push({ fr:-1, fc:-1, tr:r, tc:c, capture:null, drop:t, p:p });
+    }
+  });
+  return out;
+}
+function reserveAfter(board,map,p,m,reserve){
+  /* reserve as it stands after move m by p (for mate checks / AI) */
+  if (!reserve) return reserve;
+  var next = reserve.map(function(a){ return a.slice(); });
+  if (m.drop){
+    var ix = next[p].indexOf(m.drop);
+    if (ix>=0) next[p].splice(ix,1);
+  } else if (isBughouseMap(map) && m.capture && !isMonster(m.capture)
+             && !(m.capture.lv>=2)){
+    next[reserveOwner(p)].push(m.capture.promo ? "p" : m.capture.t);
+  }
+  return next;
+}
 function applyOnBoard(board,m,promoType){
   var nb = board.slice();
+  if (m.drop){
+    /* the dropping player is stamped on the move when it is made;
+       legal-move generation passes it through m.p */
+    nb[m.tr*N+m.tc] = { p:(m.p!==undefined? m.p : S.turn), t:m.drop, moved:true, lv:0, ap:false };
+    return nb;
+  }
   var pc = nb[m.fr*N+m.fc];
   var target = nb[m.tr*N+m.tc];
   if (target && target.p<=3 && target.lv>=2 && isOpponent(pc.p,target.p)){
@@ -2685,7 +2775,8 @@ function applyOnBoard(board,m,promoType){
     if (MONSTERS[target.kind].bishop) ap = true;
   }
   var newType = m.promote ? (promoType||"q") : pc.t;
-  nb[m.tr*N+m.tc] = { p:pc.p, t:newType, moved:true, lv:lv, ap:ap };
+  nb[m.tr*N+m.tc] = { p:pc.p, t:newType, moved:true, lv:lv, ap:ap,
+                      promo: !!(m.promote || pc.promo) };
   if (m.castle){
     var rook = nb[m.castle.rr*N+m.castle.rc];
     nb[m.castle.rr*N+m.castle.rc] = null;
@@ -2693,7 +2784,7 @@ function applyOnBoard(board,m,promoType){
   }
   return nb;
 }
-function legalMoves(board,map,p){
+function legalMoves(board,map,p,reserve){
   var out = [];
   for (var r=0;r<N;r++) for (var c=0;c<N;c++){
     var pc = pieceAt(board,r,c);
@@ -2702,6 +2793,13 @@ function legalMoves(board,map,p){
     for (var i=0;i<ms.length;i++){
       var nb = applyOnBoard(board,ms[i]);
       if (!inCheck(nb,map,p)) out.push(ms[i]);
+    }
+  }
+  if (reserve){
+    var drops = dropMoves(board,map,p,reserve);
+    for (var j=0;j<drops.length;j++){
+      var db = applyOnBoard(board,drops[j]);
+      if (!inCheck(db,map,p)) out.push(drops[j]);
     }
   }
   return out;
@@ -2731,22 +2829,29 @@ function captureGain(board,m){
 }
 function evalMove(board,map,p,m){
   var score = Math.random()*14;
-  var pc = pieceAt(board,m.fr,m.fc);
+  var pc = m.drop ? { p:p, t:m.drop, moved:true, lv:0, ap:false }
+                  : pieceAt(board,m.fr,m.fc);
   if (m.capture) score += captureGain(board,m)*1.15 + (m.capture.t==="p"?0:18);
+  /* bughouse: a capture also arms the reserve owner, and a drop puts
+     a whole new piece on the board (worth less than its face value —
+     the reserve piece was already an asset in hand) */
+  if (isBughouseMap(map) && m.capture && !isMonster(m.capture) && !(m.capture.lv>=2))
+    score += (m.capture.promo ? VALUE.p : VALUE[m.capture.t]) * 0.38;
+  if (m.drop) score += VALUE[m.drop]*0.24 + 18;
   /* no shuffling back to where this piece just came from */
   var prev = S.lastFrom && S.lastFrom[p];
-  if (prev && !m.capture && m.tr===prev[0] && m.tc===prev[1]) score -= 150;
+  if (prev && !m.capture && !m.drop && m.tr===prev[0] && m.tc===prev[1]) score -= 150;
   if (m.promote) score += 820;
   if (m.castle) score += 55;
   /* pawn advance + centre */
   if (pc.t==="p"){
     var d = PLAYERS[p].dir;
-    score += ((m.tr-m.fr)*d[0] + (m.tc-m.fc)*d[1]) * 11;
+    if (!m.drop) score += ((m.tr-m.fr)*d[0] + (m.tc-m.fc)*d[1]) * 11;
     var prog = p===0? 12-m.tr : p===2? m.tr-1 : p===1? m.tc-1 : 12-m.tc;
     score += Math.max(0,prog-3)*14;
   }
   /* push toward the enemy side; bridges/gates/plaza are worth taking */
-  if (pc.t!=="k" && pc.t!=="p"){
+  if (!m.drop && pc.t!=="k" && pc.t!=="p"){
     var fd = PLAYERS[p].dir;
     score += ((m.tr-m.fr)*fd[0] + (m.tc-m.fc)*fd[1]) * 5;
   }
@@ -2761,7 +2866,7 @@ function evalMove(board,map,p,m){
   var nb = applyOnBoard(board,m);
   /* checks delivered */
   var oppAlive = [0,1,2,3].filter(function(q){ return S.alive[q] && isOpponent(p,q); });
-  oppAlive.forEach(function(q){ if (inCheck(nb,map,q)) score += 95; });
+  oppAlive.forEach(function(q){ if (inCheck(nb,map,q)) score += m.drop ? 190 : 95; });
   /* pressure: enemy pieces now under attack, and heat around enemy kings.
      Background league tables (ui.botSim) skip this scan and the mate
      search below: five tables stepping in the hall must never jank it,
@@ -2798,15 +2903,44 @@ function evalMove(board,map,p,m){
   /* mate / stalemate on the next player is decisive */
   var nxt = nextAlive(p);
   if (!ui.botSim && nxt!==null && isOpponent(p,nxt)){
-    if (legalMoves(nb,map,nxt).length===0){
+    if (legalMoves(nb,map,nxt,reserveAfter(board,map,p,m,S.reserve)).length===0){
       score += inCheck(nb,map,nxt) ? 60000 : 9000;
     }
   }
   return score;
 }
 function aiChoose(p){
-  var moves = legalMoves(S.board,S.map,p);
+  var moves = legalMoves(S.board,S.map,p,S.reserve);
   if (!moves.length) return null;
+  /* bughouse drops can number in the hundreds: keep only the most
+     promising squares (checks, near an enemy king, central, defended)
+     for the full evaluation so a robot turn never stalls the table */
+  var dropList = moves.filter(function(m){ return m.drop; });
+  if (dropList.length > 28){
+    var kings = [0,1,2,3].filter(function(q){
+      return S.alive[q] && isOpponent(p,q);
+    }).map(function(q){ return kingPos(S.board,q); }).filter(Boolean);
+    dropList.forEach(function(m){
+      var nb = applyOnBoard(S.board,m), s = VALUE[m.drop]*0.3;
+      kings.forEach(function(k){
+        var dist = Math.abs(m.tr-k[0]) + Math.abs(m.tc-k[1]);
+        s += Math.max(0, 10-dist)*16;
+      });
+      [0,1,2,3].forEach(function(q){
+        if (S.alive[q] && isOpponent(p,q) && inCheck(nb,S.map,q)) s += 420;
+      });
+      s -= (Math.abs(m.tr-6.5)+Math.abs(m.tc-6.5))*7;
+      if (squareAttacked(nb,S.map,m.tr,m.tc,function(x){ return isOpponent(x.p,p); }))
+        s -= VALUE[m.drop]*0.45;
+      m._pre = s;
+    });
+    dropList.sort(function(a,b){ return b._pre-a._pre; });
+    var keep = {};
+    dropList.slice(0,28).forEach(function(m){ keep[m.drop+"@"+m.tr+","+m.tc] = true; });
+    moves = moves.filter(function(m){
+      return !m.drop || keep[m.drop+"@"+m.tr+","+m.tc];
+    });
+  }
   var scored = moves.map(function(m){ return { m:m, s:evalMove(S.board,S.map,p,m) }; });
   if (ui.diff==="hard"){
     /* subtract the next opponent's best reply gain (1 extra ply) */
@@ -2814,7 +2948,7 @@ function aiChoose(p){
     if (nxt!==null && isOpponent(p,nxt)){
       scored.forEach(function(x){
         var nb = applyOnBoard(S.board,x.m);
-        var replies = legalMoves(nb,S.map,nxt);
+        var replies = legalMoves(nb,S.map,nxt,reserveAfter(S.board,S.map,p,x.m,S.reserve));
         var best = 0;
         replies.forEach(function(rm){
           var g = rm.capture ? captureGain(nb,rm) : 0;
@@ -2844,7 +2978,7 @@ function nextAlive(p){
 function snapshot(){
   S.history.push(JSON.stringify({
     board:S.board, turn:S.turn, alive:S.alive, scores:S.scores,
-    capturedBy:S.capturedBy, log:S.log, lastMove:S.lastMove,
+    capturedBy:S.capturedBy, reserve:S.reserve, log:S.log, lastMove:S.lastMove,
     clocks:S.clocks, think:S.think, moveNo:S.moveNo, over:S.over, userDead:S.userDead,
     lastFrom:S.lastFrom, quietPlies:S.quietPlies,
     ply:S.ply, camps:S.camps, jungleKills:S.jungleKills, flash:S.flash
@@ -2859,7 +2993,8 @@ function doMove(m,promoType,remote){
   var sim = !!ui.botSim; /* resident bot league stepping in the background */
   var p = S.turn;
   if (net.active && !remote && p===mySeat() && !net.connected){ netNotice(); return; }
-  var pc = pieceAt(S.board,m.fr,m.fc);
+  var pc = m.drop ? { p:p, t:m.drop, moved:true, lv:0, ap:false }
+                  : pieceAt(S.board,m.fr,m.fc);
   var monsterKill = isMonster(m.capture) ? m.capture.kind : null;
   var shieldBreak = !!(m.capture && !monsterKill && m.capture.lv>=2);
   if (!sim && !ui.botWatch) snapshot();
@@ -2878,16 +3013,42 @@ function doMove(m,promoType,remote){
   } else if (m.capture){
     S.scores[p] += Math.round(VALUE[m.capture.t]/100) + (S.map.throne && S.map.throne[key(m.tr,m.tc)] ? Math.round(VALUE[m.capture.t]/100) : 0);
     S.capturedBy[p].push(m.capture);
+    if (isBughouseMap(S.map)){
+      /* the captured piece changes colour into the reserve —
+         the partner's in 2v2, the capturer's in free-for-all;
+         a promoted piece comes back as a pawn */
+      var owner = reserveOwner(p);
+      var gift = m.capture.promo ? "p" : m.capture.t;
+      S.reserve[owner].push(gift);
+      S.flash = {
+        zh: PLAYERS[p].short+"吃掉"+CNAME[m.capture.t]+"，传给"
+          + (owner===p ? "自己" : "队友"+PLAYERS[owner].short)
+          + "备子区一个"+CNAME[gift]+"——轮到时可空降落子！",
+        en: PLAYER_EN[p].short+" captures the "+CNAME_EN[m.capture.t]
+          + " — a "+CNAME_EN[gift]+" goes to "
+          + (owner===p ? "their own" : "partner "+PLAYER_EN[owner].short+"'s")
+          + " reserve, ready to drop!"
+      };
+    }
+  }
+  if (m.drop){
+    var rix = S.reserve[p].indexOf(m.drop);
+    if (rix>=0) S.reserve[p].splice(rix,1);
+    S.flash = {
+      zh: PLAYERS[p].short+"空降"+CNAME[m.drop]+"到 "+sqName(m.tr,m.tc)+"！",
+      en: PLAYER_EN[p].short+" drops a "+CNAME_EN[m.drop]+" on "+sqName(m.tr,m.tc)+"!"
+    };
   }
   S.board = applyOnBoard(S.board,m,promoType);
   var lvAfter = monsterKill ? (pieceAt(S.board,m.tr,m.tc).lv||0) : (pc.lv||0);
   var apAfter = monsterKill ? !!pieceAt(S.board,m.tr,m.tc).ap : !!pc.ap;
   S.lastMove = Object.assign({}, m, { p:p });
-  S.lastFrom[p] = [m.fr,m.fc];
-  S.quietPlies = (m.capture || pc.t==="p") ? 0 : S.quietPlies+1;
+  S.lastFrom[p] = m.drop ? null : [m.fr,m.fc];
+  S.quietPlies = (m.capture || m.drop || pc.t==="p") ? 0 : S.quietPlies+1;
   S.ply++;
   S.log.push({ p:p, no:S.moveNo, kind:"move", piece:pc.t, fr:m.fr, fc:m.fc, tr:m.tr, tc:m.tc,
                cap:(m.capture && !monsterKill)? m.capture.t : null, castle:!!m.castle,
+               drop:m.drop || null,
                monster:monsterKill, shieldBreak:shieldBreak, lv:lvAfter, ap:apAfter,
                promo:m.promote? (promoType||"q") : null });
   var actSeats = activePlayers(); if (p===actSeats[actSeats.length-1]) S.moveNo++;
@@ -2931,7 +3092,7 @@ function doMove(m,promoType,remote){
   }
   if (!sim) playSound(monsterKill? "jungle" : shieldBreak? "shield" : m.capture? "capture"
             : m.castle? "castle" : m.promote? "promote" : "move");
-  ui.selected = null; ui.hintMove = null;
+  ui.selected = null; ui.dropSel = null; ui.hintMove = null;
   advanceTurn(p, m);
   if (!sim && !S.over && inCheck(S.board,S.map,S.turn))
     setTimeout(function(){ playSound("check"); }, 210);
@@ -2978,7 +3139,7 @@ function advanceTurn(mover,lastM){
     var nxt = nextAlive(S.turn);
     if (nxt===null){ endGame(); return; }
     S.turn = nxt;
-    var moves = legalMoves(S.board,S.map,nxt);
+    var moves = legalMoves(S.board,S.map,nxt,S.reserve);
     if (moves.length>0) break;
     var mated = inCheck(S.board,S.map,nxt);
     eliminate(nxt, mated? "checkmate" : "stalemate", mover);
@@ -3004,6 +3165,11 @@ function eliminate(p,reason,byWhom){
     }
   }
   S.alive[p] = false;
+  /* bughouse: a fallen player's reserve passes to their partner */
+  if (isBughouseMap(S.map) && ui.mode==="teams" && S.reserve && S.reserve[p].length){
+    S.reserve[(p+2)%4] = S.reserve[(p+2)%4].concat(S.reserve[p]);
+    S.reserve[p] = [];
+  }
   if (reason==="checkmate" && byWhom!==undefined && byWhom!==null) S.scores[byWhom]+=20;
   S.log.push({ p:p, sys:true, kind:"elim", reason:reason });
   addChat({ sys:"elim", p:p, reason:reason });
@@ -3212,6 +3378,10 @@ function turnStatus(lastM){
   else if (isSpectator() && !net.playerConnected && !S.over)
     head += "　<span style='color:#ff8a7a;font-weight:800'>"
       + L("有一方断线了","A player disconnected") + "</span>";
+  if (isBughouseMap(S.map) && p===mySeat() && !isSpectator() && !ui.botWatch
+      && S.reserve && S.reserve[p] && S.reserve[p].length)
+    head += "　<span style='color:#ffd98a;font-weight:800'>"
+      + L("备子区有子，可空降","Reserve piece ready to drop") + "</span>";
   if (check) head += "　<span style='color:#ff8a7a;font-weight:800'>"
     + (!isSpectator() && p===mySeat() ? L("将军！必须解将","Check! Get your king out") : L("将军！","Check!")) + "</span>";
   var flash = S.flash
@@ -3244,7 +3414,7 @@ function maybeAI(){
       /* a hiccup must never freeze the table (this is what made the
          watched league game sit still): fall back to any legal move */
       try {
-        var legal = legalMoves(S.board, S.map, S.turn);
+        var legal = legalMoves(S.board, S.map, S.turn, S.reserve);
         if (legal.length) doMove(legal[Math.floor(Math.random()*legal.length)], "q");
         else { advanceTurn(S.turn,null); renderAll(); maybeAI(); }
       } catch(e2){ setTimeout(maybeAI, 800); }
@@ -3538,9 +3708,14 @@ function materialDiff(p){
 }
 function seatHTML(p){
   var pl = PLAYERS[p];
-  var caps = S.capturedBy[p].slice().sort(function(a,b){ return MAT[b.t]-MAT[a.t]; }).map(function(cp){
-    return "<span class='cap-ic' style='--pc:"+PLAYERS[cp.p].color+"'>"+pieceSVG(cp.t)+"</span>";
-  }).join("")
+  var caps = isBughouseMap(S.map)
+    ? ((S.reserve && S.reserve[p]) || []).slice()
+        .sort(function(a,b){ return MAT[b]-MAT[a]; }).map(function(t){
+          return "<span class='cap-ic' style='--pc:"+PLAYERS[p].color+"'>"+pieceSVG(t)+"</span>";
+        }).join("")
+    : S.capturedBy[p].slice().sort(function(a,b){ return MAT[b.t]-MAT[a.t]; }).map(function(cp){
+        return "<span class='cap-ic' style='--pc:"+PLAYERS[cp.p].color+"'>"+pieceSVG(cp.t)+"</span>";
+      }).join("")
   + (S.jungleKills[p]||[]).map(function(k){
       return "<span class='cap-ic' style='--pc:"+MONSTERS[k].color+"'>"+monsterSVG(k)+"</span>";
     }).join("");
@@ -3609,6 +3784,8 @@ function renderBoard(){
      by the height left after the two slim player rows + foot line */
   var chrome = ($("seatsTop").offsetHeight || 44)
              + ($("seatBottom").offsetHeight || 44)
+             + (($("reserveBar") && !$("reserveBar").classList.contains("hidden"))
+                ? $("reserveBar").offsetHeight + 9 : 0)
              + ($("playFoot").offsetHeight || 43) + 14;
   var bottomPad = parseFloat(getComputedStyle(document.body)
                     .getPropertyValue("--bottom-padding")) || 0;
@@ -3624,7 +3801,11 @@ function renderBoard(){
   var legalTargets = {};
   if (ui.selected){
     ui.legalCache.forEach(function(m){
-      if (m.fr===ui.selected[0] && m.fc===ui.selected[1]) legalTargets[key(m.tr,m.tc)] = m;
+      if (!m.drop && m.fr===ui.selected[0] && m.fc===ui.selected[1]) legalTargets[key(m.tr,m.tc)] = m;
+    });
+  } else if (ui.dropSel){
+    ui.legalCache.forEach(function(m){
+      if (m.drop===ui.dropSel) legalTargets[key(m.tr,m.tc)] = m;
     });
   }
   var checkedKings = {};
@@ -3661,7 +3842,7 @@ function renderBoard(){
       var ltCap = legalTargets[key(r,c)].capture;
       inner += ltCap
         ? "<span class='ring"+(isMonster(ltCap)?" ring-monster":"")+"'></span>"
-        : "<span class='hint'></span>";
+        : "<span class='hint"+(legalTargets[key(r,c)].drop?" drop-dot":"")+"'></span>";
     }
     if (camp && !camp.alive && !pc)
       inner += "<span class='camp-empty' title='"+L("水果刷新倒计时（轮）","Respawn countdown (rounds)")+"'>"+campCountdown(camp)+"</span>";
@@ -3781,7 +3962,71 @@ function renderPanel(){
   $("resignBtn").disabled = isSpectator() || !!ui.botWatch || S.over;
   $("barResign").disabled = isSpectator() || !!ui.botWatch || S.over;
 }
-function renderAll(){ renderSeats(); renderBoard(); renderPanel(); }
+function reserveCounts(p){
+  var counts = {};
+  ((S && S.reserve && S.reserve[p]) || []).forEach(function(t){
+    counts[t] = (counts[t]||0) + 1;
+  });
+  return counts;
+}
+function renderReserve(){
+  var bar = $("reserveBar");
+  if (!bar) return;
+  if (!S || !isBughouseMap(S.map)){ bar.classList.add("hidden"); bar.innerHTML = ""; return; }
+  bar.classList.remove("hidden");
+  var watching = isSpectator() || ui.botWatch;
+  var owner = watching ? S.turn : mySeat();
+  var counts = reserveCounts(owner);
+  var canDrop = !watching && !S.over && !ui.busy
+             && S.turn===mySeat() && S.alive[mySeat()];
+  var pieces = ["q","r","b","n","p"].filter(function(t){ return counts[t]; }).map(function(t){
+    var inner = "<span style='--pc:"+PLAYERS[owner].color+"'>"+pieceSVG(t)+"</span>"
+      + (counts[t]>1 ? "<span class='n'>×"+counts[t]+"</span>" : "");
+    var label = L("空降"+cname(t),"Drop "+cname(t));
+    return canDrop
+      ? "<button class='rb-piece"+(ui.dropSel===t?" sel":"")+"' data-drop='"+t
+        + "' aria-label='"+label+"' aria-pressed='"+(ui.dropSel===t)+"'>"+inner+"</button>"
+      : "<span class='rb-piece' title='"+label+"'>"+inner+"</span>";
+  }).join("");
+  var mateHtml = "";
+  if (ui.mode==="teams"){
+    var mate = (owner+2)%4, mc = reserveCounts(mate);
+    var mateList = ["q","r","b","n","p"].filter(function(t){ return mc[t]; })
+      .map(function(t){ return cname(t)+(mc[t]>1?"×"+mc[t]:""); }).join(" ");
+    mateHtml = "<span class='rb-mate'>"
+      + (watching ? L(pShort(mate)+"备子 ",""+pShort(mate)+" reserve ")
+                  : L("队友备子 ","Partner reserve "))
+      + "<b>"+(mateList || L("空","empty"))+"</b></span>";
+  }
+  bar.innerHTML = "<span class='rb-lab'>"
+    + (watching ? L(pShort(owner)+"备子区", pShort(owner)+" reserve")
+                : L("你的备子区","Your reserve")) + "</span>"
+    + (pieces ? "<span class='rb-pieces'>"+pieces+"</span>"
+              : "<span class='rb-empty'>"
+                + (ui.mode==="teams"
+                    ? L("空——队友吃子传给你","Empty — partner captures feed you")
+                    : L("空——吃子进备子区","Empty — captures feed your reserve"))
+                + "</span>")
+    + "<span class='rb-hint'>"
+    + (canDrop && pieces
+        ? (ui.dropSel ? L("已选"+cname(ui.dropSel)+"，点金色圆点空格空降",
+                          cname(ui.dropSel)+" selected — tap a gold dot to drop")
+                      : L("点备子，再点空格空降（代替走棋）",
+                          "Tap a reserve piece, then an empty square to drop it"))
+        : L("轮到时可空降备子代替走棋","Drop a reserve piece instead of moving on your turn"))
+    + "</span>" + mateHtml;
+  Array.prototype.forEach.call(bar.querySelectorAll("[data-drop]"),function(el){
+    el.addEventListener("click",function(){
+      var t = el.getAttribute("data-drop");
+      ui.dropSel = ui.dropSel===t ? null : t;
+      ui.selected = null;
+      ui.legalCache = legalMoves(S.board,S.map,mySeat(),S.reserve);
+      playSound("select");
+      renderReserve(); renderBoard();
+    });
+  });
+}
+function renderAll(){ renderSeats(); renderReserve(); renderBoard(); renderPanel(); }
 function setStatus(html){ $("status").innerHTML = html; }
 function addChat(entry){
   S.chat.push(entry);
@@ -3804,6 +4049,8 @@ function logText(e){
   if (e.kind==="elim") return elimText(e.p,e.reason);
   if (e.kind==="respawn") return monsterName(e.monster) + L("已在营地刷新"," respawned at camp");
   if (e.castle) return L("王车易位","Castling");
+  if (e.drop) return L("空降"+cname(e.drop)+"@"+sqName(e.tr,e.tc),
+                       "Drop "+cname(e.drop)+"@"+sqName(e.tr,e.tc));
   return cname(e.piece) + (ui.lang==="en" ? " " : "") + sqName(e.fr,e.fc)
     + (e.cap ? "×"+cname(e.cap) : "→") + sqName(e.tr,e.tc)
     + (e.monster ? (e.monster==="apple"
@@ -3899,7 +4146,8 @@ function animateMove(m,type,player,isCapture,shieldBreak,lv,ap){
   if (!br.width) return;
   var dims = viewDims(S.map), rows = dims[0], cols = dims[1];
   var sw = br.width/cols, sh = br.height/rows;
-  var fromRC = viewRC(S.map,m.fr,m.fc), toRC = viewRC(S.map,m.tr,m.tc);
+  var fromRC = m.drop ? viewRC(S.map,m.tr,m.tc) : viewRC(S.map,m.fr,m.fc);
+  var toRC = viewRC(S.map,m.tr,m.tc);
   var x0 = br.left-wr.left + (fromRC[1]+.5)*sw, y0 = br.top-wr.top + (fromRC[0]+.5)*sh;
   var x1 = br.left-wr.left + (toRC[1]+.5)*sw, y1 = br.top-wr.top + (toRC[0]+.5)*sh;
   var cell = bd.children[toRC[0]*cols + toRC[1]];
@@ -3925,7 +4173,10 @@ function animateMove(m,type,player,isCapture,shieldBreak,lv,ap){
   var dur = Math.round(Math.min(460, Math.max(240, 210 + dist*0.55)));
   var lift = Math.min(26, 10 + dist*0.07);
   if (g.animate){
-    var frames = shieldBreak ? [
+    var frames = m.drop ? [
+      { transform:"translate(-50%,-150%) scale(1.35)", opacity:.25 },
+      { transform:"translate(-50%,-56%) scale(1)", opacity:1 }
+    ] : shieldBreak ? [
       { transform:"translate(-50%,-56%) scale(1)" },
       { transform:"translate("+(x1-x0)+"px,"+(y1-y0-lift)+"px) translate(-50%,-56%) scale(1.14)", offset:.45 },
       { transform:"translate(-50%,-56%) scale(1)" }
@@ -3996,9 +4247,15 @@ function onSquare(r,c){
   if (!S || S.over || ui.busy || S.turn!==mySeat() || !S.alive[mySeat()]) return;
   if (net.active && !net.connected){ netNotice(); return; }
   var pc = pieceAt(S.board,r,c);
+  if (ui.dropSel){
+    var dcand = ui.legalCache.filter(function(m){
+      return m.drop===ui.dropSel && m.tr===r && m.tc===c;
+    });
+    if (dcand.length){ doMove(dcand[0]); return; }
+  }
   if (ui.selected){
     var cand = ui.legalCache.filter(function(m){
-      return m.fr===ui.selected[0] && m.fc===ui.selected[1] && m.tr===r && m.tc===c;
+      return !m.drop && m.fr===ui.selected[0] && m.fc===ui.selected[1] && m.tr===r && m.tc===c;
     });
     if (cand.length){
       if (cand[0].promote) askPromotion(cand[0]);
@@ -4007,12 +4264,13 @@ function onSquare(r,c){
     }
   }
   if (pc && pc.p===mySeat()){
-    ui.selected = [r,c];
-    ui.legalCache = legalMoves(S.board,S.map,mySeat());
+    ui.selected = [r,c]; ui.dropSel = null;
+    ui.legalCache = legalMoves(S.board,S.map,mySeat(),S.reserve);
     playSound("select");
   } else {
-    ui.selected = null;
+    ui.selected = null; ui.dropSel = null;
   }
+  renderReserve();
   renderBoard();
 }
 function askPromotion(m){
@@ -4459,6 +4717,7 @@ function newBotState(bot){
     map: map, board: board, turn: 0, mode: bot.mode,
     alive: bot.size===2 ? [true,false,true,false] : [true,true,true,true],
     scores: [0,0,0,0], capturedBy: [[],[],[],[]],
+    reserve: [[],[],[],[]],
     log: [], chat: [{ sys:"open", mapId:map.id, mode:bot.mode }],
     lastMove: null, over: false, result: null,
     clocks: [0,0,0,0], think: [0,0,0,0], history: [],
@@ -4925,7 +5184,7 @@ function genHall(){
          times:[0,0,300,600,0,300,0,600,300,0,600,300],
          diffs:["normal","normal","hard","normal","easy","normal",
                 "normal","hard","normal","easy","hard","normal"] },
-    4: { maps:["classic","arena","canyon","throne","fortress","lakes",
+    4: { maps:["bughouse","arena","canyon","throne","fortress","lakes",
                "canyon","arena","moat","fortress","twin-thrones","classic"],
          times:[300,0,600,0,300,600,0,300,0,600,300,0],
          diffs:["normal","normal","hard","normal","easy","normal",
@@ -5744,7 +6003,7 @@ document.addEventListener("keydown", function(e){
   var k = (e.key||"").toLowerCase();
   if (k==="escape" && ui.overlayKind!=="promo"){
     document.body.classList.remove("sheet-open");
-    ui.selected = null; ui.hintMove = null; renderBoard();
+    ui.selected = null; ui.dropSel = null; ui.hintMove = null; renderReserve(); renderBoard();
   } else if (k==="s") $("soundBtn").click();
 });
 (function(){
@@ -5763,8 +6022,8 @@ document.addEventListener("keydown", function(e){
     var pc = pieceAt(S.board,r,c);
     if (!pc || pc.p!==mySeat()) return;
     drag = { fr:r, fc:c, x:e.clientX, y:e.clientY, active:false, ghost:null, type:pc.t, lv:pc.lv||0, ap:!!pc.ap };
-    ui.selected = [r,c];
-    ui.legalCache = legalMoves(S.board,S.map,mySeat());
+    ui.selected = [r,c]; ui.dropSel = null;
+    ui.legalCache = legalMoves(S.board,S.map,mySeat(),S.reserve);
     renderBoard();
   });
   window.addEventListener("pointermove", function(e){
@@ -5803,7 +6062,7 @@ document.addEventListener("keydown", function(e){
     var inv = viewInv(S.map,dr,dc), tr = inv[0], tc = inv[1];
     if (tr===d.fr && tc===d.fc){ renderBoard(); return; }
     var cand = ui.legalCache.filter(function(m){
-      return m.fr===d.fr && m.fc===d.fc && m.tr===tr && m.tc===tc;
+      return !m.drop && m.fr===d.fr && m.fc===d.fc && m.tr===tr && m.tc===tc;
     });
     if (cand.length){
       if (cand[0].promote) askPromotion(cand[0]);
@@ -6410,7 +6669,7 @@ function onServerTable(d){
   renderNetBar();
 }
 function syncPostMove(m, promoType){
-  var move = { fr:m.fr, fc:m.fc, tr:m.tr, tc:m.tc,
+  var move = { fr:m.fr, fc:m.fc, tr:m.tr, tc:m.tc, drop:m.drop || null,
                promo:m.promote ? (promoType||"q") : null };
   SiguoSync.postMove(net.tableId, move, serializeNetState()).then(function(d){
     if (d.ok) net.version = d.version;
@@ -6530,7 +6789,7 @@ function applyStateToBot(bot, raw){
   var st = sanitizeNetState(raw);
   if (!st) return false;
   var fresh = newBotState(bot);
-  ["board","turn","alive","scores","capturedBy","log","chat","lastMove",
+  ["board","turn","alive","scores","capturedBy","reserve","log","chat","lastMove",
    "over","result","clocks","think","moveNo","lastFrom","quietPlies",
    "ply","camps","jungleKills","flash","mateInfo","ghosts"]
     .forEach(function(k){ fresh[k] = st[k]; });
@@ -6600,6 +6859,7 @@ function serializeStateOf(state, mapId){
     mapId:mapId || (state.map && state.map.id),
     board:state.board, turn:state.turn, alive:state.alive,
     scores:state.scores, capturedBy:state.capturedBy,
+    reserve:state.reserve || [[],[],[],[]],
     log:state.log, chat:state.chat, lastMove:state.lastMove,
     over:state.over, result:state.result,
     clocks:state.clocks, think:state.think, moveNo:state.moveNo,
@@ -6629,7 +6889,7 @@ function cleanPiece(pc){
   }
   if (!validPieceType(pc.t)) return null;
   return { p:p, t:pc.t, moved:!!pc.moved,
-           lv:cleanInt(pc.lv,0,2,0), ap:!!pc.ap };
+           lv:cleanInt(pc.lv,0,2,0), ap:!!pc.ap, promo:!!pc.promo };
 }
 function cleanCoordPair(v){
   if (!Array.isArray(v) || v.length!==2) return null;
@@ -6649,6 +6909,16 @@ function sanitizeNetState(st){
     if (Array.isArray(a)) for (var j=0;j<4;j++){
       if (!Array.isArray(a[j])) continue;
       out[j] = a[j].slice(0,40).map(cleanPiece).filter(function(x){ return x && x.p<4; });
+    }
+    return out;
+  };
+  var reserveArr = function(a){
+    var out = [[],[],[],[]];
+    if (Array.isArray(a)) for (var j=0;j<4;j++){
+      if (!Array.isArray(a[j])) continue;
+      out[j] = a[j].slice(0,40).filter(function(t){
+        return ["q","r","b","n","p"].indexOf(t)>=0;
+      });
     }
     return out;
   };
@@ -6679,6 +6949,7 @@ function sanitizeNetState(st){
       tr:cleanInt(e.tr,0,N-1,0), tc:cleanInt(e.tc,0,N-1,0),
       cap:validPieceType(e.cap) ? e.cap : null,
       castle:!!e.castle,
+      drop:["q","r","b","n","p"].indexOf(e.drop)>=0 ? e.drop : null,
       monster:["wolf","dragon","apple"].indexOf(e.monster)>=0 ? e.monster : null,
       shieldBreak:!!e.shieldBreak, lv:cleanInt(e.lv,0,2,0), ap:!!e.ap,
       promo:["q","r","b","n"].indexOf(e.promo)>=0 ? e.promo : null });
@@ -6756,7 +7027,7 @@ function sanitizeNetState(st){
     turn:ui.mode==="duel" ? (st.turn===2 ? 2 : 0) : cleanInt(st.turn,0,3,0),
     alive:[0,1,2,3].map(function(j){ return !!(Array.isArray(st.alive) && st.alive[j]); }),
     scores:numArr(st.scores,-999,9999),
-    capturedBy:capArr(st.capturedBy),
+    capturedBy:capArr(st.capturedBy), reserve:reserveArr(st.reserve),
     log:log, chat:chat, lastMove:lm,
     over:!!st.over,
     result:(typeof st.result==="number" && st.result>=0 && st.result<=3)
@@ -6777,7 +7048,8 @@ function applyNetState(raw){
   if (!st) return;
   var prevPly = S ? S.ply : 0;
   S.board=st.board; S.turn=st.turn; S.alive=st.alive; S.scores=st.scores;
-  S.capturedBy=st.capturedBy; S.log=st.log; S.chat=st.chat||[];
+  S.capturedBy=st.capturedBy; S.reserve=st.reserve||[[],[],[],[]];
+  S.log=st.log; S.chat=st.chat||[];
   S.lastMove=st.lastMove; S.over=st.over; S.result=st.result;
   S.clocks=st.clocks; S.think=st.think||[0,0,0,0]; S.moveNo=st.moveNo;
   S.lastFrom=st.lastFrom||[null,null,null,null];
@@ -6788,7 +7060,7 @@ function applyNetState(raw){
   S.userDead = isSpectator() ? false : !S.alive[mySeat()];
   if (st.ply>prevPly && !st.over && (isSpectator() || S.turn===mySeat()))
     playSound("move");
-  ui.selected = null; ui.hintMove = null; ui.busy = false;
+  ui.selected = null; ui.dropSel = null; ui.hintMove = null; ui.busy = false;
   renderAll();
   if (S.over) finishGame(true);
   else { hideOverlay(); setStatus(turnStatus()); }
