@@ -101,6 +101,7 @@
   .map-row .meta{min-width:0;flex:1;}
   .map-row .nm{font-size:15.5px;font-weight:800;display:flex;align-items:center;gap:8px;}
   .map-row .trait{display:block;font-size:12px;color:var(--ink3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .map-row .msize{display:block;font-size:11px;font-weight:800;color:var(--green);margin-top:1px;white-space:nowrap;}
   .map-row .pick{font-size:11px;color:#12240a;background:var(--green);border-radius:999px;
     padding:2px 9px;font-weight:800;display:none;flex:none;}
   .map-row.sel .pick{display:inline-block;}
@@ -1460,7 +1461,8 @@
   </section>
 
   <!-- New table popup: map + clock, then open the table and sit down
-       yourself to wait for a human. No invite code, no AI choice. -->
+       yourself to wait for humans. Bughouse opens a 4-player 2v2
+       table; every other map here opens a 1v1 table. No invite code. -->
   <div class="newtable-backdrop hidden" id="newTableBackdrop">
     <div class="newtable-pop" id="newTablePop" role="dialog" aria-modal="true"
          aria-labelledby="mapSectionTitle" tabindex="-1">
@@ -1691,8 +1693,9 @@
   function leave(tableId, keepalive) {
     return api("/tables/" + tableId + "/leave", { body: {}, keepalive: keepalive });
   }
-  function newTable(size, mapId, clock) {
-    return api("/tables", { body: { size: size, mapId: mapId, clock: clock } });
+  function newTable(size, mapId, clock, mode) {
+    return api("/tables", { body: { size: size, mapId: mapId, clock: clock,
+                                    mode: mode || undefined } });
   }
   function heartbeat(tableId) { return api("/tables/" + tableId + "/heartbeat", { body: {} }); }
   function startHeartbeat(tableId) {
@@ -2240,6 +2243,17 @@ var DUEL_MAPS = [
     throne:null, wallKind:null, legend:[], random:true }
 ];
 function mapPool(){ return ui.mode==="duel" ? DUEL_MAPS : MAPS; }
+/* New table map list: Bughouse first — picking it opens a brand-new
+   4-player 2v2 Bughouse table (captures feed your partner's reserve),
+   it is not tied to any fixed hall table. The rest are 1v1 duel maps. */
+function newTablePool(){
+  var bug = MAPS.filter(function(m){ return m.id==="bughouse"; })[0];
+  return [bug].concat(DUEL_MAPS);
+}
+function newTableSize(){ return ui.mapId==="bughouse" ? 4 : 2; }
+function isDuelMapId(id){
+  return DUEL_MAPS.some(function(m){ return m.id===id; });
+}
 function boundsOf(map){ return map.bounds || [0,13,0,13]; }
 function activePlayers(){ return ui.mode==="duel" ? [0,2] : [0,1,2,3]; }
 function setFrameVars(el,cols){
@@ -3581,11 +3595,25 @@ function jungleChip(kind,n){
     + " · " + (kind==="apple" ? L("象步（象得车步）","bishop move (rook for bishops)")
                               : L("变身+"+MONSTERS[kind].lv+"级","+"+MONSTERS[kind].lv+" Lv")) + "</span>";
 }
+function previewSrc(map){
+  if (!map.random) return map;
+  return map.id==="duel-random" ? DUEL_MAPS[0] : MAPS[0];
+}
+function previewStartPos(map){
+  /* thumbnails/stage show the armies that map actually fields:
+     Bughouse (and every 4-player map) shows four, duel maps two,
+     whatever mode the popup currently has selected */
+  var keep = ui.mode;
+  ui.mode = isDuelMapId(map.id) ? "duel" : "teams";
+  var bd = startPos(map);
+  ui.mode = keep;
+  return bd;
+}
 function miniPreview(map){
-  var src = map.random ? mapPool()[0] : map;
+  var src = previewSrc(map);
   var b = boundsOf(src), cols = b[3]-b[2]+1, rows = b[1]-b[0]+1;
   var spawns = {};
-  var bd = startPos(src);
+  var bd = previewStartPos(src);
   for (var i=0;i<N*N;i++) if (bd[i]) spawns[i] = bd[i];
   var html = "";
   for (var r=b[0];r<=b[1];r++) for (var c=b[2];c<=b[3];c++){
@@ -3603,7 +3631,7 @@ function miniPreview(map){
     + html + "</span>";
 }
 function renderStage(map){
-  var src = map.random ? mapPool()[0] : map;
+  var src = previewSrc(map);
   var b = boundsOf(src), cols = b[3]-b[2]+1, rows = b[1]-b[0]+1;
   var frame = $("stageFrame");
   frame.className = "board-frame stage-frame theme-"+src.id;
@@ -3613,7 +3641,7 @@ function renderStage(map){
   sb.style.gridTemplateColumns = "repeat("+cols+",minmax(0,1fr))";
   sb.style.gridTemplateRows = "repeat("+rows+",minmax(0,1fr))";
   sb.style.aspectRatio = cols + " / " + rows;
-  var board = startPos(src), html = "";
+  var board = previewStartPos(src), html = "";
   for (var r=b[0];r<=b[1];r++) for (var c=b[2];c<=b[3];c++){
     var pc = board[r*N+c];
     var coord = "";
@@ -3654,17 +3682,22 @@ function modeLabel(){
 }
 function renderLobby(){
   updateLobbyMode();
-  $("mapList").innerHTML = mapPool().map(function(m){
+  $("mapList").innerHTML = newTablePool().map(function(m){
+    var sizeLab = m.id==="bughouse" ? L("4 人桌 · 2v2","4P · 2v2 Teams")
+                                    : L("1v1 单挑","1v1 Duel");
     return "<button class='map-row"+(ui.mapId===m.id?" sel":"")+"' data-map='"+m.id+"'>"
-      + "<span class='thumb theme-"+(m.random?mapPool()[0].id:m.id)+"' style='display:grid'>"+miniPreview(m)
+      + "<span class='thumb theme-"+previewSrc(m).id+"' style='display:grid'>"+miniPreview(m)
       + (m.random? "<span class='q'>?</span>" : "") + "</span>"
       + "<span class='meta'><span class='nm'>"+mf(m,"name")+"</span>"
+      + "<span class='msize'>"+sizeLab+"</span>"
       + "<span class='trait'>"+mf(m,"trait")+"</span></span>"
       + "</button>";
   }).join("");
   Array.prototype.forEach.call(document.querySelectorAll(".map-row"),function(el){
     el.addEventListener("click",function(){
       ui.mapId = el.getAttribute("data-map");
+      if (ui.mapId==="bughouse"){ ui.mode = "teams"; ui.selMap.quad = "bughouse"; }
+      else { ui.mode = "duel"; ui.selMap.duel = ui.mapId; }
       renderLobby();
     });
   });
@@ -4444,7 +4477,8 @@ function setLang(v){ if (ui.lang!==v){ ui.lang = v; applyLang(); } }
    the remaining chairs after you explicitly tap "Invite AI". You play
    the faction of the chair you took (board rotated so your army is at
    the bottom). Opening your own table (New table popup) seats you at a
-   public 2-player table to wait for a human — no invite code, no AI. */
+   new public table to wait for humans — 1v1 on a duel map, or a
+   4-player 2v2 table when you pick Bughouse. No invite code. */
 var HALL_ROSTER = [
   { zh:"棋圣小王",   en:"Little King",      rating:1420, piece:"k", c1:"#f2b04e", c2:"#c96a1d" },
   { zh:"夜跑的马",   en:"Night Knight",     rating:1285, piece:"n", c1:"#5b7fd4", c2:"#33477f" },
@@ -4521,14 +4555,23 @@ var hallMsg = "", joiningNo = 0;
    seats you there directly, and the extra table is removed again
    when its people leave. */
 var EXTRA_TABLE_FIRST = 13, EXTRA_TABLE_LAST = 24;
-function ensureExtraTable(no){
-  var t = hallTables.filter(function(x){ return x.extra && x.no===no; })[0];
+function ensureExtraTable(no, size){
+  size = size===4 ? 4 : 2;
+  var t = hallTables.filter(function(x){
+    return x.extra && x.no===no && x.size===size;
+  })[0];
   if (t) return t;
   var id = hallTables.reduce(function(a,x){ return Math.max(a,x.id); }, 0) + 1;
-  t = { id:id, no:no, size:2, mode:"duel", extra:true, serverId:"x"+no,
+  t = { id:id, no:no, size:size, mode:size===4 ? "teams" : "duel",
+        extra:true, serverId:"x"+no,
         mapId:ui.mapId, diff:"normal", time:0, status:"empty",
-        seats:[{ pos:"top", faction:2, occ:null },
-               { pos:"bottom", faction:0, occ:null }] };
+        seats:size===4
+          ? [{ pos:"top", faction:2, occ:null },
+             { pos:"left", faction:1, occ:null },
+             { pos:"right", faction:3, occ:null },
+             { pos:"bottom", faction:0, occ:null }]
+          : [{ pos:"top", faction:2, occ:null },
+             { pos:"bottom", faction:0, occ:null }] };
   hallTables.push(t);
   return t;
 }
@@ -5184,7 +5227,7 @@ function genHall(){
          times:[0,0,300,600,0,300,0,600,300,0,600,300],
          diffs:["normal","normal","hard","normal","easy","normal",
                 "normal","hard","normal","easy","hard","normal"] },
-    4: { maps:["bughouse","arena","canyon","throne","fortress","lakes",
+    4: { maps:["classic","arena","canyon","throne","fortress","lakes",
                "canyon","arena","moat","fortress","twin-thrones","classic"],
          times:[300,0,600,0,300,600,0,300,0,600,300,0],
          diffs:["normal","normal","hard","normal","easy","normal",
@@ -5743,9 +5786,9 @@ function quickSeat(){
    right-hand panel — map, mode, clock, AI-or-human — now lives in
    the New table popup and only appears when you tap New table. */
 function openNewTable(){
-  forceDuelMode(); /* your own open table is a 1v1 human table */
-  renderLobby();
+  normalizeNewTableSelection();
   $("newTableBackdrop").classList.remove("hidden");
+  renderLobby();
   playSound("select");
   var pop = $("newTablePop");
   if (pop && pop.focus) pop.focus({ preventScroll:true });
@@ -5768,8 +5811,14 @@ function updateNewTableBtn(){
    opened with */
 function syncHostedTable(){
   if (SYNC.online) return;
+  if ($("newTableBackdrop").classList.contains("hidden")) return;
   var t = hallTableById(hallSeatedId);
-  if (t && t.extra && t.status==="seated"){ t.mapId = ui.mapId; t.time = ui.time; }
+  /* only a same-size pick retunes the table you already opened:
+     switching between Bughouse (4P) and a duel map (2P) in the popup
+     must not rewrite the seats of the table you are sitting at */
+  if (t && t.extra && t.status==="seated" && t.size===newTableSize()){
+    t.mapId = ui.mapId; t.time = ui.time; t.mode = ui.mode;
+  }
 }
 function myHostedTable(){
   var t = hallTableById(hallSeatedId);
@@ -5792,8 +5841,8 @@ function renderLobbyHeads(){
   $("mapSectionTitle").innerHTML = L('New table <span class="accent">新建一桌</span>',
     'New table');
   $("mapSectionSub").textContent = L(
-    "选地图和时间。开桌会在默认 12 桌之外新加一桌（13 号桌起），你直接就位，等真人点空位加入；人走了这桌撤掉。",
-    "Pick a map and clock. This adds a new table beyond the default 12 (Table 13 onwards) and seats you there directly to wait for a human; the table is removed when its people leave.");
+    "选地图和时间。选 Bughouse 传子屋，开出的就是一桌 4 人 2v2 传子局；选其他地图开 1v1。都在默认 12 桌之外新加一桌（13 号桌起），你直接就位，等真人点空位加入；人走了这桌撤掉。",
+    "Pick a map and clock. Picking Bughouse opens a new 4-player 2v2 Bughouse table; any other map opens a 1v1 table. Either way it is a new table beyond the default 12 (Table 13 onwards), you are seated there directly to wait for humans, and the table is removed when its people leave.");
   $("newTableClose").setAttribute("aria-label", L("关闭","Close"));
 }
 $("hallNewTable").addEventListener("click", openNewTable);
@@ -6099,20 +6148,30 @@ function syncSeg(id, value){
     b.classList.toggle("on", b.getAttribute("data-v")===String(value));
   });
 }
-function forceDuelMode(){
-  if (ui.mode!=="duel"){
-    ui.selMap.quad = ui.mapId;
+/* The popup only offers Bughouse (4P 2v2) and the duel maps (1v1):
+   keep the selection inside that list, remembering the last pick.
+   Coming back from a fixed 4-player table (arena, canyon, ...) lands
+   on your last duel map instead of a map the popup does not offer. */
+function normalizeNewTableSelection(){
+  if (ui.mapId==="bughouse"){
+    ui.mode = "teams"; ui.selMap.quad = "bughouse";
+  } else if (isDuelMapId(ui.mapId)){
+    ui.mode = "duel"; ui.selMap.duel = ui.mapId;
+  } else {
     ui.mode = "duel";
-    ui.mapId = ui.selMap.duel;
-    renderLobby();
+    ui.mapId = isDuelMapId(ui.selMap.duel) ? ui.selMap.duel : "duel-river";
   }
 }
 function setNetStatus(key){ net.status = key; renderOpenTable(); }
 function tableStatusHTML(){
-  var map = mapById(ui.mapId);
-  var setting = mf(map,"name") + " · "
-    + (ui.time>0 ? L(ui.time/60+" 分钟",""+(ui.time/60)+" min") : L("不限时","no clock"));
   var hosted = myHostedTable();
+  var map = mapById(hosted ? hosted.mapId : ui.mapId);
+  var clock = hosted ? hosted.time : ui.time;
+  var setting = mf(map,"name") + " · "
+    + (clock>0 ? L(clock/60+" 分钟",""+(clock/60)+" min") : L("不限时","no clock"));
+  if (hosted && hosted.size===4)
+    return L("你已坐在 <b>"+hosted.no+" 号桌</b> 等真人加入——这是你开的 <b>Bughouse 传子桌</b>（4 人 2v2），别人进大厅的 4 人桌就能看到，点空位加入，不用邀请码。你执<b>红方</b>，对家金方是队友：你吃掉的子传进他的备子区，他吃掉的子传给你，轮到时可空降备子。等不及可以先叫陪练补位。<br>本桌设置："+setting+"（关掉弹窗你还坐在桌上等；还没开局时点其他桌子会自动离开这桌）",
+      "You are seated at <b>Table "+hosted.no+"</b> waiting for humans — this is your <b>Bughouse table</b> (4-player 2v2). Anyone entering the 4-player hall sees it and taps an empty seat to join, no invite code. You play <b>Red</b> and Gold across from you is your partner: pieces you capture feed their reserve, theirs feed yours, and reserve pieces can be dropped on your turn. Invite sparring partners if you do not want to wait.<br>Table settings: "+setting+" (closing the popup keeps you seated; tapping another table before the game starts leaves this one automatically)");
   if (hosted)
     return L("你已坐在 <b>"+hosted.no+" 号桌</b> 等真人加入——别人进大厅就能看到你这桌"+(ui.myName?"（显示你的名字「"+ui.myName+"」）":"")+"，点对面空位直接开局，不用邀请码。你执<b>红方</b>，来人执<b>金方</b>。<br>本桌设置："+setting+"（关掉弹窗你还坐在桌上等；还没开局时点其他桌子会自动离开这桌）",
       "You are seated at <b>Table "+hosted.no+"</b> waiting for a human — anyone entering the hall sees your table"+(ui.myName?" (showing your name \u201c"+ui.myName+"\u201d)":"")+" and taps the empty seat to start, no invite code. You play <b>Red</b>, they play <b>Gold</b>.<br>Table settings: "+setting+" (closing the popup keeps you seated; tapping another table before the game starts leaves this one automatically)");
@@ -6122,8 +6181,11 @@ function tableStatusHTML(){
       "You are in a game at another table — finish that one first.")+"</span>";
     case "error": return "<span class='err'>"+L("开桌失败，检查网络后重试。",
       "Could not open the table — check your network and retry.")+"</span>";
-    default: return L("开桌后你直接进桌坐下，在大厅里等真人点空位加入，1v1 对战。你执红方，来人执金方，地图和用时以你这桌的设置为准。",
-      "Opening a table seats you at it in the hall to wait for a human to tap the empty seat, 1v1. You play Red, they play Gold; your map and clock apply.")
+    default: return (ui.mapId==="bughouse"
+      ? L("开桌后你直接进桌坐下，在大厅 4 人桌里等真人点空位加入，<b>2v2 Bughouse 传子</b>：你执红方，对家金方是队友，吃子传进队友备子区、轮到可空降。等不及可以先叫陪练补位。",
+          "Opening seats you at a new table in the 4-player hall to wait for humans to tap the empty seats — <b>2v2 Bughouse</b>: you play Red, Gold across from you is your partner, captures feed your partner's reserve and reserve pieces drop on your turn. Invite sparring partners if you do not want to wait.")
+      : L("开桌后你直接进桌坐下，在大厅里等真人点空位加入，1v1 对战。你执红方，来人执金方，地图和用时以你这桌的设置为准。",
+          "Opening a table seats you at it in the hall to wait for a human to tap the empty seat, 1v1. You play Red, they play Gold; your map and clock apply."))
       + (SYNC.online ? "" : L("<br>当前连不上同步服务器，先本地陪练；连上后大厅自动同步。",
         "<br>Sync server unreachable right now — local sparring only; the hall syncs automatically once it connects."));
   }
@@ -6189,18 +6251,20 @@ function openOrCancelTable(){
     ensureNameThen(openOrCancelTable);
     return;
   }
-  forceDuelMode();
+  normalizeNewTableSelection();
+  /* Bughouse opens a new 4-player 2v2 table; duel maps open 1v1 */
+  var size = newTableSize();
   hallMsg = "";
   var cur = hallTableById(hallSeatedId);
   if (cur && (cur.bot || cur.localAI)) standUp();
   if (SYNC.online){
     setNetStatus("creating");
     ensureServerIdentity()
-      .then(function(){ return SiguoSync.newTable(2, ui.mapId, ui.time); })
+      .then(function(){ return SiguoSync.newTable(size, ui.mapId, ui.time, ui.mode); })
       .then(function(d){
         if (d.ok){
           setNetStatus("waiting");
-          hallFilter = "2";
+          hallFilter = String(size);
           closeNewTable();
           playSound("start");
           SiguoSync.pollHall(true).then(function(){
@@ -6219,15 +6283,17 @@ function openOrCancelTable(){
   }
   /* offline: a local extra table you can invite sparring partners to */
   var no = EXTRA_TABLE_FIRST;
-  while (hallTables.some(function(t){ return t.extra && t.no===no; })) no++;
-  var t = ensureExtraTable(no);
-  t.mapId = ui.mapId; t.time = ui.time; t.mode = "duel";
+  while (hallTables.some(function(t){
+    return t.extra && t.no===no && t.size===size;
+  })) no++;
+  var t = ensureExtraTable(no, size);
+  t.mapId = ui.mapId; t.time = ui.time; t.mode = ui.mode;
   t.seats.forEach(function(seat){
     seat.occ = seat.pos==="bottom" ? { me:true, human:true, name:ui.myName } : null;
   });
   t.status = "seated"; t.hosting = false;
   hallSeatedId = t.id;
-  hallFilter = "2";
+  hallFilter = String(size);
   ui.fromHall = true;
   resetSeatIdentity();
   setNetStatus("waiting");
@@ -6386,7 +6452,7 @@ function applyServerHall(tables, me){
       t = hallTables.filter(function(x){
         return x.size===st.size && x.no===st.no && !x.extra;
       })[0];
-    if (!t) t = ensureExtraTable(st.no);
+    if (!t) t = ensureExtraTable(st.no, st.size);
     var prevStatus = t.serverStatus;
     t.serverId = st.id; t.no = st.no; t.size = st.size; t.mode = st.mode;
     t.mapId = st.mapId; t.time = st.clock; t.diff = st.diff;

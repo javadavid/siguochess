@@ -35,7 +35,7 @@ const FIXED = {
     diffs: ["normal","normal","hard","normal","easy","normal","normal","hard","normal","easy","hard","normal"],
   },
   4: {
-    maps: ["bughouse","arena","canyon","throne","fortress","classic",
+    maps: ["classic","arena","canyon","throne","fortress","classic",
            "canyon","arena","throne","fortress","classic","canyon"],
     times: [300,0,600,0,300,600,0,300,0,600,300,0],
     diffs: ["normal","normal","hard","normal","easy","normal","normal","hard","normal","easy","hard","normal"],
