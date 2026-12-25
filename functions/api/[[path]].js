@@ -35,14 +35,14 @@ const FIXED = {
     diffs: ["normal","normal","hard","normal","easy","normal","normal","hard","normal","easy","hard","normal"],
   },
   4: {
-    maps: ["classic","arena","canyon","throne","fortress","classic",
+    maps: ["bughouse","arena","canyon","throne","fortress","classic",
            "canyon","arena","throne","fortress","classic","canyon"],
     times: [300,0,600,0,300,600,0,300,0,600,300,0],
     diffs: ["normal","normal","hard","normal","easy","normal","normal","hard","normal","easy","hard","normal"],
   },
 };
 const DUEL_MAPS = ["duel-classic","duel-river","duel-throne","duel-fortress","duel-arena"];
-const QUAD_MAPS = ["classic","arena","canyon","throne","fortress"];
+const QUAD_MAPS = ["classic","arena","canyon","throne","fortress","bughouse"];
 const BOT_TABLES = [2, 7];
 const SEAT_TTL_WAITING = 45_000;     // waiting seat freed if heartbeat stops
 const SEAT_TTL_PLAYING = 180_000;    // in-game seat kept 3 min for reconnect
