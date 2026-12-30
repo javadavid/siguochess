@@ -81,6 +81,18 @@ function randomToken() {
   const a = new Uint8Array(24); crypto.getRandomValues(a);
   return [...a].map(b => b.toString(16).padStart(2, "0")).join("");
 }
+/* Session isolation: every game at a table gets a fresh gameId when it
+   starts (table fills / rematch). The id lives in state_json — first as
+   a pending placeholder, then stamped into every snapshot — and
+   start/move/action must echo the current id. A delayed or duplicate
+   post from the previous game (old resign/finish/start) carries the
+   old id and is rejected instead of overwriting the new game. */
+function newGameId() { return "g_" + randomToken().slice(0, 20); }
+function pendingState(gameId) { return JSON.stringify({ gameId, pending: true, board: [] }); }
+function gameIdOf(stateJson) {
+  const st = stateJson ? safeParse(stateJson) : null;
+  return st && typeof st.gameId === "string" ? st.gameId : null;
+}
 async function authPlayer(db, req) {
   const h = req.headers.get("authorization") || "";
   const m = /^Bearer ([A-Za-z0-9_-]+)\.([a-f0-9]{32,})$/.exec(h);
@@ -258,8 +270,8 @@ async function sit(db, player, cfg, seatIx) {
     // full table -> game starts; first seated player is the initializer
     status = "playing";
     await db.prepare(`UPDATE tables_state SET status='playing', host_player=?,
-      state_json=NULL, version=version+1, updated_at=? WHERE id=?`)
-      .bind(humans.results[0].player_id, t, cfg.id).run();
+      state_json=?, version=version+1, updated_at=? WHERE id=?`)
+      .bind(humans.results[0].player_id, pendingState(newGameId()), t, cfg.id).run();
   } else if (!st.host_player) {
     await db.prepare("UPDATE tables_state SET host_player=?, updated_at=? WHERE id=?")
       .bind(player.id, t, cfg.id).run();
@@ -267,7 +279,8 @@ async function sit(db, player, cfg, seatIx) {
   await bumpHall(db);
   const fresh = await db.prepare("SELECT * FROM tables_state WHERE id=?").bind(cfg.id).first();
   return json({ ok: true, tableId: cfg.id, seatIx, faction: seatsCfg[seatIx].faction,
-                status, version: fresh.version, initializer: fresh.host_player === player.id });
+                status, version: fresh.version, gameId: gameIdOf(fresh.state_json),
+                initializer: fresh.host_player === player.id });
 }
 
 export async function onRequest(ctx) {
@@ -414,14 +427,16 @@ export async function onRequest(ctx) {
         const version = st?.version || 0;
         if (st && Number(url.searchParams.get("since")) === version)
           return json({ ok: true, unchanged: true, version });
+        const curState = st?.state_json ? safeParse(st.state_json) : null;
         return json({ ok: true, tableId: cfg.id, no: cfg.no, size: cfg.size,
           mode: st?.mode || cfg.mode, mapId: st?.map_id || cfg.mapId,
           clock: st?.clock ?? cfg.clock, status: st?.status || "empty",
-          version, initializer: st?.host_player === player.id,
+          version, gameId: curState?.gameId || null,
+          initializer: st?.host_player === player.id,
           seats: seats.results.map(s => ({ ix: s.seat_ix, faction: s.faction, name: s.name,
             kind: s.kind, rating: s.rating, playerId: s.player_id,
             online: now() - s.heartbeat < PRESENCE_TTL })),
-          state: st?.state_json ? safeParse(st.state_json) : null });
+          state: curState && !curState.pending ? curState : null });
       }
       if (action === "sit" && method === "POST") return sit(db, player, cfg, body.seatIx);
       if (action === "leave" && method === "POST") {
@@ -454,16 +469,23 @@ export async function onRequest(ctx) {
           .bind(cfg.id, player.id).first();
         if (!seat) return err(403, "not_seated");
         if (!validState(body.state)) return err(400, "bad_state");
+        const curGameId = gameIdOf(st.state_json);
+        if (curGameId && body.gameId !== curGameId)
+          return err(409, "stale_game", { gameId: curGameId, version: st.version });
         if (action === "start" && st.host_player !== player.id) return err(403, "not_initializer");
         if (action === "move") {
           const prev = st.state_json ? safeParse(st.state_json) : null;
           // turn enforcement: previous snapshot says whose turn it was
-          if (prev && typeof prev.turn === "number" && prev.turn !== seat.faction)
+          // (bughouse has two boards moving independently — CAS + gameId only)
+          if (prev && !prev.pending && !body.state.bughouse
+              && typeof prev.turn === "number" && prev.turn !== seat.faction)
             return err(409, "not_your_turn", { turn: prev.turn });
           if (body.baseVersion !== st.version)
             return err(409, "version_conflict", { version: st.version });
         }
-        const finished = body.state.over === true || body.type === "finish";
+        body.state.gameId = curGameId || body.gameId || null;
+        const finished = body.state.over === true || body.type === "finish"
+          || body.state.bughouse?.over === true;
         const res = await db.prepare(`UPDATE tables_state SET state_json=?,
           status=?, version=version+1, updated_at=? WHERE id=? AND version=?`)
           .bind(JSON.stringify(body.state), finished ? "finished" : "playing",
@@ -479,11 +501,14 @@ export async function onRequest(ctx) {
         const seat = await db.prepare("SELECT 1 FROM seats WHERE table_id=? AND player_id=?")
           .bind(cfg.id, player.id).first();
         if (!st || !seat) return err(403, "not_seated");
-        await db.prepare(`UPDATE tables_state SET status='playing', state_json=NULL,
+        if (st.status !== "finished") return err(409, "not_finished", { status: st.status });
+        const gameId = newGameId();
+        await db.prepare(`UPDATE tables_state SET status='playing', state_json=?,
           host_player=?, version=version+1, updated_at=? WHERE id=?`)
-          .bind(player.id, now(), cfg.id).run();
+          .bind(pendingState(gameId), player.id, now(), cfg.id).run();
         await bumpHall(db);
-        return json({ ok: true, initializer: true });
+        const fresh = await db.prepare("SELECT version FROM tables_state WHERE id=?").bind(cfg.id).first();
+        return json({ ok: true, initializer: true, gameId, version: fresh.version });
       }
     }
 

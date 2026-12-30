@@ -1397,6 +1397,48 @@
     background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
     box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 10px 24px rgba(0,0,0,.28);}
   .reserve-bar.hidden{display:none;}
+  /* standard two-board Bughouse */
+  #bhWrap{width:100%;}
+  .bh-cols{display:flex;gap:14px;align-items:flex-start;justify-content:center;}
+  .bh-col.main{flex:1 1 auto;max-width:560px;min-width:0;}
+  .bh-col.side{flex:0 1 300px;min-width:180px;}
+  .bh-side-lab{font-size:12.5px;font-weight:800;color:var(--ink2);margin:2px 0 6px;}
+  .bh-board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;
+    border-radius:10px;overflow:hidden;box-shadow:0 10px 28px rgba(0,0,0,.45);}
+  .bh-sq{position:relative;display:flex;align-items:center;justify-content:center;
+    aspect-ratio:1;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .bh-sq.l{background:#eee3cb;} .bh-sq.d{background:#a98a5f;}
+  .bh-sq.last{box-shadow:inset 0 0 0 100px rgba(246,214,92,.45);}
+  .bh-sq.sel{box-shadow:inset 0 0 0 100px rgba(129,182,76,.55);}
+  .bh-sq.check{box-shadow:inset 0 0 0 100px rgba(224,60,40,.55);}
+  .bh-sq.hint::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;
+    background:rgba(20,60,20,.34);}
+  .bh-sq.cap::after{content:"";position:absolute;inset:4%;border-radius:50%;
+    border:4px solid rgba(190,40,30,.75);}
+  .bh-piece{width:88%;height:auto;display:block;pointer-events:none;}
+  .bh-piece svg{display:block;width:100%;height:auto;overflow:visible;}
+  .bh-seat{display:flex;align-items:center;gap:8px;padding:6px 2px;font-size:13.5px;}
+  .bh-seat.turn .bh-seat-name{color:#ffd98a;font-weight:800;}
+  .bh-dot{width:11px;height:11px;border-radius:50%;flex:none;}
+  .bh-seat-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .bh-clock{font-variant-numeric:tabular-nums;font-weight:800;background:rgba(255,255,255,.07);
+    border-radius:8px;padding:3px 10px;}
+  .bh-clock.low{color:#ff8a7a;}
+  .bh-reserve{display:flex;gap:5px;flex-wrap:wrap;align-items:center;min-height:34px;padding:2px 0 6px;}
+  .bh-res{display:inline-flex;align-items:center;gap:1px;background:rgba(255,255,255,.06);
+    border-radius:9px;padding:2px 7px 2px 3px;min-height:32px;}
+  .bh-res .bh-piece{width:26px;}
+  .bh-res i{font-style:normal;font-size:12px;color:var(--ink2);font-weight:700;}
+  .bh-res.sel{background:rgba(129,182,76,.4);box-shadow:0 0 0 2px var(--green);}
+  .bh-res:disabled{opacity:.85;cursor:default;}
+  .bh-res-empty{font-size:12px;color:var(--ink3);}
+  .bh-help{font-size:12.5px;color:var(--ink3);line-height:1.55;margin:10px 2px 0;}
+  @media (max-width:760px){
+    .bh-cols{flex-direction:column;align-items:stretch;}
+    .bh-col.main{max-width:none;}
+    .bh-col.side{flex:none;max-width:340px;margin:0 auto;width:100%;}
+  }
+
   .reserve-bar .rb-lab{font-size:12.5px;font-weight:800;color:#ffd98a;white-space:nowrap;}
   .reserve-bar .rb-hint{font-size:12px;color:var(--ink3);line-height:1.45;flex:1;min-width:120px;}
   .reserve-bar .rb-pieces{display:flex;gap:5px;flex-wrap:wrap;align-items:center;}
@@ -1538,6 +1580,7 @@
             <button class="btn" id="reviewResult" style="flex:none;padding:7px 16px">Result</button>
           </div>
         </div>
+        <div id="bhWrap" class="hidden"></div>
         <div class="reserve-bar hidden" id="reserveBar" aria-live="polite"></div>
         <div class="seat seat-bottom" id="seatBottom"></div>
         <div class="play-foot" id="playFoot">
@@ -1592,7 +1635,7 @@
   var LS_KEY = "siguoSyncIdentity";
   var identity = null;          /* {playerId, token, name} */
   var hallVersion = 0, tableVersion = 0, botVersions = { 2: 0, 7: 0 };
-  var currentTableId = null;
+  var currentTableId = null, tableGameId = null;
   var hooks = {};               /* set via SiguoSync.init({...}) */
   var timers = {};
   var API_BASE = (function () {
@@ -1706,9 +1749,15 @@
 
   /* ---- one table: players + spectators poll the same snapshot ---- */
   function pollTable(tableId) {
-    return api("/tables/" + tableId + "?since=" + tableVersion).then(function (d) {
+    var since = tableVersion;
+    return api("/tables/" + tableId + "?since=" + since).then(function (d) {
+      /* a slow reply for a table we already left must not touch the
+         version/gameId of the table we are on now */
+      if (tableId !== currentTableId) return d;
       if (!d.ok || d.unchanged) return d;
+      if (d.version < tableVersion) return d; /* stale reply, newer already applied */
       tableVersion = d.version;
+      if (d.gameId) tableGameId = d.gameId;
       if (hooks.onTable) hooks.onTable(d);
       return d;
     });
@@ -1716,6 +1765,7 @@
   function startTablePolling(tableId, spectating) {
     currentTableId = tableId;
     tableVersion = 0;
+    tableGameId = null;
     stopTimer("spectate");
     if (spectating) {
       api("/tables/" + tableId + "/spectate", { body: {} });
@@ -1728,18 +1778,29 @@
   }
   function stopTablePolling() {
     stopTimer("table"); stopTimer("spectate");
-    currentTableId = null;
+    currentTableId = null; tableGameId = null;
   }
+  function setGameId(id) { tableGameId = id || null; }
   function postStart(tableId, state) {
-    return api("/tables/" + tableId + "/start", { body: { state: state } })
-      .then(function (d) { if (d.ok) tableVersion = d.version; return d; });
+    return api("/tables/" + tableId + "/start",
+      { body: { state: state, gameId: tableGameId } })
+      .then(function (d) {
+        if (d.ok && tableId === currentTableId) tableVersion = d.version;
+        else if (d.error === "stale_game" && tableId === currentTableId) {
+          tableVersion = 0; pollTable(tableId);
+        }
+        return d;
+      });
   }
   function postMove(tableId, move, state) {
     return api("/tables/" + tableId + "/move",
-      { body: { baseVersion: tableVersion, move: move, state: state } })
+      { body: { baseVersion: tableVersion, move: move, state: state,
+                gameId: tableGameId } })
       .then(function (d) {
+        if (tableId !== currentTableId) return d;
         if (d.ok) tableVersion = d.version;
-        else if (d.error === "version_conflict" || d.error === "not_your_turn") {
+        else if (d.error === "version_conflict" || d.error === "not_your_turn"
+                 || d.error === "stale_game") {
           tableVersion = 0; pollTable(tableId); /* resync from server truth */
         }
         return d;
@@ -1747,10 +1808,24 @@
   }
   function postAction(tableId, type, state) {
     return api("/tables/" + tableId + "/action",
-      { body: { baseVersion: tableVersion, type: type, state: state } })
-      .then(function (d) { if (d.ok) tableVersion = d.version; return d; });
+      { body: { baseVersion: tableVersion, type: type, state: state,
+                gameId: tableGameId } })
+      .then(function (d) {
+        if (tableId !== currentTableId) return d;
+        if (d.ok) tableVersion = d.version;
+        else if (d.error === "stale_game") { tableVersion = 0; pollTable(tableId); }
+        return d;
+      });
   }
-  function rematch(tableId) { return api("/tables/" + tableId + "/rematch", { body: {} }); }
+  function rematch(tableId) {
+    return api("/tables/" + tableId + "/rematch", { body: {} }).then(function (d) {
+      if (d.ok && tableId === currentTableId) {
+        if (d.gameId) tableGameId = d.gameId;
+        if (d.version) tableVersion = d.version;
+      }
+      return d;
+    });
+  }
 
   /* ---- bot league tables 2 & 7 ----
      Whoever holds the lease runs the existing local simulation and
@@ -1844,6 +1919,7 @@
     sit: sit, leave: leave, newTable: newTable,
     startHeartbeat: startHeartbeat, stopHeartbeat: stopHeartbeat,
     startTablePolling: startTablePolling, stopTablePolling: stopTablePolling,
+    setGameId: setGameId,
     pollTable: pollTable,
     postStart: postStart, postMove: postMove, postAction: postAction,
     rematch: rematch,
@@ -2143,10 +2219,10 @@ var MAPS = [
     plaza:(function(){ var t={}; rect(t,5,8,5,8); return t; })(),
     legend:[["throne","王座 · 兵到此升变"],["plaza","广场"]] },
   { id:"bughouse", bughouse:true, camps:[[5,5,"wolf"],[8,8,"wolf"],[5,8,"apple"],[8,5,"apple"]],
-    name:"Bughouse 传子屋", tags:["吃子传队友","空降落子","2v2 首选","★ 新图"], hot:true,
+    name:"Bughouse 双棋盘", tags:["标准双棋盘","吃子传队友","空降落子","2v2"], hot:true,
     trait:"你吃掉的子，队友能空降回棋盘", pace:"快攻", contact:"约第 2 轮",
     stats:{pace:5, open:4, terrain:2}, terrainLabel:"传子规则 + 中央广场",
-    desc:"Bughouse 玩法搬进四国棋：2v2 组队时，你吃掉的敌子不会消失——它变色传进对家队友的备子区；队友轮到时可以不走棋，把备子直接空降到任意空格（兵不能空降到边缘升变区，升变过的子被吃只传回一个兵）。混战时吃子进自己的备子区。中央广场四角是水果，广场边四根石柱挡长线。吃子就是给队友送弹药，配合越默契，空降将军越突然。",
+    desc:"标准 Bughouse：两块 8×8 棋盘同时开打，队友坐对角、执相反颜色。你吃掉的子变色进队友备子区，队友吃掉的进你的；轮到时可把备子空降到任意空格（兵不能空降底线）。两盘独立实时走子，任一盘将死、超时或认输，全队判负。",
     mask:maskCut(3), inset:0, throne:null, wallKind:"pillar",
     walls:cellSet([[4,6],[6,9],[9,7],[7,4]]),
     plaza:(function(){ var t={}; rect(t,5,8,5,8); return t; })(),
@@ -2302,6 +2378,7 @@ var audioCtx = null;
 var net = { active:false, role:null, seat:0, tableNo:0, tableId:null,
             connected:false, started:false, status:"idle",
             restartArm:false, initializer:false, version:0,
+            gameId:null, humanFactions:[],
             startPostedKey:null,
             names:[null,null,null,null], spectatorCount:0,
             playerConnected:true };
@@ -2441,7 +2518,7 @@ var MAP_EN = {
     trait:"Pieces you capture drop back in for your partner", pace:"Blitz", contact:"~Round 2",
     terrainLabel:"Bughouse drops + centre plaza",
     legend:["Centre plaza","Pillar · impassable"],
-    desc:"Bughouse rules on the four-player board: in 2v2, a piece you capture does not leave the game — it changes colour and lands in your partner's reserve across the board. On their turn they may drop a reserve piece onto any empty square instead of moving (pawns cannot drop on the edge promotion zones, and a captured promoted piece returns as a pawn). In free-for-all, captures feed your own reserve. Fruit waits on the plaza corners; four pillars guard its edges. Every capture is ammunition for your partner — drop-checks come out of nowhere." },
+    desc:"Standard Bughouse: two 8x8 boards at once, partners diagonal on opposite colours. Captures change colour into your partner's reserve; drop reserve pieces on your turn (no pawn drops on the back rank). Both boards move in real time — mate, timeout or resign on either board loses the match." },
   "random":{ name:"Random Map", tags:["Surprise","Full pool"],
     trait:"Drawn at random from the nine maps", pace:"Luck", contact:"Depends",
     terrainLabel:"Random", legend:[],
@@ -3992,8 +4069,9 @@ function renderPanel(){
   $("resignBtn").textContent = ui.resignArm? L("确认认输？","Confirm resign?") : L("认输","Resign");
   $("barResignLab").textContent = ui.resignArm? L("确认认输？","Confirm?") : L("认输","Resign");
   $("barResign").classList.toggle("armed", !!ui.resignArm);
-  $("resignBtn").disabled = isSpectator() || !!ui.botWatch || S.over;
-  $("barResign").disabled = isSpectator() || !!ui.botWatch || S.over;
+  var canLeave = net.active && (S.over || S.userDead);
+  $("resignBtn").disabled = isSpectator() || !!ui.botWatch || (S.over && !canLeave);
+  $("barResign").disabled = isSpectator() || !!ui.botWatch || (S.over && !canLeave);
 }
 function reserveCounts(p){
   var counts = {};
@@ -4059,7 +4137,10 @@ function renderReserve(){
     });
   });
 }
-function renderAll(){ renderSeats(); renderReserve(); renderBoard(); renderPanel(); }
+function renderAll(){
+  if (typeof BH!=="undefined"&&BH.active){ bhRender(); return; }
+  renderSeats(); renderReserve(); renderBoard(); renderPanel();
+}
 function setStatus(html){ $("status").innerHTML = html; }
 function addChat(entry){
   S.chat.push(entry);
@@ -4357,6 +4438,8 @@ function enterGame(mapOverride){
   hideOverlay();
   newGame(map);
   addChat({ sys:"open", mapId:map.id, mode:ui.mode });
+  if (map.id==="bughouse"){ BH.active=true; bhReset(ui.time); bhSyncToS(); bhRender(); bhStatus(); bhMaybeBots(); }
+  else bhStop();
   renderPanel();
   playSound("start");
   window.scrollTo(0,0);
@@ -4373,6 +4456,17 @@ function toLobby(){
   if (net.active){
     if (isSpectator()){
       SiguoSync.stopTablePolling();
+      resetNet("idle");
+    } else if (S && (S.over || S.userDead)){
+      /* game done or you are out: give the seat back so the table
+         can reset and the hall does not drag you back in */
+      var doneTableId = net.tableId;
+      SYNC.suppressAutoEnter = doneTableId;
+      if (SYNC.online && doneTableId) SiguoSync.leave(doneTableId);
+      SiguoSync.stopHeartbeat();
+      if (SYNC.myTableId===doneTableId){ SYNC.myTableId = null; SYNC.mySeatIx = null; }
+      SYNC.heartbeatFor = null;
+      hallSeatedId = null;
       resetNet("idle");
     } else {
       /* back to the hall mid-game: the seat and the polling stay,
@@ -5952,10 +6046,22 @@ $("restartBtn").addEventListener("click", function(){
     }
     net.restartArm = false; hideOverlay(); netRematch(); return;
   }
-  hideOverlay(); newGame(S.map); playSound("start");
+  hideOverlay(); newGame(S.map);
+  if (typeof bhResetForMap==="function") bhResetForMap();
+  playSound("start");
 });
 $("resignBtn").addEventListener("click", function(){
-  if (isSpectator() || ui.botWatch || S.over) return;
+  if (isSpectator() || ui.botWatch) return;
+  if (S.over || S.userDead){
+    /* already out or finished: Resign is the way off this table */
+    ui.resignArm = false;
+    if (net.active && net.tableId && SYNC.online) SiguoSync.leave(net.tableId);
+    SYNC.suppressAutoEnter = net.tableId;
+    standUp();
+    toLobby();
+    return;
+  }
+  if (typeof BH!=="undefined" && BH.active){ bhResign(); return; }
   if (!ui.resignArm){
     ui.resignArm = true; renderPanel();
     setTimeout(function(){ if (ui.resignArm){ ui.resignArm = false; if (S) renderPanel(); } }, 3200);
@@ -6223,6 +6329,8 @@ function resetNet(status){
   net.active = false; net.role = null; net.seat = 0; net.tableNo = 0;
   net.tableId = null; net.connected = false; net.started = false;
   net.restartArm = false; net.initializer = false; net.version = 0;
+  net.gameId = null; net.humanFactions = [];
+  if (typeof bhStop === "function") bhStop();
   net.startPostedKey = null;
   net.names = [null,null,null,null]; net.spectatorCount = 0;
   net.playerConnected = true;
@@ -6626,6 +6734,7 @@ function enterServerGame(t, opts){
   net.started = true;
   net.connected = SYNC.online;
   net.version = 0;
+  net.gameId = null; net.humanFactions = [];
   net.startPostedKey = null;
   net.initializer = false;
   net.spectatorCount = t.spectators || 0;
@@ -6680,8 +6789,25 @@ function postStartWithRetry(tableId){
 }
 function onServerTable(d){
   if (!net.active || net.tableId!==d.tableId) return;
+  if (typeof d.version==="number" && d.version<net.version) return; /* stale poll */
   net.connected = true;
   net.initializer = !!d.initializer;
+  net.humanFactions = (d.seats||[]).filter(function(x){ return x.kind==="human"; })
+    .map(function(x){ return x.faction; });
+  if (d.gameId && d.gameId!==net.gameId){
+    /* a new game session at this table: drop every trace of the old
+       one before anything from it can be applied or re-posted */
+    var firstAdopt = !net.gameId;
+    net.gameId = d.gameId;
+    SiguoSync.setGameId(d.gameId);
+    net.startPostedKey = null;
+    if (!firstAdopt || (S && S.over)){
+      hideOverlay();
+      if (S) newGame(S.map);
+      if (S) S.counted = true;
+      if (typeof bhResetForMap === "function") bhResetForMap();
+    }
+  }
   var names = [null,null,null,null], anyOffline = false;
   (d.seats||[]).forEach(function(s){
     if (s.name) names[s.faction] = s.name;
@@ -6701,6 +6827,7 @@ function onServerTable(d){
         newGame(S.map);
         S.counted = true;
         addChat({ sys:"open", mapId:S.map.id, mode:ui.mode });
+        if (typeof bhResetForMap === "function") bhResetForMap();
       }
       postStartWithRetry(d.tableId);
       setStatus(turnStatus());
@@ -6711,7 +6838,8 @@ function onServerTable(d){
     renderNetBar();
     return;
   }
-  if (d.state && d.version!==net.version){
+  if (d.state && d.version!==net.version
+      && (!d.state.gameId || !net.gameId || d.state.gameId===net.gameId)){
     var prevChatLen = (S && S.chat) ? S.chat.length : 0;
     var wasOver = !!(S && S.over);
     net.version = d.version;
@@ -6763,19 +6891,34 @@ function netRematch(){
   if (isSpectator() || !net.active) return;
   if (!net.connected){ netNotice(); return; }
   net.rematchAt = Date.now();
-  SiguoSync.rematch(net.tableId).then(function(d){
+  var tableId = net.tableId;
+  SiguoSync.rematch(tableId).then(function(d){
+    if (!d.ok && d.error==="not_finished" && S && S.over){
+      /* server still thinks the old game is live (finish post was
+         lost): post the finish for THIS session, then rematch once */
+      syncPostAction("finish");
+      setTimeout(function(){
+        if (net.active && net.tableId===tableId) netRematch();
+      }, 900);
+      return;
+    }
     if (!d.ok){
       hallMsg = L("再来一局没开成，稍后再试。",
                   "Could not start the rematch — try again in a moment.");
+      setStatus(hallMsg);
       return;
     }
+    if (d.gameId){ net.gameId = d.gameId; SiguoSync.setGameId(d.gameId); }
+    net.version = d.version || net.version;
+    net.startPostedKey = net.version;
     hideOverlay();
     newGame(S.map);
     S.counted = true;
     addChat({ sys:"open", mapId:S.map.id, mode:ui.mode });
+    if (typeof bhResetForMap === "function") bhResetForMap();
     renderAll();
     playSound("start");
-    postStartWithRetry(net.tableId);
+    postStartWithRetry(tableId);
     SiguoSync.pollHall(true);
   });
 }
@@ -6935,7 +7078,601 @@ function serializeStateOf(state, mapId){
     ghosts:state.ghosts||[]
   };
 }
-function serializeNetState(){ return serializeStateOf(S, S.map.id); }
+
+/* ================= standard Bughouse (two boards, 2v2) =================
+   The Bughouse table is real Bughouse, not four-player chess:
+   two 8x8 boards side by side, partners sit diagonally and play
+   opposite colours. Board A: faction 0 (White) vs faction 1 (Black).
+   Board B: faction 3 (White) vs faction 2 (Black). Teams are
+   0+2 vs 1+3. A capture does not leave the match — it changes
+   colour into your partner's reserve, and on your turn you may
+   drop a reserve piece on any empty square instead of moving
+   (pawns never drop on rank 1/8; a captured promoted piece comes
+   back as a pawn). Both boards move independently in real time;
+   checkmate, timeout or resign on either board ends the match.
+   The whole match is one snapshot (state.bughouse) synced through
+   the same table session as every other game. */
+var BH = { active:false, boards:null, reserves:null, clocks:null,
+           over:false, result:null, reason:null, ply:0, log:[],
+           sel:-1, selDrop:null, legal:[], botTimers:{}, lastTick:0,
+           clockSec:300, started:false };
+var BH_SEAT = [ {board:0,color:"w"}, {board:0,color:"b"},
+                {board:1,color:"b"}, {board:1,color:"w"} ];
+var BH_VAL = { p:100, n:320, b:330, r:500, q:950, k:0 };
+function bhPartner(f){ return (f+2)%4; }
+function bhTeam(f){ return f%2; } /* 0: factions 0+2, 1: factions 1+3 */
+function bhFactionAt(board,color){
+  for (var f=0;f<4;f++)
+    if (BH_SEAT[f].board===board && BH_SEAT[f].color===color) return f;
+  return 0;
+}
+function bhStartBoard(){
+  var back=["r","n","b","q","k","b","n","r"], sq=new Array(64).fill(null);
+  for (var f=0;f<8;f++){
+    sq[f]={t:back[f],c:"b"}; sq[8+f]={t:"p",c:"b"};
+    sq[48+f]={t:"p",c:"w"}; sq[56+f]={t:back[f],c:"w"};
+  }
+  return { sq:sq, turn:"w", castle:{wK:1,wQ:1,bK:1,bQ:1}, ep:-1, last:null };
+}
+function bhClone(b){
+  return { sq:b.sq.map(function(p){ return p?{t:p.t,c:p.c,pr:p.pr}:null; }),
+           turn:b.turn, castle:Object.assign({},b.castle), ep:b.ep, last:b.last };
+}
+function bhOpp(c){ return c==="w"?"b":"w"; }
+function bhAttacked(sq,target,by){
+  var tf=target%8, tr=(target/8)|0, f,r,p,i;
+  var pr = by==="w" ? tr+1 : tr-1;
+  if (pr>=0&&pr<8) for (var df=-1;df<=1;df+=2){
+    f=tf+df; if (f<0||f>7) continue;
+    p=sq[pr*8+f]; if (p&&p.c===by&&p.t==="p") return true;
+  }
+  var kn=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+  for (i=0;i<8;i++){ f=tf+kn[i][0]; r=tr+kn[i][1];
+    if (f<0||f>7||r<0||r>7) continue;
+    p=sq[r*8+f]; if (p&&p.c===by&&p.t==="n") return true; }
+  for (var a=-1;a<=1;a++) for (var bb=-1;bb<=1;bb++){
+    if (!a&&!bb) continue; f=tf+a; r=tr+bb;
+    if (f<0||f>7||r<0||r>7) continue;
+    p=sq[r*8+f]; if (p&&p.c===by&&p.t==="k") return true;
+  }
+  var lines=[{d:[[1,0],[-1,0],[0,1],[0,-1]],t:"rq"},
+             {d:[[1,1],[1,-1],[-1,1],[-1,-1]],t:"bq"}];
+  for (var L=0;L<2;L++) for (i=0;i<4;i++){
+    f=tf; r=tr;
+    while (true){ f+=lines[L].d[i][0]; r+=lines[L].d[i][1];
+      if (f<0||f>7||r<0||r>7) break;
+      p=sq[r*8+f];
+      if (p){ if (p.c===by&&lines[L].t.indexOf(p.t)>=0) return true; break; }
+    }
+  }
+  return false;
+}
+function bhInCheck(b,c){
+  for (var i=0;i<64;i++){
+    var p=b.sq[i];
+    if (p&&p.t==="k"&&p.c===c) return bhAttacked(b.sq,i,bhOpp(c));
+  }
+  return false;
+}
+function bhPseudo(b,c,reserve){
+  var moves=[], sq=b.sq;
+  for (var i=0;i<64;i++){
+    var p=sq[i]; if (!p||p.c!==c) continue;
+    var f=i%8, r=(i/8)|0;
+    (function(i,f,r,p){
+      function add(to,extra){ var m={from:i,to:to}; if (extra) Object.assign(m,extra); moves.push(m); }
+      if (p.t==="p"){
+        var dir=c==="w"?-1:1, startRank=c==="w"?6:1, promoRank=c==="w"?0:7;
+        var one=(r+dir)*8+f;
+        if (r+dir>=0&&r+dir<8&&!sq[one]){
+          if (r+dir===promoRank) add(one,{promo:"q"}); else add(one);
+          var two=(r+2*dir)*8+f;
+          if (r===startRank&&!sq[two]) add(two,{double:true});
+        }
+        [-1,1].forEach(function(df){
+          var nf=f+df, nr=r+dir; if (nf<0||nf>7||nr<0||nr>7) return;
+          var to=nr*8+nf, q=sq[to];
+          if (q&&q.c!==c){ if (nr===promoRank) add(to,{promo:"q"}); else add(to); }
+          else if (to===b.ep) add(to,{ep:true});
+        });
+      } else if (p.t==="n"||p.t==="k"){
+        var ds=p.t==="n"?[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]
+                        :[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+        ds.forEach(function(d){
+          var nf=f+d[0], nr=r+d[1]; if (nf<0||nf>7||nr<0||nr>7) return;
+          var to=nr*8+nf, q=sq[to]; if (!q||q.c!==c) add(to);
+        });
+        if (p.t==="k"){
+          var home=c==="w"?7:0;
+          if (i===home*8+4&&!bhInCheck(b,c)){
+            if (b.castle[c+"K"]&&!sq[home*8+5]&&!sq[home*8+6]
+                &&sq[home*8+7]&&sq[home*8+7].t==="r"&&sq[home*8+7].c===c
+                &&!bhAttacked(sq,home*8+5,bhOpp(c))&&!bhAttacked(sq,home*8+6,bhOpp(c)))
+              add(home*8+6,{castle:"K"});
+            if (b.castle[c+"Q"]&&!sq[home*8+3]&&!sq[home*8+2]&&!sq[home*8+1]
+                &&sq[home*8+0]&&sq[home*8+0].t==="r"&&sq[home*8+0].c===c
+                &&!bhAttacked(sq,home*8+3,bhOpp(c))&&!bhAttacked(sq,home*8+2,bhOpp(c)))
+              add(home*8+2,{castle:"Q"});
+          }
+        }
+      } else {
+        var dirs=p.t==="b"?[[1,1],[1,-1],[-1,1],[-1,-1]]
+                :p.t==="r"?[[1,0],[-1,0],[0,1],[0,-1]]
+                :[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+        dirs.forEach(function(d){
+          var nf=f, nr=r;
+          while (true){ nf+=d[0]; nr+=d[1];
+            if (nf<0||nf>7||nr<0||nr>7) break;
+            var to=nr*8+nf, q=sq[to];
+            if (!q) add(to); else { if (q.c!==c) add(to); break; }
+          }
+        });
+      }
+    })(i,f,r,p);
+  }
+  if (reserve) ["q","r","b","n","p"].forEach(function(t){
+    if (!reserve[t]) return;
+    for (var i=0;i<64;i++){
+      if (sq[i]) continue;
+      var r=(i/8)|0;
+      if (t==="p"&&(r===0||r===7)) continue;
+      moves.push({from:-1,to:i,drop:t});
+    }
+  });
+  return moves;
+}
+function bhApplyTo(b,m){
+  var c=b.turn, captured=null;
+  if (m.drop){
+    b.sq[m.to]={t:m.drop,c:c};
+  } else {
+    var p=b.sq[m.from];
+    if (m.ep){ var capSq=((m.from/8)|0)*8+(m.to%8); captured=b.sq[capSq]; b.sq[capSq]=null; }
+    else if (b.sq[m.to]) captured=b.sq[m.to];
+    b.sq[m.to]=m.promo?{t:m.promo,c:c,pr:true}:p;
+    b.sq[m.from]=null;
+    if (m.castle){
+      var home=c==="w"?7:0;
+      if (m.castle==="K"){ b.sq[home*8+5]=b.sq[home*8+7]; b.sq[home*8+7]=null; }
+      else { b.sq[home*8+3]=b.sq[home*8+0]; b.sq[home*8+0]=null; }
+    }
+    if (p.t==="k"){ b.castle[c+"K"]=0; b.castle[c+"Q"]=0; }
+    if (p.t==="r"){
+      if (m.from===56) b.castle.wQ=0; if (m.from===63) b.castle.wK=0;
+      if (m.from===0) b.castle.bQ=0;  if (m.from===7) b.castle.bK=0;
+    }
+    if (captured&&captured.t==="r"){
+      if (m.to===56) b.castle.wQ=0; if (m.to===63) b.castle.wK=0;
+      if (m.to===0) b.castle.bQ=0;  if (m.to===7) b.castle.bK=0;
+    }
+  }
+  b.ep=m.double?(((m.from/8)|0)+((m.to/8)|0))/2*8+(m.from%8):-1;
+  b.last={from:m.from,to:m.to};
+  b.turn=bhOpp(c);
+  return captured;
+}
+function bhLegal(b,c,reserve){
+  return bhPseudo(b,c,reserve).filter(function(m){
+    var b2=bhClone(b); b2.turn=c; bhApplyTo(b2,m);
+    return !bhInCheck(b2,c);
+  });
+}
+function bhSqName(i){ return "abcdefgh"[i%8]+(8-((i/8)|0)); }
+function bhNotation(b,m,captured){
+  if (m.castle) return m.castle==="K"?"O-O":"O-O-O";
+  if (m.drop) return m.drop.toUpperCase()+"@"+bhSqName(m.to);
+  var p=b.sq[m.from], t=p.t==="p"?"":p.t.toUpperCase();
+  if (p.t==="p"&&captured) t="abcdefgh"[m.from%8];
+  return t+(captured?"x":"")+bhSqName(m.to)+(m.promo?"=Q":"");
+}
+function bhReset(clockSec){
+  BH.boards=[bhStartBoard(),bhStartBoard()];
+  BH.reserves=[{},{},{},{}];
+  BH.clockSec=clockSec>0?clockSec:300;
+  BH.clocks=[BH.clockSec,BH.clockSec,BH.clockSec,BH.clockSec];
+  BH.over=false; BH.result=null; BH.reason=null; BH.ply=0; BH.log=[];
+  BH.sel=-1; BH.selDrop=null; BH.legal=[]; BH.started=true;
+  BH.lastTick=Date.now();
+}
+function bhResetForMap(){
+  if (S && S.map && S.map.id==="bughouse"){
+    BH.active=true;
+    bhReset(ui.time);
+    bhSyncToS();
+    bhRender();
+    bhMaybeBots();
+  } else bhStop();
+}
+function bhStop(){
+  BH.active=false; BH.started=false;
+  Object.keys(BH.botTimers).forEach(function(k){ clearTimeout(BH.botTimers[k]); });
+  BH.botTimers={};
+  var w=$("bhWrap"); if (w) w.classList.add("hidden");
+  var bw=$("boardWrap"); if (bw) bw.classList.remove("hidden");
+}
+function bhIsBotFaction(f){
+  if (f===mySeat() && !isSpectator()) return false;
+  if (net.active) return net.humanFactions.indexOf(f)<0;
+  return true; /* local sparring: everyone else is a bot */
+}
+function bhDrivesBots(){
+  /* one browser drives the bots: the table initializer online,
+     this browser in local sparring */
+  return !net.active || net.initializer;
+}
+function bhSyncToS(){
+  if (!S) return;
+  S.ply=BH.ply;
+  S.over=BH.over;
+  S.result=BH.result===null?null:(BH.result===0?0:1);
+  S.alive=[0,1,2,3].map(function(f){
+    return !BH.over || bhTeam(f)===BH.result;
+  });
+  S.userDead=!S.alive[mySeat()] && BH.over;
+  S.scores=[0,0,0,0];
+  S.capturedBy=[[],[],[],[]];
+  BH.log.forEach(function(e){
+    if (e.cap){ S.scores[e.f]+=BH_VAL[e.cap]/100; S.capturedBy[e.f].push({t:e.cap}); }
+  });
+  S.log=BH.log.map(function(e){ return {kind:"move",p:e.f}; });
+  S.jungleKills=[[],[],[],[]];
+  S.hintsUsed=S.hintsUsed||0;
+}
+function bhSnapshot(){
+  return {
+    board:[], turn:mySeat(), over:BH.over,
+    result:BH.result===null?null:(BH.result===0?0:1),
+    ply:BH.ply, log:[], chat:S?S.chat:[], gameId:net.gameId,
+    bughouse:{
+      boards:BH.boards.map(function(b){
+        return { sq:b.sq, turn:b.turn, castle:b.castle, ep:b.ep, last:b.last };
+      }),
+      reserves:BH.reserves, clocks:BH.clocks.map(function(x){ return Math.round(x*10)/10; }),
+      over:BH.over, result:BH.result, reason:BH.reason,
+      ply:BH.ply, log:BH.log.slice(-200), clockSec:BH.clockSec
+    }
+  };
+}
+function bhCleanBoard(raw){
+  if (!raw||!Array.isArray(raw.sq)||raw.sq.length!==64) return null;
+  var sq=raw.sq.map(function(p){
+    if (!p||"kqrbnp".indexOf(p.t)<0||(p.c!=="w"&&p.c!=="b")) return null;
+    return {t:p.t,c:p.c,pr:!!p.pr};
+  });
+  var castle={wK:0,wQ:0,bK:0,bQ:0};
+  if (raw.castle) ["wK","wQ","bK","bQ"].forEach(function(k){ castle[k]=raw.castle[k]?1:0; });
+  return { sq:sq, turn:raw.turn==="b"?"b":"w", castle:castle,
+           ep:typeof raw.ep==="number"?Math.max(-1,Math.min(63,raw.ep|0)):-1,
+           last:(raw.last&&typeof raw.last.to==="number")
+             ? {from:raw.last.from|0,to:raw.last.to|0} : null };
+}
+function bhApply(raw){
+  var bh=raw.bughouse;
+  if (!bh||!Array.isArray(bh.boards)||bh.boards.length!==2) return;
+  var boards=bh.boards.map(bhCleanBoard);
+  if (!boards[0]||!boards[1]) return;
+  BH.active=true;
+  BH.boards=boards;
+  BH.reserves=[0,1,2,3].map(function(f){
+    var out={}, src=(bh.reserves&&bh.reserves[f])||{};
+    ["q","r","b","n","p"].forEach(function(t){
+      var n=Math.floor(Number(src[t]))||0;
+      if (n>0) out[t]=Math.min(16,n);
+    });
+    return out;
+  });
+  BH.clocks=[0,1,2,3].map(function(f){
+    var v=Number(bh.clocks&&bh.clocks[f]);
+    return isFinite(v)?Math.max(0,Math.min(3600,v)):300;
+  });
+  BH.over=!!bh.over;
+  BH.result=(bh.result===0||bh.result===1)?bh.result:null;
+  BH.reason=typeof bh.reason==="string"?bh.reason.slice(0,24):null;
+  BH.ply=Math.max(0,Math.floor(Number(bh.ply))||0);
+  BH.clockSec=Math.max(60,Math.min(3600,Math.floor(Number(bh.clockSec))||300));
+  BH.log=Array.isArray(bh.log)?bh.log.slice(-200).filter(function(e){
+    return e&&typeof e==="object"&&typeof e.txt==="string";
+  }).map(function(e){
+    return { f:Math.max(0,Math.min(3,e.f|0)), txt:e.txt.replace(/[<>&]/g,"").slice(0,16),
+             cap:("qrbnp".indexOf(e.cap)>=0)?e.cap:null };
+  }):[];
+  BH.started=true;
+  BH.lastTick=Date.now();
+  BH.sel=-1; BH.selDrop=null; BH.legal=[];
+  if (S&&Array.isArray(raw.chat)) S.chat=raw.chat.slice(-40);
+  bhSyncToS();
+  bhRender();
+  if (BH.over) finishGame(true);
+  else { hideOverlay(); bhStatus(); bhMaybeBots(); }
+}
+function bhPost(moveDesc){
+  if (!net.active) return;
+  SiguoSync.postMove(net.tableId, moveDesc||{bughouse:true}, bhSnapshot())
+    .then(function(d){
+      if (d.ok) net.version=d.version;
+      else if (d.error==="offline"){ net.connected=false; renderNetBar(); }
+    });
+}
+function bhEnd(winnerTeam,reason,post){
+  if (BH.over) return;
+  BH.over=true; BH.result=winnerTeam; BH.reason=reason;
+  bhSyncToS();
+  bhRender();
+  if (post&&net.active)
+    SiguoSync.postAction(net.tableId,"finish",bhSnapshot())
+      .then(function(d){ if (d.ok) net.version=d.version; });
+  finishGame(false);
+}
+function bhDoMove(f,m){
+  if (BH.over) return false;
+  var seat=BH_SEAT[f], b=BH.boards[seat.board];
+  if (b.turn!==seat.color) return false;
+  var legal=bhLegal(b,seat.color,BH.reserves[f]);
+  var found=null;
+  for (var i=0;i<legal.length;i++){
+    var x=legal[i];
+    if (x.from===m.from&&x.to===m.to&&(x.drop||null)===(m.drop||null)){ found=x; break; }
+  }
+  if (!found) return false;
+  m=found;
+  var note=bhNotation(b,m,m.drop?null:(m.ep?{t:"p"}:b.sq[m.to]));
+  var captured=bhApplyTo(b,m);
+  if (m.drop){
+    BH.reserves[f][m.drop]--;
+    if (BH.reserves[f][m.drop]<=0) delete BH.reserves[f][m.drop];
+  }
+  if (captured&&captured.t!=="k"){
+    var gift=captured.pr?"p":captured.t;
+    var owner=bhPartner(f);
+    BH.reserves[owner][gift]=(BH.reserves[owner][gift]||0)+1;
+  }
+  BH.ply++;
+  BH.log.push({f:f,txt:note,cap:captured?captured.t:null});
+  BH.sel=-1; BH.selDrop=null; BH.legal=[];
+  bhSyncToS();
+  /* mate on this board ends the whole match */
+  var nextF=bhFactionAt(seat.board,b.turn);
+  var replies=bhLegal(b,b.turn,BH.reserves[nextF]);
+  if (replies.length===0&&bhInCheck(b,b.turn)){
+    bhRender();
+    bhEnd(bhTeam(f),"checkmate",true);
+    return true;
+  }
+  bhRender();
+  bhStatus();
+  playSound(captured?"capture":"move");
+  bhPost({bughouse:true,f:f,from:m.from,to:m.to,drop:m.drop||null});
+  bhMaybeBots();
+  return true;
+}
+function bhBotPick(f){
+  var seat=BH_SEAT[f], b=BH.boards[seat.board];
+  var moves=bhLegal(b,seat.color,BH.reserves[f]);
+  if (!moves.length) return null;
+  var best=null,bestScore=-1e9;
+  moves.forEach(function(m){
+    var b2=bhClone(b); b2.turn=seat.color;
+    var cap=bhApplyTo(b2,m);
+    var score=Math.random()*30;
+    if (cap) score+=BH_VAL[cap.pr?"p":cap.t]*1.15; /* capture also arms partner */
+    if (m.drop) score+=BH_VAL[m.drop]*0.25;
+    if (m.promo) score+=800;
+    if (bhInCheck(b2,bhOpp(seat.color))) score+=160;
+    var replies=bhLegal(b2,bhOpp(seat.color),BH.reserves[bhFactionAt(seat.board,bhOpp(seat.color))]);
+    if (replies.length===0&&bhInCheck(b2,bhOpp(seat.color))) score+=100000;
+    /* avoid hanging the moved piece for free */
+    if (!m.drop&&bhAttacked(b2.sq,m.to,bhOpp(seat.color)))
+      score-=BH_VAL[b.sq[m.from].t]*0.55;
+    if (score>bestScore){ bestScore=score; best=m; }
+  });
+  return best;
+}
+function bhMaybeBots(){
+  if (!BH.active||BH.over||!bhDrivesBots()) return;
+  [0,1].forEach(function(board){
+    var f=bhFactionAt(board,BH.boards[board].turn);
+    if (!bhIsBotFaction(f)) return;
+    if (BH.botTimers[board]) return;
+    BH.botTimers[board]=setTimeout(function(){
+      BH.botTimers[board]=null;
+      if (!BH.active||BH.over) return;
+      var f2=bhFactionAt(board,BH.boards[board].turn);
+      if (!bhIsBotFaction(f2)) return;
+      var m=bhBotPick(f2);
+      if (m) bhDoMove(f2,m);
+      else bhMaybeBots(); /* waiting for a reserve piece */
+    },700+Math.random()*900);
+  });
+}
+function bhResign(){
+  if (!BH.active||BH.over) return;
+  if (!ui.resignArm){
+    ui.resignArm=true; renderPanel();
+    setTimeout(function(){ if (ui.resignArm){ ui.resignArm=false; if (S) renderPanel(); } },3200);
+    return;
+  }
+  ui.resignArm=false;
+  if (net.active&&!net.connected){ netNotice(); return; }
+  bhEnd(1-bhTeam(mySeat()),"resign",true);
+}
+function bhName(f){
+  if (net.active&&net.names[f]) return net.names[f];
+  if (f===mySeat()&&ui.myName) return ui.myName;
+  return pName(f);
+}
+function bhFmtClock(sec){
+  sec=Math.max(0,Math.ceil(sec));
+  return Math.floor(sec/60)+":"+("0"+(sec%60)).slice(-2);
+}
+function bhStatus(){
+  if (!BH.active) return;
+  if (BH.over){
+    setStatus("<b>"+L("Bughouse 结束","Bughouse over")+"</b>");
+    return;
+  }
+  var mine=BH_SEAT[mySeat()];
+  var myTurn=BH.boards[mine.board].turn===mine.color;
+  var partner=bhPartner(mySeat());
+  var pSeat=BH_SEAT[partner];
+  var partnerTurn=BH.boards[pSeat.board].turn===pSeat.color;
+  setStatus(isSpectator()
+    ? "<b>"+L("观战 Bughouse","Watching Bughouse")+"</b> · "
+      + L("吃子传给队友，可空降","captures feed the partner, drops allowed")
+    : myTurn
+      ? "<b>"+L("轮到你走","Your move")+"</b> · "
+        + L("吃子传给队友 "+bhName(partner),"captures go to your partner "+bhName(partner))
+      : "<b>"+L("等对方走","Waiting")+"</b>"
+        + (partnerTurn?" · "+L("队友 "+bhName(partner)+" 正在走","partner "+bhName(partner)+" to move"):""));
+}
+function bhPieceHTML(p){
+  var pc=p.c==="w"?"#f5f0e6":"#26221e";
+  return "<span class='piece bh-piece' style='--pc:"+pc+"'>"+pieceSVG(p.t)+"</span>";
+}
+function bhReserveHTML(f,mine){
+  var res=BH.reserves[f], parts=[];
+  ["q","r","b","n","p"].forEach(function(t){
+    if (!res[t]) return;
+    var pc=BH_SEAT[f].color==="w"?"#f5f0e6":"#26221e";
+    parts.push("<button type='button' class='bh-res"+(mine&&BH.selDrop===t?" sel":"")+"'"
+      +(mine?" data-bh-drop='"+t+"'":" disabled")
+      +" title='"+t.toUpperCase()+" ×"+res[t]+"'>"
+      +"<span class='piece bh-piece' style='--pc:"+pc+"'>"+pieceSVG(t)+"</span>"
+      +"<i>×"+res[t]+"</i></button>");
+  });
+  return "<div class='bh-reserve'>"+(parts.length?parts.join("")
+    :"<span class='bh-res-empty'>"+L("备子区空","reserve empty")+"</span>")+"</div>";
+}
+function bhSeatBarHTML(f){
+  var seat=BH_SEAT[f], b=BH.boards[seat.board];
+  var turn=!BH.over&&b.turn===seat.color;
+  var teamCol=PLAYERS[f].color;
+  return "<div class='bh-seat"+(turn?" turn":"")+"'>"
+    +"<span class='bh-dot' style='background:"+teamCol+"'></span>"
+    +"<span class='bh-seat-name'>"+bhName(f)
+    +(f===mySeat()&&!isSpectator()?" ("+L("你","you")+")"
+      :f===bhPartner(mySeat())?" ("+L("队友","partner")+")":"")
+    +" · "+(seat.color==="w"?L("白","White"):L("黑","Black"))+"</span>"
+    +"<span class='bh-clock"+(BH.clocks[f]<30?" low":"")+"' data-bh-clock='"+f+"'>"
+    +bhFmtClock(BH.clocks[f])+"</span></div>"
+    +bhReserveHTML(f,f===mySeat()&&!isSpectator()&&turn);
+}
+function bhBoardHTML(board,main){
+  var b=BH.boards[board];
+  var myBoard=BH_SEAT[mySeat()].board===board;
+  var flip=myBoard?BH_SEAT[mySeat()].color==="b"
+                   :BH_SEAT[bhPartner(mySeat())].color==="b";
+  var targets={};
+  if (main) BH.legal.forEach(function(m){ targets[m.to]=m; });
+  var html="<div class='bh-board"+(main?" main":"")+"'>";
+  for (var ri=0;ri<8;ri++) for (var fi=0;fi<8;fi++){
+    var r=flip?7-ri:ri, f=flip?7-fi:fi, i=r*8+f;
+    var p=b.sq[i];
+    var cls="bh-sq "+(((r+f)%2===0)?"l":"d");
+    if (b.last&&(b.last.to===i||b.last.from===i)) cls+=" last";
+    if (main&&BH.sel===i) cls+=" sel";
+    if (main&&targets[i]) cls+=p?" cap":" hint";
+    if (p&&p.t==="k"&&bhInCheck(b,p.c)) cls+=" check";
+    html+="<div class='"+cls+"'"+(main?" data-bh-sq='"+i+"'":"")+">"
+      +(p?bhPieceHTML(p):"")+"</div>";
+  }
+  return html+"</div>";
+}
+function bhRender(){
+  var wrap=$("bhWrap");
+  if (!wrap||!BH.active) return;
+  $("boardWrap").classList.add("hidden");
+  $("seatsTop").classList.add("hidden");
+  $("seatBottom").classList.add("hidden");
+  $("reserveBar").classList.add("hidden");
+  wrap.classList.remove("hidden");
+  var myBoard=BH_SEAT[mySeat()].board, other=1-myBoard;
+  var topF=bhFactionAt(myBoard,bhOpp(BH_SEAT[mySeat()].color));
+  var botF=mySeat();
+  var pTopF=bhFactionAt(other,bhOpp(BH_SEAT[bhPartner(mySeat())].color));
+  var pBotF=bhPartner(mySeat());
+  wrap.innerHTML=
+    "<div class='bh-cols'>"
+    +"<div class='bh-col main'>"+bhSeatBarHTML(topF)+bhBoardHTML(myBoard,true)
+    +bhSeatBarHTML(botF)+"</div>"
+    +"<div class='bh-col side'><div class='bh-side-lab'>"
+    +L("队友棋盘","Partner board")+"</div>"
+    +bhSeatBarHTML(pTopF)+bhBoardHTML(other,false)+bhSeatBarHTML(pBotF)+"</div>"
+    +"</div>"
+    +"<p class='bh-help'>"+L(
+      "标准 Bughouse 双棋盘 2v2：你吃掉的子变色进队友备子区，队友吃掉的进你的；轮到你时可点备子再点空格空降（兵不能空降底线，升变自动变后）。任一棋盘将死、超时或认输，全队判负。",
+      "Standard two-board Bughouse: captures change colour into your partner's reserve; on your turn tap a reserve piece then an empty square to drop it (no pawn drops on the back rank, promotion is auto-queen). Mate, timeout or resign on either board loses the match.")
+    +"</p>";
+  Array.prototype.forEach.call(wrap.querySelectorAll("[data-bh-sq]"),function(el){
+    el.addEventListener("click",function(){ bhTapSquare(Number(el.getAttribute("data-bh-sq"))); });
+  });
+  Array.prototype.forEach.call(wrap.querySelectorAll("[data-bh-drop]"),function(el){
+    el.addEventListener("click",function(){
+      var t=el.getAttribute("data-bh-drop");
+      BH.selDrop=BH.selDrop===t?null:t;
+      BH.sel=-1;
+      bhRefreshLegal();
+      playSound("select");
+      bhRender();
+    });
+  });
+  renderPanel();
+}
+function bhRefreshLegal(){
+  var seat=BH_SEAT[mySeat()], b=BH.boards[seat.board];
+  if (BH.over||isSpectator()||b.turn!==seat.color){ BH.legal=[]; return; }
+  var all=bhLegal(b,seat.color,BH.reserves[mySeat()]);
+  if (BH.selDrop) BH.legal=all.filter(function(m){ return m.drop===BH.selDrop; });
+  else if (BH.sel>=0) BH.legal=all.filter(function(m){ return m.from===BH.sel; });
+  else BH.legal=[];
+}
+function bhTapSquare(i){
+  if (!BH.active||BH.over||isSpectator()) return;
+  var seat=BH_SEAT[mySeat()], b=BH.boards[seat.board];
+  if (b.turn!==seat.color) return;
+  if (net.active&&!net.connected){ netNotice(); return; }
+  bhRefreshLegal();
+  for (var k=0;k<BH.legal.length;k++){
+    if (BH.legal[k].to===i){ bhDoMove(mySeat(),BH.legal[k]); return; }
+  }
+  var p=b.sq[i];
+  if (p&&p.c===seat.color){
+    BH.sel=BH.sel===i?-1:i;
+    BH.selDrop=null;
+    bhRefreshLegal();
+    playSound("select");
+    bhRender();
+  } else {
+    BH.sel=-1; BH.selDrop=null; BH.legal=[];
+    bhRender();
+  }
+}
+/* bughouse clocks: both boards run in real time */
+setInterval(function(){
+  if (!BH.active||BH.over||!BH.started) return;
+  if ($("game").classList.contains("hidden")) return;
+  var nowMs=Date.now(), dt=(nowMs-BH.lastTick)/1000;
+  BH.lastTick=nowMs;
+  if (dt<=0||dt>5) return;
+  var timedOut=-1;
+  [0,1].forEach(function(board){
+    var f=bhFactionAt(board,BH.boards[board].turn);
+    BH.clocks[f]-=dt;
+    if (BH.clocks[f]<=0){ BH.clocks[f]=0; timedOut=f; }
+    var el=document.querySelector("[data-bh-clock='"+f+"']");
+    if (el){ el.textContent=bhFmtClock(BH.clocks[f]);
+             el.classList.toggle("low",BH.clocks[f]<30); }
+  });
+  if (timedOut>=0&&(bhDrivesBots()||timedOut===mySeat()||BH.clocks[timedOut]<=-0))
+    bhEnd(1-bhTeam(timedOut),"timeout",true);
+},250);
+
+
+function serializeNetState(){
+  if (typeof BH!=="undefined" && BH.active) return bhSnapshot();
+  var st = serializeStateOf(S, S.map.id);
+  st.gameId = net.gameId;
+  return st;
+}
 /* Server-supplied state is still untrusted (another player's browser
    computed it): rebuild it from whitelisted fields only, so nothing
    in a snapshot can reach innerHTML as markup. */
@@ -7110,6 +7847,9 @@ function sanitizeNetState(st){
   };
 }
 function applyNetState(raw){
+  if (!raw || typeof raw!=="object") return;
+  if (raw.gameId && net.gameId && raw.gameId!==net.gameId) return; /* old session */
+  if (raw.bughouse){ bhApply(raw); return; }
   var st = sanitizeNetState(raw);
   if (!st) return;
   var prevPly = S ? S.ply : 0;
